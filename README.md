@@ -145,7 +145,11 @@ section) with no visible change, so the other screens can be rebuilt on
 them. Version 0.14.0 (step 14b) rebuilt the three detail screens on them, the
 vehicle's Details tab, the entry detail and the owner page: one card per
 question, the most important first, with everything shown before still
-shown. Next are local notifications (13b).
+shown. Version 0.15.0 (steps 14c, 14d and 14e) applied the other three
+archetypes to the rest of the app: the forms are grouped in cards, every
+list of records uses the same row, and every confirmation dialog is titled
+with the action that opened it, with no change in what any screen does.
+Next are local notifications (13b).
 
 Roadmap to the first usable version:
 

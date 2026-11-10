@@ -273,8 +273,9 @@ del tiempo, para el informe "km recorridos frente a tiempo". Reglas:
   incluidas); km igual o mayor que el de la última (igual se acepta). Lo
   aplica el formulario y también el repositorio.
 - **Umbral de confirmación: 50.000 km.** Si la nueva lectura supera la
-  última en más de 50.000 km, la app pregunta "¿Seguro? Son X km más que la
-  última lectura, por encima del control de 50.000 km" antes de guardar.
+  última en más de 50.000 km, la app avisa antes de guardar con un diálogo
+  "Guardar igualmente": "Son X km más que la última lectura, por encima del
+  control de 50.000 km".
   Nunca se prohíbe. La comparación es siempre en km; con la unidad en
   millas el diálogo enseña la cifra amigable "30.000 mi"
   (`06_settings_and_i18n.md`, "Unidades de medida").

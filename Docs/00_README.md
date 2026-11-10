@@ -125,8 +125,12 @@ formulario) sin cambiar nada a la vista, para que las demás pantallas se
 rehagan sobre ellos. La 0.14.0 (paso 14b) rehízo sobre ellos las tres
 pantallas de detalle, la Ficha del vehículo, el detalle de una entrada y la
 ficha del propietario, con una tarjeta por pregunta y lo mismo que antes a la
-vista (doc 03, "Pantallas de detalle"). Lo siguiente son las notificaciones
-locales (13b).
+vista (doc 03, "Pantallas de detalle"). La 0.15.0 (pasos 14c, 14d y 14e)
+aplicó los otros tres arquetipos al resto de la app: los formularios en
+tarjetas, las listas con la misma fila y las confirmaciones con el verbo
+como título y botón (doc 03, "Formularios, listas y diálogos"), sin cambiar
+lo que hace ninguna pantalla. Lo siguiente son las notificaciones locales
+(13b).
 
 Hoja de ruta hasta la primera versión usable:
 

@@ -94,8 +94,9 @@ hasta que se reactiva. Los dos estados son independientes.
   y con las mismas reglas** que "Actualizar km" (ni por debajo de la última
   lectura, ni antes de su día, ni después de hoy); si la lectura se rechaza,
   no se archiva nada. Igual a la última lectura también vale: marca el
-  cierre. `archived_km` guarda el mismo valor como resumen para el banner y
-  el chip. Sin km, no hay lectura.
+  cierre. `archived_km` guarda el mismo valor como resumen para el banner,
+  la fila de la lista de archivados y el chip de la ficha del propietario.
+  Sin km, no hay lectura.
 - **Activo = vivo y no archivado.** Es el único filtro de los vehículos
   "actuales" (lista principal y recordatorios de la pantalla principal, ver
   doc 08); la ficha
