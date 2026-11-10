@@ -174,11 +174,11 @@ class _ReminderDetailView extends ConsumerWidget {
     final actions = ref.read(reminderActionsControllerProvider.notifier);
     final confirmed = await confirmAction(
       context,
-      title: l10n.reminderRestoreReferenceTitle,
+      action: l10n.reminderActionRestoreReference,
+      contextLine: view.reminder.title,
       message: l10n.reminderRestoreReferenceMessage(
         referenceCriterionText(view.reminder, l10n, units),
       ),
-      confirmLabel: l10n.reminderActionRestoreReference,
     );
     if (!confirmed || !context.mounted) return;
     await _run(
@@ -197,7 +197,7 @@ class _ReminderDetailView extends ConsumerWidget {
     final reminder = view.reminder;
     final confirmed = await confirmDelete(
       context,
-      title: l10n.deleteReminderTitle(reminder.title),
+      contextLine: reminder.title,
       message: l10n.deleteReminderMessage,
     );
     if (!confirmed || !context.mounted) return;

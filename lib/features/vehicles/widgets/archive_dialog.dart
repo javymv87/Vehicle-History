@@ -11,6 +11,7 @@ import '../../../shared/utils/action_result.dart';
 import '../../../shared/utils/calendar_date_conversion.dart';
 import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/utils/unit_formatter.dart';
+import '../../../shared/widgets/action_dialog.dart';
 import '../../mileage/widgets/big_jump_confirmation.dart';
 import '../../settings/controllers/settings_controller.dart';
 import '../controllers/vehicle_archive_controller.dart';
@@ -196,92 +197,76 @@ class _ArchiveDialogState extends ConsumerState<_ArchiveDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     _units = unitFormatterOf(context, ref);
-    final theme = Theme.of(context);
-    final error = _error;
-    return AlertDialog(
-      // Long forms with very large text scroll instead of overflowing.
-      scrollable: true,
-      title: Text(l10n.archiveDialogTitle),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.archiveDialogIntro),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<ArchiveReason>(
-              initialValue: _reason,
-              decoration: InputDecoration(labelText: l10n.fieldArchiveReason),
-              items: [
-                for (final reason in ArchiveReason.values)
-                  DropdownMenuItem(
-                    value: reason,
-                    child: Text(reason.label(l10n)),
-                  ),
-              ],
-              onChanged: _saving
-                  ? null
-                  : (reason) => setState(() => _reason = reason!),
-            ),
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: _saving ? null : _pickDate,
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l10n.fieldArchiveDate,
-                  errorText: _dateError,
-                  suffixIcon: const Icon(Icons.calendar_today),
-                ),
-                child: Text(l10n.dateValue(_date.toLocalDateTime())),
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _km,
-              enabled: !_saving,
-              decoration: InputDecoration(
-                labelText: l10n.fieldArchivedKm,
-                helperText: l10n.archivedKmHelp,
-                helperMaxLines: 3,
-                suffixText: _units.distance.symbol,
-              ),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: (value) => _validateKm(value, l10n),
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _note,
-              enabled: !_saving,
-              decoration: InputDecoration(labelText: l10n.fieldArchiveNote),
-              textCapitalization: TextCapitalization.sentences,
-              maxLines: 3,
-              minLines: 1,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: 16),
-              Text(
-                error,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
+    // An archetype dialog: the verb as the title and the primary button,
+    // what archiving does as the muted context line, then the fields in
+    // their order (the reason here is a category, not the free-text reason
+    // the archetype puts last) and the repository's refusal.
+    return ActionDialog(
+      title: l10n.archiveAction,
+      contextLine: l10n.archiveDialogIntro,
+      formKey: _formKey,
+      fields: [
+        const SizedBox(height: 16),
+        DropdownButtonFormField<ArchiveReason>(
+          initialValue: _reason,
+          // Expanded, with the longest reasons cut rather than overflowing
+          // the dialog on a narrow phone with very large text.
+          isExpanded: true,
+          decoration: InputDecoration(labelText: l10n.fieldArchiveReason),
+          items: [
+            for (final reason in ArchiveReason.values)
+              DropdownMenuItem(
+                value: reason,
+                child: Text(
+                  reason.label(l10n),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ],
           ],
+          onChanged:
+              _saving ? null : (reason) => setState(() => _reason = reason!),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.actionCancel),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: _saving ? null : _pickDate,
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: l10n.fieldArchiveDate,
+              errorText: _dateError,
+              suffixIcon: const Icon(Icons.calendar_today),
+            ),
+            child: Text(l10n.dateValue(_date.toLocalDateTime())),
+          ),
         ),
-        FilledButton(
-          onPressed: _saving ? null : _archive,
-          child: Text(l10n.archiveAction),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _km,
+          enabled: !_saving,
+          decoration: InputDecoration(
+            labelText: l10n.fieldArchivedKm,
+            helperText: l10n.archivedKmHelp,
+            helperMaxLines: 3,
+            suffixText: _units.distance.symbol,
+          ),
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          validator: (value) => _validateKm(value, l10n),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _note,
+          enabled: !_saving,
+          decoration: InputDecoration(labelText: l10n.fieldArchiveNote),
+          textCapitalization: TextCapitalization.sentences,
+          maxLines: 3,
+          minLines: 1,
         ),
       ],
+      error: _error,
+      confirmLabel: l10n.archiveAction,
+      onConfirm: _archive,
+      busy: _saving,
     );
   }
 }

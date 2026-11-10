@@ -147,9 +147,16 @@ void main() {
     await type(tester, 'entry-cost-field', '100');
     await type(tester, 'entry-volume-field', '10');
     await save(tester);
-    expect(find.text('Save this refuel?'), findsOneWidget);
+    // The verb twice: the title and the primary button.
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Save anyway'),
+      ),
+      findsNWidgets(2),
+    );
     expect(store.entries, isEmpty);
-    await tester.tap(find.text('Save anyway'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save anyway'));
     await tester.pumpAndSettle();
     expect(store.entries.values.single.costCents, 10000);
   });

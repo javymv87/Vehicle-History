@@ -8,6 +8,7 @@ import 'package:vehicle_history/shared/widgets/app_card.dart';
 import 'package:vehicle_history/shared/widgets/app_chip.dart';
 import 'package:vehicle_history/shared/widgets/detail_field.dart';
 import 'package:vehicle_history/shared/widgets/empty_state.dart';
+import 'package:vehicle_history/shared/widgets/feedback.dart';
 import 'package:vehicle_history/shared/widgets/form_section.dart';
 import 'package:vehicle_history/shared/widgets/history_line.dart';
 import 'package:vehicle_history/shared/widgets/list_row.dart';
@@ -562,6 +563,70 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Cancel'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Postpone'));
     expect(confirmed, isTrue);
+  });
+
+  inBothThemes('ActionDialog destructive: the primary button in error colour',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      ActionDialog(
+        title: 'Delete',
+        contextLine: 'Fiat Punto (AB123CD)',
+        fields: const [Text('It will be deleted.')],
+        confirmLabel: 'Delete',
+        destructive: true,
+        onConfirm: () {},
+      ),
+    );
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Delete'),
+    );
+    expect(
+      button.style?.backgroundColor?.resolve({}),
+      theme.colorScheme.error,
+    );
+    expect(
+      button.style?.foregroundColor?.resolve({}),
+      theme.colorScheme.onError,
+    );
+  });
+
+  inBothThemes('confirmAction: verb, context and message; true on confirm',
+      (tester, theme) async {
+    bool? answer;
+    await pump(
+      tester,
+      theme,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => answer = await confirmAction(
+            context,
+            action: 'Move to Trash',
+            contextLine: 'Fiat Punto (AB123CD)',
+            message: 'You can recover it for 30 days.',
+            destructive: true,
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ActionDialog), findsOneWidget);
+    // The action is the title and the primary button.
+    expect(find.text('Move to Trash'), findsNWidgets(2));
+    expect(find.text('Fiat Punto (AB123CD)'), findsOneWidget);
+    expect(find.text('You can recover it for 30 days.'), findsOneWidget);
+    // Cancel is the safe default.
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+    expect(answer, isFalse);
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Move to Trash'));
+    await tester.pumpAndSettle();
+    expect(answer, isTrue);
   });
 
   inBothThemes('ActionDialog disables both buttons while busy',

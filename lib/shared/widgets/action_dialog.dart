@@ -14,7 +14,8 @@ import '../../l10n/app_localizations.dart';
 /// spacing above the first field and between fields is the caller's (it
 /// differs by dialog); the dialog adds 8 dp above [reason], 16 dp above
 /// [note] and 16 dp above [error]. While [busy], both buttons are
-/// disabled.
+/// disabled. A [destructive] action (delete, empty the Trash, replace
+/// the data) has its primary button in the error colour.
 class ActionDialog extends StatelessWidget {
   /// Creates the dialog.
   const ActionDialog({
@@ -30,6 +31,7 @@ class ActionDialog extends StatelessWidget {
     required this.confirmLabel,
     required this.onConfirm,
     this.busy = false,
+    this.destructive = false,
   });
 
   /// The verb of the action, as the title.
@@ -64,6 +66,10 @@ class ActionDialog extends StatelessWidget {
 
   /// Whether the action is running: the buttons are disabled meanwhile.
   final bool busy;
+
+  /// Whether the action destroys or replaces data: the primary button is
+  /// then drawn in the error colour.
+  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +118,12 @@ class ActionDialog extends StatelessWidget {
           child: Text(l10n.actionCancel),
         ),
         FilledButton(
+          style: destructive
+              ? FilledButton.styleFrom(
+                  backgroundColor: theme.colorScheme.error,
+                  foregroundColor: theme.colorScheme.onError,
+                )
+              : null,
           onPressed: busy ? null : onConfirm,
           child: Text(confirmLabel),
         ),

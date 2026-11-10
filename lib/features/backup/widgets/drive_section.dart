@@ -255,9 +255,9 @@ class DriveSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final confirmed = await confirmAction(
       context,
-      title: l10n.driveChangeAccountTitle,
+      action: l10n.driveChangeAccount,
+      contextLine: account.email,
       message: l10n.driveChangeAccountMessage(account.email),
-      confirmLabel: l10n.driveChangeAccount,
     );
     if (!confirmed || !context.mounted) return;
     await _link(context, ref, account.mode);
@@ -275,12 +275,12 @@ class DriveSection extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await confirmAction(
       context,
-      title: l10n.driveUnlinkTitle,
+      action: l10n.driveUnlink,
+      contextLine: account.email,
       message: switch (account.mode) {
         DriveAuthMode.system => l10n.driveUnlinkMessage(account.email),
         DriveAuthMode.manual => l10n.driveUnlinkManualMessage(account.email),
       },
-      confirmLabel: l10n.driveUnlink,
     );
     if (!confirmed) return;
     switch (await ref.read(driveControllerProvider.notifier).unlink()) {
@@ -311,12 +311,11 @@ class DriveSection extends ConsumerWidget {
     if (mayLoseCloudData) {
       final confirmed = await confirmAction(
         context,
-        title: l10n.driveUploadConfirmTitle,
+        action: l10n.driveUploadAction,
         message: l10n.driveUploadConfirmMessage(
           driveDateText(l10n, status?.latest?.stampInstant),
           driveDateText(l10n, status?.local.stamp),
         ),
-        confirmLabel: l10n.actionUpload,
         destructive: true,
       );
       if (!confirmed) return;
@@ -365,8 +364,7 @@ class DriveSection extends ConsumerWidget {
     final confirmed = await confirmImport(
       context,
       prepared.preview,
-      title: l10n.driveRestoreConfirmTitle,
-      confirmLabel: l10n.actionRestore,
+      action: l10n.driveRestoreAction,
       notes: [
         if (localStamp == null)
           l10n.driveRestoreReplacesEmpty

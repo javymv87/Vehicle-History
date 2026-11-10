@@ -62,9 +62,8 @@ class TrashPage extends ConsumerWidget {
     final controller = ref.read(trashControllerProvider.notifier);
     final confirmed = await confirmAction(
       context,
-      title: l10n.emptyTrashTitle,
+      action: l10n.actionEmptyTrash,
       message: l10n.emptyTrashMessage(count),
-      confirmLabel: l10n.actionEmptyTrash,
       destructive: true,
     );
     if (!confirmed) return;
@@ -129,9 +128,9 @@ class _TrashList extends ConsumerWidget {
     final controller = ref.read(trashControllerProvider.notifier);
     final confirmed = await confirmAction(
       context,
-      title: l10n.purgeVehicleTitle(item.vehicle.displayNameWithPlate(l10n)),
+      action: l10n.actionPurge,
+      contextLine: item.vehicle.displayNameWithPlate(l10n),
       message: item.contents.purgeMessage(l10n),
-      confirmLabel: l10n.actionPurge,
       destructive: true,
     );
     if (!confirmed) return;

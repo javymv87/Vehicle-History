@@ -392,9 +392,12 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
     ];
     return confirmAction(
       context,
-      title: l10n.refuelCheckTitle,
+      action: l10n.actionSaveAnyway,
+      contextLine: joinParts(l10n, [
+        LogEntryType.refuel.label(l10n),
+        l10n.dateValue(_date.toLocalDateTime()),
+      ]),
       message: lines.join('\n'),
-      confirmLabel: l10n.actionSaveAnyway,
     );
   }
 
@@ -429,12 +432,16 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
     if (conflicting != null) {
       final confirmed = await confirmAction(
         context,
-        title: l10n.entryKmAboveOdometerTitle,
+        action: l10n.actionSaveAnyway,
+        // The entry's own day and km, the ones being questioned.
+        contextLine: l10n.entryDateAndKm(
+          _date.toLocalDateTime(),
+          _units.distance.format(km!),
+        ),
         message: l10n.entryKmAboveOdometerMessage(
           _units.distance.format(conflicting.km),
           conflicting.date.toLocalDateTime(),
         ),
-        confirmLabel: l10n.actionSaveAnyway,
       );
       if (!confirmed || !mounted) return;
     }

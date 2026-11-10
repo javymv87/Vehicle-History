@@ -245,6 +245,34 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets(
+        'the archive dialog fits 360 dp with 2x text (${brightness.name})',
+        (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 720)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher
+        ..textScaleFactorTestValue = 2
+        ..platformBrightnessTestValue = brightness;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      await pumpApp(
+        tester,
+        store,
+        location: AppRoutes.vehicle(vehicleId),
+        locale: const Locale('it'),
+      );
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Archivia'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('Trash dialogs fit 360 dp with 2x text (${brightness.name})',
         (tester) async {
       tester.view

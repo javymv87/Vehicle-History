@@ -23,11 +23,11 @@ Future<bool> confirmBigOdometerJump(
   final l10n = AppLocalizations.of(context);
   return confirmAction(
     context,
-    title: l10n.bigJumpTitle,
+    action: l10n.actionSaveAnyway,
+    contextLine: units.distance.format(km),
     message: l10n.bigJumpMessage(
       units.distance.format(km - lastKm),
       units.bigOdometerJumpThreshold,
     ),
-    confirmLabel: l10n.actionSaveAnyway,
   );
 }

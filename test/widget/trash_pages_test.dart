@@ -94,10 +94,16 @@ void main() {
 
     await tester.tap(find.text('Delete permanently'));
     await tester.pumpAndSettle();
+    // The verb as the title, the vehicle as the context line.
+    // The verb twice: the title and the primary button.
     expect(
-      find.text('Delete Fiat Punto (AB123CD) permanently?'),
-      findsOneWidget,
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Delete permanently'),
+      ),
+      findsNWidgets(2),
     );
+    expect(find.text('Fiat Punto (AB123CD)'), findsOneWidget);
     expect(
       find.text(
         'The vehicle, its 2 entries and its 2 odometer readings will be '
@@ -113,12 +119,7 @@ void main() {
 
     await tester.tap(find.text('Delete permanently'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('Delete permanently'),
-      ),
-    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete permanently'));
     await tester.pumpAndSettle();
 
     expect(find.text('Vehicle deleted permanently'), findsOneWidget);
@@ -137,17 +138,19 @@ void main() {
 
     await tester.tap(find.byTooltip('Empty Trash'));
     await tester.pumpAndSettle();
-    expect(find.text('Empty the Trash?'), findsOneWidget);
+    // The verb twice: the title and the primary button.
     expect(
-      find.textContaining('The 2 vehicles in the Trash will be deleted'),
-      findsOneWidget,
-    );
-    await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),
         matching: find.text('Empty Trash'),
       ),
+      findsNWidgets(2),
     );
+    expect(
+      find.textContaining('The 2 vehicles in the Trash will be deleted'),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Empty Trash'));
     await tester.pumpAndSettle();
 
     expect(find.text('Trash emptied'), findsOneWidget);
@@ -166,7 +169,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Delete'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
 
     expect(

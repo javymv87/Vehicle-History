@@ -142,7 +142,15 @@ void main() {
     await tester.tap(find.text('Import'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Import this backup?'), findsOneWidget);
+    // The verb twice: the title and the primary button.
+
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Import'),
+      ),
+      findsNWidgets(2),
+    );
     expect(
       find.text(
         'This file contains 2 vehicles, 41 entries and 7 readings; last '
@@ -169,12 +177,7 @@ void main() {
     // Confirm: imported, back on the vehicle list, with the snackbar.
     await tester.tap(find.text('Import'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('Import'),
-      ),
-    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Import'));
     await tester.pumpAndSettle();
 
     expect(backup.service.imports, 1);
@@ -238,12 +241,7 @@ void main() {
 
     await tester.tap(find.text('Import'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('Import'),
-      ),
-    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Import'));
     await tester.pumpAndSettle();
 
     expect(

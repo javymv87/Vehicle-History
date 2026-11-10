@@ -92,7 +92,10 @@ class _LogEntryDetailView extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await confirmDelete(
       context,
-      title: l10n.deleteEntryTitle,
+      contextLine: joinParts(l10n, [
+        entry.type.label(l10n),
+        l10n.dateValue(entry.date.toLocalDateTime()),
+      ]),
       message: l10n.deleteEntryMessage,
     );
     if (!confirmed || !context.mounted) return;

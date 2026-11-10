@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'action_dialog.dart';
 
 // Feedback helpers implementing the toast rules of `Docs/03_features.md`:
 // brief confirmation on save, Undo for a few seconds on delete, explicit and
@@ -61,20 +62,22 @@ void showErrorSnackBar(ScaffoldMessengerState messenger, String message) {
     );
 }
 
-/// Asks the user to confirm a delete.
+/// Asks the user to confirm a delete: an `ActionDialog` titled "Delete",
+/// with the muted [contextLine] saying what is deleted and [message] under
+/// it.
 ///
 /// Resolves to `true` only when the user taps the delete button, which is
 /// drawn in the error colour like every destructive action (U19).
 Future<bool> confirmDelete(
   BuildContext context, {
-  required String title,
+  String? contextLine,
   required String message,
 }) {
   return confirmAction(
     context,
-    title: title,
+    action: AppLocalizations.of(context).actionDelete,
+    contextLine: contextLine,
     message: message,
-    confirmLabel: AppLocalizations.of(context).actionDelete,
     destructive: true,
   );
 }
@@ -127,41 +130,35 @@ void showOfferSnackBar(
     );
 }
 
-/// Asks the user to confirm an action, such as a very large odometer jump
-/// that looks wrong but is allowed, or a permanent delete.
+/// Asks the user to confirm an action, such as a permanent delete or a
+/// very large odometer jump that looks wrong but is allowed: an
+/// `ActionDialog` (`Docs/07_design_and_theming.md`, "Arquetipos") whose
+/// title and primary button are [action], the label of the action that
+/// opened it ("Move to Trash", "Save anyway"), with an optional muted
+/// [contextLine] saying what it acts on and the [message] under it.
 ///
-/// Resolves to `true` only when the user taps [confirmLabel]; cancel is the
-/// safe default. When [destructive] is true, [confirmLabel] is drawn in the
-/// error colour (U19).
+/// Resolves to `true` only when the user taps the primary button; cancel
+/// is the safe default. When [destructive] is true, that button is drawn
+/// in the error colour (U19).
 Future<bool> confirmAction(
   BuildContext context, {
-  required String title,
+  required String action,
+  String? contextLine,
   required String message,
-  required String confirmLabel,
   bool destructive = false,
 }) async {
-  final l10n = AppLocalizations.of(context);
-  final errorColor = Theme.of(context).colorScheme.error;
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      // Long messages with very large text scroll instead of overflowing.
-      scrollable: true,
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.actionCancel),
-        ),
-        TextButton(
-          style: destructive
-              ? TextButton.styleFrom(foregroundColor: errorColor)
-              : null,
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(confirmLabel),
-        ),
+    builder: (context) => ActionDialog(
+      title: action,
+      contextLine: contextLine,
+      fields: [
+        if (contextLine != null) const SizedBox(height: 12),
+        Text(message),
       ],
+      confirmLabel: action,
+      destructive: destructive,
+      onConfirm: () => Navigator.of(context).pop(true),
     ),
   );
   return confirmed ?? false;

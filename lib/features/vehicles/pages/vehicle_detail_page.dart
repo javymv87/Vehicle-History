@@ -145,10 +145,13 @@ class _VehicleDetailViewState extends ConsumerState<_VehicleDetailView>
         showErrorSnackBar(messenger, error.message(l10n));
         return;
     }
-    final confirmed = await confirmDelete(
+    // The dialog repeats the menu action that opened it.
+    final confirmed = await confirmAction(
       context,
-      title: l10n.deleteVehicleTitle(vehicle.displayNameWithPlate(l10n)),
+      action: l10n.moveToTrashAction,
+      contextLine: vehicle.displayNameWithPlate(l10n),
       message: contents.deleteMessage(l10n),
+      destructive: true,
     );
     if (!confirmed || !mounted) return;
 
