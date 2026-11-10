@@ -22,6 +22,9 @@ void main() {
 
   /// Scrolls [finder] into view and taps it.
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    // Settle first: a field just typed into scrolls itself back into view
+    // on the next frame, which would undo the scroll below.
+    await tester.pumpAndSettle();
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);

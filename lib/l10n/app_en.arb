@@ -3375,9 +3375,9 @@
   "@reminderFormSectionLead": {
     "description": "Reminder form: card of the reminder's own warning."
   },
-  "reminderFormSectionNotes": "Notes",
-  "@reminderFormSectionNotes": {
-    "description": "Reminder form: card of the note and the manual reference."
+  "formSectionNotes": "Notes",
+  "@formSectionNotes": {
+    "description": "Forms: the card of the notes (reminder note and manual reference, manufacturer notes, owner notes)."
   },
   "reminderAnchorKmRequiredHelp": "Required with a {unit} interval",
   "@reminderAnchorKmRequiredHelp": {
@@ -4068,5 +4068,29 @@
         "type": "int"
       }
     }
+  },
+  "entryFormSectionWhat": "What and when",
+  "@entryFormSectionWhat": {
+    "description": "Entry form: card of the type, the date and the odometer."
+  },
+  "entryFormSectionDetail": "Detail",
+  "@entryFormSectionDetail": {
+    "description": "Entry form: card of the cost and the description."
+  },
+  "entryFormSectionReminder": "Reminder",
+  "@entryFormSectionReminder": {
+    "description": "Entry form: card of the reminder the entry closes."
+  },
+  "ownerFormSectionName": "Name",
+  "@ownerFormSectionName": {
+    "description": "Owner form: card of the first and last name."
+  },
+  "ownerFormSectionContact": "Contact",
+  "@ownerFormSectionContact": {
+    "description": "Owner form: card of the phone and the email."
+  },
+  "mileageFormSectionReading": "Reading",
+  "@mileageFormSectionReading": {
+    "description": "Odometer reading form: the card of its two fields."
   }
 }

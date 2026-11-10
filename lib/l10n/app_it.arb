@@ -649,7 +649,7 @@
   "reminderAgendaNone": "Crea i promemoria dalla scheda di ogni veicolo",
   "reminderFormSectionKind": "Tipo e titolo",
   "reminderFormSectionLead": "Avviso",
-  "reminderFormSectionNotes": "Note",
+  "formSectionNotes": "Note",
   "reminderAnchorKmRequiredHelp": "Obbligatorio con intervallo in {unit}",
   "reminderSnoozeCurrentDue": "Scadenza attuale: {due}",
   "reminderActionCustomise": "Personalizza",
@@ -774,5 +774,11 @@
   "vehicleArchivedOn": "Archiviato · {date}",
   "ownerDataCard": "Dati personali",
   "attachmentsCount": "Allegati ({count})",
-  "documentsCount": "Documenti ({count})"
+  "documentsCount": "Documenti ({count})",
+  "entryFormSectionWhat": "Cosa e quando",
+  "entryFormSectionDetail": "Dettaglio",
+  "entryFormSectionReminder": "Promemoria",
+  "ownerFormSectionName": "Nome",
+  "ownerFormSectionContact": "Contatti",
+  "mileageFormSectionReading": "Lettura"
 }

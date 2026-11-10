@@ -582,7 +582,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
               ),
               cardGap,
               FormSection(
-                label: l10n.reminderFormSectionNotes,
+                label: l10n.formSectionNotes,
                 children: [
                   TextFormField(
                     controller: _note,

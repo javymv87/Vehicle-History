@@ -119,6 +119,10 @@ void main() {
         locale: const Locale('es'),
       );
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('nationality-field')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nationality-field')));
       await tester.pumpAndSettle();
       expect(find.text('Elige la nacionalidad'), findsOneWidget);
@@ -161,6 +165,10 @@ void main() {
       final owner = store.addOwner('Ana');
       await pumpApp(tester, store, location: AppRoutes.editOwner(owner.id));
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('nationality-field')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nationality-field')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Other…'));

@@ -649,7 +649,7 @@
   "reminderAgendaNone": "Crea recordatorios desde la pestaña de cada vehículo",
   "reminderFormSectionKind": "Tipo y título",
   "reminderFormSectionLead": "Aviso",
-  "reminderFormSectionNotes": "Notas",
+  "formSectionNotes": "Notas",
   "reminderAnchorKmRequiredHelp": "Obligatorio con intervalo de {unit}",
   "reminderSnoozeCurrentDue": "Vencimiento actual: {due}",
   "reminderActionCustomise": "Personalizar",
@@ -774,5 +774,11 @@
   "vehicleArchivedOn": "Archivado · {date}",
   "ownerDataCard": "Datos personales",
   "attachmentsCount": "Adjuntos ({count})",
-  "documentsCount": "Documentos ({count})"
+  "documentsCount": "Documentos ({count})",
+  "entryFormSectionWhat": "Qué y cuándo",
+  "entryFormSectionDetail": "Detalle",
+  "entryFormSectionReminder": "Recordatorio",
+  "ownerFormSectionName": "Nombre",
+  "ownerFormSectionContact": "Contacto",
+  "mileageFormSectionReading": "Lectura"
 }

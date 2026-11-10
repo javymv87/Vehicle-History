@@ -12,6 +12,7 @@ import '../../../shared/utils/action_result.dart';
 import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/feedback.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/not_found_page.dart';
 import '../../../shared/widgets/picker_form_field.dart';
 import '../../../shared/widgets/searchable_picker.dart';
@@ -23,6 +24,9 @@ import '../widgets/birth_date_field.dart';
 ///
 /// After a successful save it pops with the id of the saved owner, which is
 /// how the vehicle form receives an owner created through "New owner".
+///
+/// An archetype form (`Docs/07_design_and_theming.md`, "Arquetipos"): one
+/// `FormSection` card per group, Name, Contact, Personal data and Notes.
 class OwnerFormPage extends ConsumerWidget {
   /// Creates the form; [ownerId] is `null` to create a new owner.
   const OwnerFormPage({super.key, this.ownerId});
@@ -171,7 +175,8 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const gap = SizedBox(height: 16);
+    // 20 dp between the sections.
+    const cardGap = SizedBox(height: 20);
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
@@ -184,70 +189,94 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _firstName,
-              decoration: _decoration(l10n.fieldFirstName),
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              autofocus: widget.initial == null,
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? l10n.validationFirstNameRequired
-                  : null,
-            ),
-            gap,
-            TextFormField(
-              controller: _lastName,
-              decoration: _decoration(l10n.fieldLastName),
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-            ),
-            gap,
-            BirthDateField(
-              value: _birthDate,
-              onChanged: (date) => setState(() => _birthDate = date),
-            ),
-            gap,
-            PickerFormField(
-              key: const ValueKey('nationality-field'),
-              label: l10n.fieldNationality,
-              value: switch (_nationality) {
-                null => null,
-                final stored =>
-                  ref.watch(countryNamesProvider).value?.displayNationality(
-                            stored,
-                            Localizations.localeOf(context).languageCode,
-                          ) ??
-                      stored,
-              },
-              onTap: _pickNationality,
-              onClear: () => setState(() => _nationality = null),
-            ),
-            gap,
-            TextFormField(
-              controller: _phone,
-              decoration: _decoration(l10n.fieldPhone),
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.next,
-            ),
-            gap,
-            TextFormField(
-              controller: _email,
-              decoration: _decoration(l10n.fieldEmail),
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-            ),
-            gap,
-            TextFormField(
-              controller: _notes,
-              decoration: _decoration(l10n.fieldNotes),
-              textCapitalization: TextCapitalization.sentences,
-              minLines: 2,
-              maxLines: 6,
-            ),
-          ],
+        // A Column, not a lazy ListView: Form.validate only checks fields
+        // that are built.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FormSection(
+                label: l10n.ownerFormSectionName,
+                children: [
+                  TextFormField(
+                    controller: _firstName,
+                    decoration: _decoration(l10n.fieldFirstName),
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                    autofocus: widget.initial == null,
+                    validator: (value) => (value ?? '').trim().isEmpty
+                        ? l10n.validationFirstNameRequired
+                        : null,
+                  ),
+                  TextFormField(
+                    controller: _lastName,
+                    decoration: _decoration(l10n.fieldLastName),
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                  ),
+                ],
+              ),
+              cardGap,
+              FormSection(
+                label: l10n.ownerFormSectionContact,
+                children: [
+                  TextFormField(
+                    controller: _phone,
+                    decoration: _decoration(l10n.fieldPhone),
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.next,
+                  ),
+                  TextFormField(
+                    controller: _email,
+                    decoration: _decoration(l10n.fieldEmail),
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                  ),
+                ],
+              ),
+              cardGap,
+              FormSection(
+                label: l10n.ownerDataCard,
+                children: [
+                  BirthDateField(
+                    value: _birthDate,
+                    onChanged: (date) => setState(() => _birthDate = date),
+                  ),
+                  PickerFormField(
+                    key: const ValueKey('nationality-field'),
+                    label: l10n.fieldNationality,
+                    value: switch (_nationality) {
+                      null => null,
+                      final stored => ref
+                              .watch(countryNamesProvider)
+                              .value
+                              ?.displayNationality(
+                                stored,
+                                Localizations.localeOf(context).languageCode,
+                              ) ??
+                          stored,
+                    },
+                    onTap: _pickNationality,
+                    onClear: () => setState(() => _nationality = null),
+                  ),
+                ],
+              ),
+              cardGap,
+              FormSection(
+                label: l10n.formSectionNotes,
+                children: [
+                  TextFormField(
+                    controller: _notes,
+                    decoration: _decoration(l10n.fieldNotes),
+                    textCapitalization: TextCapitalization.sentences,
+                    minLines: 2,
+                    maxLines: 6,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
