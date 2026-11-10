@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../data/models/owner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_menu_button.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/list_sections.dart';
 import '../controllers/owner_list_controller.dart';
 import '../widgets/owner_tile.dart';
 
@@ -33,17 +35,12 @@ class OwnerListPage extends ConsumerWidget {
                 icon: Icons.people_outline,
                 message: l10n.ownerListEmpty,
               )
-            : ListView.builder(
-                // Room at the bottom so the last row clears the add button.
-                padding: const EdgeInsets.only(bottom: 88),
-                itemCount: owners.length,
-                itemBuilder: (context, index) {
-                  final owner = owners[index];
-                  return OwnerTile(
-                    owner: owner,
-                    onTap: () => context.push(AppRoutes.owner(owner.id)),
-                  );
-                },
+            : ListSections<Owner>(
+                sections: [ListSection(items: owners)],
+                row: (owner) => OwnerTile(
+                  owner: owner,
+                  onTap: () => context.push(AppRoutes.owner(owner.id)),
+                ),
               ),
       ),
     );

@@ -8,6 +8,7 @@ import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/feedback.dart';
+import '../../../shared/widgets/list_sections.dart';
 import '../controllers/trash_controller.dart';
 import '../widgets/trashed_vehicle_tile.dart';
 
@@ -87,17 +88,14 @@ class _TrashList extends ConsumerWidget {
     // Read once per build: the days left change only from one day to the
     // next, and the list rebuilds after every change anyway.
     final now = DateTime.now().toUtc();
-    return ListView.builder(
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return TrashedVehicleTile(
-          item: item,
-          now: now,
-          onRestore: () => _restore(context, ref, item),
-          onPurge: () => _purge(context, ref, item),
-        );
-      },
+    return ListSections<TrashedVehicle>(
+      sections: [ListSection(items: items)],
+      row: (item) => TrashedVehicleTile(
+        item: item,
+        now: now,
+        onRestore: () => _restore(context, ref, item),
+        onPurge: () => _purge(context, ref, item),
+      ),
     );
   }
 

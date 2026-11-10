@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vehicle_history/app/router/app_routes.dart';
+import 'package:vehicle_history/data/models/archive_reason.dart';
 import 'package:vehicle_history/data/models/calendar_date.dart';
 import 'package:vehicle_history/data/models/fuel_type.dart';
 import 'package:vehicle_history/data/models/log_entry_type.dart';
@@ -84,10 +85,26 @@ void main() {
     );
     store.deletedVehicles.add(trashed.id);
     store.vehicleDeletedAt[trashed.id] = DateTime.now().toUtc();
+    // An archived vehicle, with the longest archive line.
+    final archived = store.addVehicle(
+      'YY888YY',
+      ownerId: ownerId,
+      km: 1234567,
+      fuelType: FuelType.pluginHybrid,
+      nickname: 'The family car for long trips',
+      make: 'Mercedes-Benz',
+      model: 'Classe A 180 d Automatic Premium',
+    );
+    store.vehicles[archived.id] = archived.copyWith(
+      archivedAt: const CalendarDate(2026, 9, 30),
+      archiveReason: ArchiveReason.leaseEnded,
+      archivedKm: 1234567.0,
+    );
   });
 
   final locations = <String, String Function()>{
     'vehicle list': () => AppRoutes.vehicles,
+    'archived list': () => AppRoutes.archivedVehicles,
     'vehicle detail': () => AppRoutes.vehicle(vehicleId),
     'mileage tab': () => AppRoutes.vehicle(vehicleId, tab: VehicleTab.mileage),
     'mileage form': () => AppRoutes.newMileageReading(vehicleId),

@@ -11,6 +11,7 @@ import 'package:vehicle_history/features/vehicles/pages/archived_vehicle_list_pa
 import 'package:vehicle_history/features/vehicles/pages/vehicle_detail_page.dart';
 import 'package:vehicle_history/features/vehicles/pages/vehicle_form_page.dart';
 import 'package:vehicle_history/features/vehicles/pages/vehicle_list_page.dart';
+import 'package:vehicle_history/shared/widgets/list_row.dart';
 
 import '../support/fake_repositories.dart';
 import '../support/pump_app.dart';
@@ -149,11 +150,12 @@ void main() {
       );
       await pumpApp(tester, store);
 
+      // One `ListRow`: the title, then the plate with the km, then the
+      // nickname, the owner and the fuel.
+      expect(find.byType(ListRow), findsOneWidget);
       expect(find.text('Fiat Punto'), findsOneWidget);
-      expect(find.text('AB123CD'), findsOneWidget);
-      expect(find.text('Dad'), findsOneWidget);
-      expect(find.text('Mario Rossi'), findsOneWidget);
-      expect(find.text('12,345\u00A0km · Diesel'), findsOneWidget);
+      expect(find.text('AB123CD · 12,345\u00A0km'), findsOneWidget);
+      expect(find.text('Dad · Mario Rossi · Diesel'), findsOneWidget);
     });
 
     testWidgets('a vehicle without make and model shows its plate first',
@@ -162,8 +164,7 @@ void main() {
       store.addVehicle('AB123CD', ownerId: owner.id);
       await pumpApp(tester, store);
 
-      final title = tester.widget<ListTile>(find.byType(ListTile)).title;
-      expect((title! as Text).data, 'AB123CD');
+      expect(tester.widget<ListRow>(find.byType(ListRow)).title, 'AB123CD');
     });
 
     testWidgets('vehicle detail shows the km and the last reading day',

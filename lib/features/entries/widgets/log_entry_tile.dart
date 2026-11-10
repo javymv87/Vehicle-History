@@ -6,17 +6,19 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/utils/calendar_date_conversion.dart';
 import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/utils/money.dart';
+import '../../../shared/widgets/list_row.dart';
 import '../../settings/controllers/settings_controller.dart';
 import 'log_entry_type_icon.dart';
 
-/// One row of a vehicle's history (`Docs/03_features.md`, U6, U24): type
-/// icon and label, date, km (if any), a paperclip with the number of
-/// attachments (if any), a small reminder icon when the entry last closed a
-/// live reminder, the first line of the description, and the cost (if any)
-/// aligned to the right of the type.
+/// One row of a vehicle's history (`Docs/03_features.md`, U6, U24), a
+/// `ListRow`: the type icon in the circle, the type with the cost (if any)
+/// at the end of its line, then the date and the km (if any) with a small
+/// reminder icon when the entry last closed a live reminder and a
+/// paperclip with the number of attachments (if any), and muted the first
+/// line of the description.
 ///
-/// Built as a plain row rather than a `ListTile` so that, with very large
-/// text, the cost wraps under the type instead of squeezing it.
+/// With very large text the cost wraps under the type instead of squeezing
+/// it.
 class LogEntryTile extends ConsumerWidget {
   /// Creates the row for [entry], calling [onTap] when tapped.
   const LogEntryTile({
@@ -58,97 +60,47 @@ class LogEntryTile extends ConsumerWidget {
     final date = entry.date.toLocalDateTime();
     final km = entry.km;
     final cost = entry.costCents;
-    final summary = firstLine(entry.description);
-    return InkWell(
+    return ListRow(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                child: Icon(
-                  entry.type.icon,
-                  semanticLabel: entry.type.label(l10n),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: 12,
-                      children: [
-                        Text(
-                          entry.type.label(l10n),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        if (cost != null)
-                          Text(
-                            formatEuroCents(cost, l10n.localeName),
-                            style: theme.textTheme.titleMedium,
-                          ),
-                      ],
-                    ),
-                    Wrap(
-                      spacing: 12,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          km == null
-                              ? l10n.dateValue(date)
-                              : l10n.entryDateAndKm(
-                                  date,
-                                  units.distance.format(km),
-                                ),
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: muted),
-                        ),
-                        if (closesReminder)
-                          Icon(
-                            Icons.event_available,
-                            size: 16,
-                            color: muted,
-                            semanticLabel: l10n.entryClosesReminderIcon,
-                          ),
-                        if (attachmentCount > 0)
-                          Semantics(
-                            label: l10n.attachmentCount(attachmentCount),
-                            excludeSemantics: true,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.attach_file, size: 16, color: muted),
-                                Text(
-                                  '$attachmentCount',
-                                  style: theme.textTheme.bodyMedium
-                                      ?.copyWith(color: muted),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                    if (summary != null)
-                      Text(
-                        summary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                  ],
-                ),
-              ),
-            ],
+      leading: Icon(entry.type.icon, semanticLabel: entry.type.label(l10n)),
+      title: entry.type.label(l10n),
+      value: cost == null ? null : formatEuroCents(cost, l10n.localeName),
+      secondLine: Wrap(
+        spacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            km == null
+                ? l10n.dateValue(date)
+                : l10n.entryDateAndKm(date, units.distance.format(km)),
+            style: theme.textTheme.bodyMedium,
           ),
-        ),
+          if (closesReminder)
+            Icon(
+              Icons.event_available,
+              size: 16,
+              color: muted,
+              semanticLabel: l10n.entryClosesReminderIcon,
+            ),
+          if (attachmentCount > 0)
+            Semantics(
+              label: l10n.attachmentCount(attachmentCount),
+              excludeSemantics: true,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.attach_file, size: 16, color: muted),
+                  Text(
+                    '$attachmentCount',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
+      thirdLine: firstLine(entry.description),
+      thirdLineMaxLines: 1,
     );
   }
 }

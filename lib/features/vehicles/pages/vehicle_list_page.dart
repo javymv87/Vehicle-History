@@ -7,6 +7,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_menu_button.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/list_row.dart';
+import '../../../shared/widgets/list_sections.dart';
 import '../../trash/controllers/trash_controller.dart';
 import '../controllers/vehicle_list_controller.dart';
 import '../widgets/vehicle_tile.dart';
@@ -41,26 +43,30 @@ class VehicleListPage extends ConsumerWidget {
               message: l10n.vehicleListEmpty,
             );
           }
-          return ListView(
-            // Room at the bottom so the last row clears the add button.
-            padding: const EdgeInsets.only(bottom: 88),
-            children: [
-              if (items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    l10n.vehicleListEmpty,
-                    textAlign: TextAlign.center,
+          return ListSections<VehicleWithOwner>(
+            sections: [ListSection(items: items)],
+            row: (item) => VehicleTile(
+              item: item,
+              onTap: () => context.push(AppRoutes.vehicle(item.vehicle.id)),
+            ),
+            footer: archivedCount == 0
+                ? null
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Only archived vehicles: the list still says it has
+                      // no active one.
+                      if (items.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            l10n.vehicleListEmpty,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      _ArchivedRow(count: archivedCount),
+                    ],
                   ),
-                ),
-              for (final item in items)
-                VehicleTile(
-                  item: item,
-                  onTap: () => context.push(AppRoutes.vehicle(item.vehicle.id)),
-                ),
-              if (archivedCount > 0)
-                _ArchivedRow(count: archivedCount, items: items.isNotEmpty),
-            ],
           );
         },
       ),
@@ -69,37 +75,28 @@ class VehicleListPage extends ConsumerWidget {
 }
 
 /// The row at the bottom of the list that opens the archived vehicles,
-/// the way a chat app shows "Archived chats" at the bottom.
+/// the way a chat app shows "Archived chats" at the bottom: a `ListRow`
+/// with the archive icon in its circle.
 class _ArchivedRow extends StatelessWidget {
-  const _ArchivedRow({required this.count, required this.items});
+  const _ArchivedRow({required this.count});
 
   /// Number of archived vehicles, shown in the label.
   final int count;
 
-  /// Whether rows precede it, so a divider separates it from them.
-  final bool items;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        if (items) const Divider(height: 1),
-        ListTile(
-          leading: Icon(
-            Icons.archive_outlined,
-            color: scheme.onSurfaceVariant,
-            semanticLabel: l10n.archivedVehicleSemantics,
-          ),
-          title: Text(
-            l10n.archivedVehiclesRow(count),
-            style: TextStyle(color: scheme.onSurfaceVariant),
-          ),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push(AppRoutes.archivedVehicles),
+    return Padding(
+      // 4 dp between rows, as between the rows above.
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: ListRow(
+        leading: Icon(
+          Icons.archive_outlined,
+          semanticLabel: l10n.archivedVehicleSemantics,
         ),
-      ],
+        title: l10n.archivedVehiclesRow(count),
+        onTap: () => context.push(AppRoutes.archivedVehicles),
+      ),
     );
   }
 }

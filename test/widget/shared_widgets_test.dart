@@ -12,6 +12,7 @@ import 'package:vehicle_history/shared/widgets/form_section.dart';
 import 'package:vehicle_history/shared/widgets/history_line.dart';
 import 'package:vehicle_history/shared/widgets/list_row.dart';
 import 'package:vehicle_history/shared/widgets/list_sections.dart';
+import 'package:vehicle_history/shared/widgets/section_header.dart';
 import 'package:vehicle_history/shared/widgets/section_label.dart';
 import 'package:vehicle_history/shared/widgets/state_line.dart';
 import 'package:vehicle_history/shared/widgets/status_card.dart';
@@ -221,6 +222,107 @@ void main() {
     await tester.tap(find.text('Archived (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Fiat Punto'), findsOneWidget);
+  });
+
+  inBothThemes('ListRow shows a value at the end of the title line',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      const ListRow(
+        leading: Icon(Icons.build),
+        title: 'Maintenance',
+        value: '€45.00',
+        thirdLine: 'Oil and filter\nsecond line of the description',
+        thirdLineMaxLines: 1,
+        moreLines: ['Will be removed in 30 days', '2 entries'],
+      ),
+    );
+    final title = tester.getTopLeft(find.text('Maintenance'));
+    final value = tester.getTopRight(find.text('€45.00'));
+    // Same line, the value at the far end of the row.
+    expect(value.dy, title.dy);
+    expect(value.dx, tester.getSize(find.byType(ListRow)).width - 16);
+    expect(find.text('Will be removed in 30 days'), findsOneWidget);
+    expect(find.text('2 entries'), findsOneWidget);
+    final third = tester.widget<Text>(
+      find.textContaining('Oil and filter'),
+    );
+    expect(third.maxLines, 1);
+    expect(third.overflow, TextOverflow.ellipsis);
+  });
+
+  inBothThemes('ListRow wraps the value under a title that leaves no room',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      const Center(
+        child: SizedBox(
+          width: 220,
+          child: ListRow(
+            leading: Icon(Icons.build),
+            title: 'Scheduled maintenance',
+            value: '€12,345.00',
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.text('€12,345.00')).dy,
+      greaterThan(tester.getTopLeft(find.text('Scheduled maintenance')).dy),
+    );
+  });
+
+  inBothThemes('ListSections: a plain section has no header, then the footer',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      ListSections<String>(
+        sections: const [
+          ListSection(items: ['Fiat 500', 'Fiat Punto']),
+        ],
+        footer: const Text('Archived (2)'),
+        row: (item) => ListTile(title: Text(item)),
+      ),
+    );
+    expect(find.byType(SectionHeader), findsNothing);
+    expect(find.text('Fiat 500'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Archived (2)')).dy,
+      greaterThan(tester.getTopLeft(find.text('Fiat Punto')).dy),
+    );
+  });
+
+  inBothThemes('ListSections builds its rows lazily, with heading semantics',
+      (tester, theme) async {
+    var built = 0;
+    await pump(
+      tester,
+      theme,
+      ListSections<int>(
+        sections: [
+          ListSection(
+            title: 'October 2026',
+            items: [for (var i = 0; i < 500; i++) i],
+          ),
+        ],
+        row: (item) {
+          built++;
+          return ListTile(title: Text('Entry $item'));
+        },
+      ),
+    );
+    // Only the rows near the viewport, never the 500.
+    expect(built, lessThan(60));
+    expect(find.text('Entry 0'), findsOneWidget);
+    expect(find.text('Entry 499'), findsNothing);
+    expect(
+      tester.getSemantics(find.text('October 2026')),
+      matchesSemantics(label: 'October 2026', isHeader: true),
+    );
   });
 
   inBothThemes('DetailField.row shows the label and the value on one line',

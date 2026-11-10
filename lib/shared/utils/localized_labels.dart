@@ -454,3 +454,8 @@ extension VehicleContentsTexts on VehicleContents {
         : counts;
   }
 }
+
+/// Joins the non-empty [parts] of one line with the separator of [l10n]
+/// (" · "); a `null` part is skipped like an empty one.
+String joinParts(AppLocalizations l10n, Iterable<String?> parts) =>
+    parts.nonNulls.where((part) => part.isNotEmpty).join(l10n.partsSeparator);
