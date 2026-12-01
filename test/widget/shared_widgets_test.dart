@@ -8,10 +8,12 @@ import 'package:vehicle_history/shared/widgets/app_card.dart';
 import 'package:vehicle_history/shared/widgets/app_chip.dart';
 import 'package:vehicle_history/shared/widgets/detail_field.dart';
 import 'package:vehicle_history/shared/widgets/empty_state.dart';
+import 'package:vehicle_history/shared/widgets/feedback.dart';
 import 'package:vehicle_history/shared/widgets/form_section.dart';
 import 'package:vehicle_history/shared/widgets/history_line.dart';
 import 'package:vehicle_history/shared/widgets/list_row.dart';
 import 'package:vehicle_history/shared/widgets/list_sections.dart';
+import 'package:vehicle_history/shared/widgets/section_header.dart';
 import 'package:vehicle_history/shared/widgets/section_label.dart';
 import 'package:vehicle_history/shared/widgets/state_line.dart';
 import 'package:vehicle_history/shared/widgets/status_card.dart';
@@ -221,6 +223,107 @@ void main() {
     await tester.tap(find.text('Archived (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Fiat Punto'), findsOneWidget);
+  });
+
+  inBothThemes('ListRow shows a value at the end of the title line',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      const ListRow(
+        leading: Icon(Icons.build),
+        title: 'Maintenance',
+        value: '€45.00',
+        thirdLine: 'Oil and filter\nsecond line of the description',
+        thirdLineMaxLines: 1,
+        moreLines: ['Will be removed in 30 days', '2 entries'],
+      ),
+    );
+    final title = tester.getTopLeft(find.text('Maintenance'));
+    final value = tester.getTopRight(find.text('€45.00'));
+    // Same line, the value at the far end of the row.
+    expect(value.dy, title.dy);
+    expect(value.dx, tester.getSize(find.byType(ListRow)).width - 16);
+    expect(find.text('Will be removed in 30 days'), findsOneWidget);
+    expect(find.text('2 entries'), findsOneWidget);
+    final third = tester.widget<Text>(
+      find.textContaining('Oil and filter'),
+    );
+    expect(third.maxLines, 1);
+    expect(third.overflow, TextOverflow.ellipsis);
+  });
+
+  inBothThemes('ListRow wraps the value under a title that leaves no room',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      const Center(
+        child: SizedBox(
+          width: 220,
+          child: ListRow(
+            leading: Icon(Icons.build),
+            title: 'Scheduled maintenance',
+            value: '€12,345.00',
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.text('€12,345.00')).dy,
+      greaterThan(tester.getTopLeft(find.text('Scheduled maintenance')).dy),
+    );
+  });
+
+  inBothThemes('ListSections: a plain section has no header, then the footer',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      ListSections<String>(
+        sections: const [
+          ListSection(items: ['Fiat 500', 'Fiat Punto']),
+        ],
+        footer: const Text('Archived (2)'),
+        row: (item) => ListTile(title: Text(item)),
+      ),
+    );
+    expect(find.byType(SectionHeader), findsNothing);
+    expect(find.text('Fiat 500'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Archived (2)')).dy,
+      greaterThan(tester.getTopLeft(find.text('Fiat Punto')).dy),
+    );
+  });
+
+  inBothThemes('ListSections builds its rows lazily, with heading semantics',
+      (tester, theme) async {
+    var built = 0;
+    await pump(
+      tester,
+      theme,
+      ListSections<int>(
+        sections: [
+          ListSection(
+            title: 'October 2026',
+            items: [for (var i = 0; i < 500; i++) i],
+          ),
+        ],
+        row: (item) {
+          built++;
+          return ListTile(title: Text('Entry $item'));
+        },
+      ),
+    );
+    // Only the rows near the viewport, never the 500.
+    expect(built, lessThan(60));
+    expect(find.text('Entry 0'), findsOneWidget);
+    expect(find.text('Entry 499'), findsNothing);
+    expect(
+      tester.getSemantics(find.text('October 2026')),
+      matchesSemantics(label: 'October 2026', isHeader: true),
+    );
   });
 
   inBothThemes('DetailField.row shows the label and the value on one line',
@@ -462,6 +565,120 @@ void main() {
     expect(confirmed, isTrue);
   });
 
+  inBothThemes('ActionDialog destructive: the primary button in error colour',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      ActionDialog(
+        title: 'Delete',
+        contextLine: 'Fiat Punto (AB123CD)',
+        fields: const [Text('It will be deleted.')],
+        confirmLabel: 'Delete',
+        destructive: true,
+        onConfirm: () {},
+      ),
+    );
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Delete'),
+    );
+    expect(
+      button.style?.backgroundColor?.resolve({}),
+      theme.colorScheme.error,
+    );
+    expect(
+      button.style?.foregroundColor?.resolve({}),
+      theme.colorScheme.onError,
+    );
+  });
+
+  inBothThemes('confirmAction: verb, context and message; true on confirm',
+      (tester, theme) async {
+    bool? answer;
+    await pump(
+      tester,
+      theme,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => answer = await confirmAction(
+            context,
+            title: 'Move to Trash',
+            contextLine: 'Fiat Punto (AB123CD)',
+            message: 'You can recover it for 30 days.',
+            destructive: true,
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ActionDialog), findsOneWidget);
+    // The action is the title and the primary button.
+    expect(find.text('Move to Trash'), findsNWidgets(2));
+    expect(find.text('Fiat Punto (AB123CD)'), findsOneWidget);
+    expect(find.text('You can recover it for 30 days.'), findsOneWidget);
+    // Cancel is the safe default.
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+    expect(answer, isFalse);
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Move to Trash'));
+    await tester.pumpAndSettle();
+    expect(answer, isTrue);
+  });
+
+  inBothThemes('confirmAction warning: its own title, a plain text button',
+      (tester, theme) async {
+    bool? answer;
+    await pump(
+      tester,
+      theme,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => answer = await confirmAction(
+            context,
+            title: 'Unusual refuel',
+            confirmLabel: 'Save anyway',
+            message: 'The price looks wrong.',
+            warning: true,
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unusual refuel'), findsOneWidget);
+    // Not filled: a warning must not invite to accept.
+    expect(find.byType(FilledButton), findsNothing);
+    await tester.tap(find.widgetWithText(TextButton, 'Save anyway'));
+    await tester.pumpAndSettle();
+    expect(answer, isTrue);
+  });
+
+  inBothThemes('ActionDialog outlines its fields, like a form',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      ActionDialog(
+        title: 'Archive',
+        fields: const [
+          TextField(decoration: InputDecoration(labelText: 'Note')),
+        ],
+        confirmLabel: 'Archive',
+        onConfirm: () {},
+      ),
+    );
+    final field = tester.element(find.byType(TextField));
+    expect(
+      Theme.of(field).inputDecorationTheme.border,
+      isA<OutlineInputBorder>(),
+    );
+  });
+
   inBothThemes('ActionDialog disables both buttons while busy',
       (tester, theme) async {
     await pump(
@@ -497,5 +714,12 @@ void main() {
     expect(find.text('WARNING'), findsOneWidget);
     expect(find.text('Days'), findsOneWidget);
     expect(find.text('Distance'), findsOneWidget);
+    // 16 dp between the section label and the first field, so the
+    // floating label of an outlined field never touches it.
+    expect(
+      tester.getTopLeft(find.byType(TextField).first).dy -
+          tester.getBottomLeft(find.text('WARNING')).dy,
+      16,
+    );
   });
 }

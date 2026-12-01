@@ -36,6 +36,7 @@ import '../../vehicles/controllers/vehicle_archive_controller.dart';
 import '../../vehicles/controllers/vehicle_detail_controller.dart';
 import '../controllers/log_entry_deletion_controller.dart';
 import '../controllers/log_entry_history_controller.dart';
+import '../widgets/log_entry_tile.dart';
 import '../widgets/log_entry_type_icon.dart';
 
 /// Detail of one history entry (`Docs/03_features.md`, U7), built as a
@@ -92,7 +93,14 @@ class _LogEntryDetailView extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await confirmDelete(
       context,
-      title: l10n.deleteEntryTitle,
+      title: l10n.deleteEntryAction,
+      // Type and day alone do not tell two entries of one day apart:
+      // the first line of the description too, when there is one.
+      contextLine: joinParts(l10n, [
+        entry.type.label(l10n),
+        l10n.dateValue(entry.date.toLocalDateTime()),
+        LogEntryTile.firstLine(entry.description),
+      ]),
       message: l10n.deleteEntryMessage,
     );
     if (!confirmed || !context.mounted) return;

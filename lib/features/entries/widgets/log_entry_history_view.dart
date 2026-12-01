@@ -11,6 +11,7 @@ import '../../../shared/utils/calendar_date_conversion.dart';
 import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/list_sections.dart';
 import '../../attachments/controllers/attachment_list_controller.dart';
 import '../../reminders/controllers/reminder_list_controller.dart';
 import '../controllers/log_entry_history_controller.dart';
@@ -144,52 +145,47 @@ class _ActiveFilters extends ConsumerWidget {
   }
 }
 
-/// One item of the history list: a month header or an entry.
-sealed class _HistoryItem {
-  const _HistoryItem();
-}
-
-/// Header above the entries of one month.
-final class _MonthHeader extends _HistoryItem {
-  const _MonthHeader(this.year, this.month);
-
-  final int year;
-  final int month;
-}
-
-/// One entry row.
-final class _EntryItem extends _HistoryItem {
-  const _EntryItem(this.entry);
-
-  final LogEntry entry;
-}
-
-/// The entries, already ordered newest first, with a header each time the
-/// month changes. Lazy, so long histories scroll smoothly.
+/// The entries, already ordered newest first, as a `ListSections`: one
+/// section per month under its header ("October 2026", in the app
+/// language). Lazy, so long histories scroll smoothly.
 class _HistoryList extends ConsumerWidget {
   const _HistoryList({required this.vehicleId, required this.entries});
 
   final String vehicleId;
   final List<LogEntry> entries;
 
-  /// Interleaves a [_MonthHeader] before the first entry of every month.
-  static List<_HistoryItem> _items(List<LogEntry> entries) {
-    final items = <_HistoryItem>[];
+  /// Groups [entries] by month, in their order, each month titled in the
+  /// language of [locale].
+  static List<ListSection<LogEntry>> _months(
+    List<LogEntry> entries,
+    String locale,
+  ) {
+    final sections = <ListSection<LogEntry>>[];
     (int, int)? month;
     for (final entry in entries) {
       final current = (entry.date.year, entry.date.month);
       if (current != month) {
-        items.add(_MonthHeader(current.$1, current.$2));
+        sections.add(
+          ListSection(
+            // Month names are lower-case in Italian and Spanish; a header
+            // starts with a capital letter.
+            title: toBeginningOfSentenceCase(
+              DateFormat.yMMMM(locale).format(DateTime(current.$1, current.$2)),
+              locale,
+            ),
+            items: [],
+          ),
+        );
         month = current;
       }
-      items.add(_EntryItem(entry));
+      sections.last.items.add(entry);
     }
-    return items;
+    return sections;
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final items = _items(entries);
+    final l10n = AppLocalizations.of(context);
     // The paperclip counts (U24); none while they load.
     final counts =
         ref.watch(entryAttachmentCountsProvider(vehicleId)).value ?? const {};
@@ -197,52 +193,13 @@ class _HistoryList extends ConsumerWidget {
     final closing =
         ref.watch(reminderClosingEntryIdsProvider(vehicleId)).value ??
             const <String>{};
-    return ListView.builder(
-      // Room at the bottom so the FAB never covers the last entry.
-      padding: const EdgeInsets.only(bottom: 88),
-      itemCount: items.length,
-      itemBuilder: (context, index) => switch (items[index]) {
-        _MonthHeader(:final year, :final month) =>
-          _MonthHeaderTile(year: year, month: month),
-        _EntryItem(:final entry) => LogEntryTile(
-            entry: entry,
-            attachmentCount: counts[entry.id] ?? 0,
-            closesReminder: closing.contains(entry.id),
-            onTap: () => context.push(AppRoutes.entry(vehicleId, entry.id)),
-          ),
-      },
-    );
-  }
-}
-
-/// The small "October 2026" header of a month, in the app language.
-class _MonthHeaderTile extends StatelessWidget {
-  const _MonthHeaderTile({required this.year, required this.month});
-
-  final int year;
-  final int month;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final locale = l10n.localeName;
-    // Month names are lower-case in Italian and Spanish; a header starts
-    // with a capital letter.
-    final label = toBeginningOfSentenceCase(
-      DateFormat.yMMMM(locale).format(DateTime(year, month)),
-      locale,
-    );
-    return Semantics(
-      header: true,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        child: Text(
-          label,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: theme.colorScheme.primary,
-          ),
-        ),
+    return ListSections<LogEntry>(
+      sections: _months(entries, l10n.localeName),
+      row: (entry) => LogEntryTile(
+        entry: entry,
+        attachmentCount: counts[entry.id] ?? 0,
+        closesReminder: closing.contains(entry.id),
+        onTap: () => context.push(AppRoutes.entry(vehicleId, entry.id)),
       ),
     );
   }

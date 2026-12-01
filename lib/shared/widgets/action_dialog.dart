@@ -14,7 +14,10 @@ import '../../l10n/app_localizations.dart';
 /// spacing above the first field and between fields is the caller's (it
 /// differs by dialog); the dialog adds 8 dp above [reason], 16 dp above
 /// [note] and 16 dp above [error]. While [busy], both buttons are
-/// disabled.
+/// disabled. A [destructive] action (delete, empty the Trash, replace
+/// the data) has its primary button in the error colour; a warning that
+/// must not invite to go on (`filled: false`) has a plain text button.
+/// The fields are outlined, like the fields of the forms.
 class ActionDialog extends StatelessWidget {
   /// Creates the dialog.
   const ActionDialog({
@@ -30,6 +33,8 @@ class ActionDialog extends StatelessWidget {
     required this.confirmLabel,
     required this.onConfirm,
     this.busy = false,
+    this.destructive = false,
+    this.filled = true,
   });
 
   /// The verb of the action, as the title.
@@ -65,6 +70,14 @@ class ActionDialog extends StatelessWidget {
   /// Whether the action is running: the buttons are disabled meanwhile.
   final bool busy;
 
+  /// Whether the action destroys or replaces data: the primary button is
+  /// then drawn in the error colour.
+  final bool destructive;
+
+  /// Whether the primary button is filled. A warning before a save
+  /// ("Save anyway") is not: it must not invite to accept.
+  final bool filled;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -79,31 +92,39 @@ class ActionDialog extends StatelessWidget {
     return AlertDialog(
       scrollable: true,
       title: Text(title),
-      content: Form(
-        key: formKey,
-        onChanged: onFormChanged,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (contextLine != null) Text(contextLine, style: muted),
-            ...fields,
-            if (reason != null) ...[const SizedBox(height: 8), reason],
-            if (note != null) ...[
-              const SizedBox(height: 16),
-              Text(note, style: muted),
-            ],
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Text(
-                  error,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.error,
+      content: Theme(
+        // The fields of a dialog are outlined, like the fields of a form.
+        data: theme.copyWith(
+          inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        child: Form(
+          key: formKey,
+          onChanged: onFormChanged,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (contextLine != null) Text(contextLine, style: muted),
+              ...fields,
+              if (reason != null) ...[const SizedBox(height: 8), reason],
+              if (note != null) ...[
+                const SizedBox(height: 16),
+                Text(note, style: muted),
+              ],
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Text(
+                    error,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: [
@@ -111,10 +132,22 @@ class ActionDialog extends StatelessWidget {
           onPressed: busy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.actionCancel),
         ),
-        FilledButton(
-          onPressed: busy ? null : onConfirm,
-          child: Text(confirmLabel),
-        ),
+        if (filled)
+          FilledButton(
+            style: destructive
+                ? FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.error,
+                    foregroundColor: theme.colorScheme.onError,
+                  )
+                : null,
+            onPressed: busy ? null : onConfirm,
+            child: Text(confirmLabel),
+          )
+        else
+          TextButton(
+            onPressed: busy ? null : onConfirm,
+            child: Text(confirmLabel),
+          ),
       ],
     );
   }

@@ -268,8 +268,18 @@ void main() {
 
       await tester.tap(find.byTooltip('Delete'));
       await tester.pumpAndSettle();
-      expect(find.text('Delete entry?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      // The title says what the dialog is about; the button is
+      // the verb.
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Delete entry'),
+        ),
+        findsOneWidget,
+      );
+      // Type, day and the first line of the description: which entry.
+      expect(find.textContaining(' · Gomme invernali'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
 
       expect(store.deletedEntries, contains(entry.id));

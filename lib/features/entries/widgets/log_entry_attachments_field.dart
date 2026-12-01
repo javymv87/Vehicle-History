@@ -42,7 +42,6 @@ class LogEntryAttachmentsField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final draft = ref.watch(logEntryAttachmentsControllerProvider(formKey));
     final controller =
         ref.read(logEntryAttachmentsControllerProvider(formKey).notifier);
@@ -61,8 +60,6 @@ class LogEntryAttachmentsField extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.attachmentsTitle, style: theme.textTheme.titleSmall),
-        const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,

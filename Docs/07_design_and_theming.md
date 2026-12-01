@@ -103,7 +103,11 @@ formulario de los recordatorios (versión 0.13.1).
 
 Desde la versión 0.13.2 las piezas con las que se construyeron las pantallas
 de recordatorios viven en `lib/shared/widgets/` y son el canon de **toda
-pantalla nueva o rehecha**. Hay cuatro tipos de pantalla:
+pantalla nueva o rehecha**. Hay cuatro tipos de pantalla, y desde la
+versión 0.15.0 **los cuatro están aplicados en toda la app**: el detalle
+desde la 0.14.0 y el formulario, la lista y el diálogo desde la 0.15.0
+(doc 03, "Formularios, listas y diálogos"). Una pantalla nueva no tiene
+otra forma que elegir:
 
 - **Detalle.** Un `ListView` con 20 dp a los lados y entre bloques: una
   cabecera (icono en círculo, dos líneas), la **tarjeta de estado**
@@ -134,21 +138,45 @@ pantalla nueva o rehecha**. Hay cuatro tipos de pantalla:
     email), sus vehículos como `ListSections` integrada en la página con
     los archivados plegados, "DATOS PERSONALES", las notas y "DOCUMENTOS
     (n)".
-- **Formulario.** `SingleChildScrollView` + `Column` con 20 dp a los lados y
-  entre secciones; cada sección es una `FormSection` (una `AppCard` con su
-  `SectionLabel` y los campos uno bajo otro, 16 dp entre ellos). Guardar va
-  en la barra.
-- **Lista.** `ListSections`: una cabecera de sección (`SectionHeader`) y
-  sus filas `ListRow` (icono en círculo de 40 dp, título, segunda línea
-  —normalmente una `StateLine`—, tercera línea gris, etiquetas `AppChip`
-  apiladas a la derecha; alto mínimo 72 dp, 16 dp a los lados, sin
-  separadores, 4 dp entre filas), con una sección plegada al final si la
-  hay. Sin nada que listar, un `EmptyState` (icono, frase y una segunda
-  línea gris opcional).
-- **Diálogo.** `ActionDialog`: el título es el verbo; arriba una frase gris
-  de contexto; los campos; el motivo siempre el último; debajo, si hace
-  falta, una línea gris que dice qué cambia, y el error del rechazo; botón
-  principal con el verbo y "Cancelar".
+- **Formulario.** `SingleChildScrollView` + `Column` con 20 dp a los lados
+  (16 arriba, 32 abajo) y entre secciones; cada sección es una
+  `FormSection` (una `AppCard` con su `SectionLabel` y los campos uno bajo
+  otro, 16 dp entre ellos y 16 dp bajo la etiqueta, para que el rótulo
+  flotante del primer campo no la toque). Un formulario corto usa
+  igualmente una tarjeta.
+  Guardar va en la barra. Aplicado a: vehículo, entrada, propietario,
+  lectura y recordatorio.
+- **Lista.** `ListSections`: una cabecera de sección (`SectionHeader`, con
+  8 dp encima) y sus filas `ListRow` (icono en círculo de 40 dp, título, segunda línea
+  —normalmente una `StateLine`—, tercera línea gris y, si hace falta, más
+  líneas grises; una cifra al final de la línea del título, como el coste
+  de una entrada; etiquetas `AppChip` apiladas a la derecha; alto mínimo
+  72 dp, 16 dp a los lados, sin separadores ni flecha, 4 dp entre filas),
+  con una sección plegada al final si la hay y, tras ella, un pie opcional
+  (la fila "Archivados (n)"). Una lista sin grupos es una sola sección sin
+  cabecera. Las filas se construyen según se desplaza la lista. Sin nada
+  que listar, un `EmptyState` (icono, frase y una segunda línea gris
+  opcional). Un texto largo que no cabe como etiqueta al final de la fila
+  (el motivo, el mes y los km de un vehículo archivado) va como segunda
+  línea gris con su icono. Aplicado a: vehículos, archivados,
+  propietarios, historial, lecturas, papelera y recordatorios.
+- **Diálogo.** `ActionDialog`: el título dice la acción y su objeto
+  ("Eliminar entrada", "Mover a la papelera"), nunca una pregunta; arriba,
+  una frase gris de contexto **solo si el texto no nombra ya el objeto**;
+  los campos (con borde, como los de un formulario), o el texto de una
+  confirmación; el motivo siempre el último; debajo, si hace falta, una
+  línea gris que dice qué cambia, y el error del rechazo; botón principal
+  relleno con el verbo (en el color de error si la acción destruye o
+  sustituye datos) y "Cancelar". El botón repite el título si cabe junto a
+  "Cancelar"; si no, es el verbo solo ("Restaurar"), para que los dos
+  botones queden en una línea. Un **aviso antes de guardar** no es una
+  acción: su título dice qué pasa ("Repostaje inusual") y su botón
+  "Guardar igualmente" es de texto, sin relleno, para no invitar a
+  aceptar. Aplicado a: todas las confirmaciones (`confirmAction` /
+  `confirmDelete`), importar y restaurar, archivar y los diálogos de los
+  recordatorios. Los avisos con "Aceptar" y los diálogos que piden un
+  valor (texto, número, elección) no son acciones y tienen su propia
+  forma, con botones de texto.
 
 | Widget | Qué es |
 | --- | --- |
@@ -157,14 +185,15 @@ pantalla nueva o rehecha**. Hay cuatro tipos de pantalla:
 | `StatusCard` | La tarjeta teñida de "¿cómo está esto?": palabra del estado con icono, cifra grande (`headlineMedium` 600; `titleLarge` si es un texto), una cuadrícula opcional de valores (`facts`) y línea gris; o dos ejes (`twoAxes`). Sin tinte, sin palabra ni icono |
 | `StateLine` | Icono de 16 dp + texto en el color del estado (fila); `heading` = icono de 20 dp + `titleSmall` 600 (tarjeta) |
 | `AppChip` | Etiqueta pequeña con icono opcional; variantes `neutral`, `warning` (ámbar de "pronto" al 14 %), `info` (primario al 14 %) |
-| `ListRow` | Fila de lista: círculo de 40 dp, título, segunda y tercera línea, etiquetas a la derecha; mínimo 72 dp |
-| `ListSections` | Lista por secciones con cabeceras y una sección plegada opcional con su recuento y su icono; con `embedded`, una columna dentro de la lista de un detalle |
+| `ListRow` | Fila de lista: círculo de 40 dp, título (con `value`, una cifra al final de su línea que baja debajo con texto grande), segunda y tercera línea (esta con `thirdLineMaxLines`), más líneas grises (`moreLines`), etiquetas a la derecha; mínimo 72 dp |
+| `ListSections` | Lista por secciones con cabeceras (una sección sin título no lleva cabecera), una sección plegada opcional con su recuento y su icono y un pie opcional (`footer`); construye las filas según se desplaza; con `embedded`, una columna dentro de la lista de un detalle |
+| `SectionHeader` | Cabecera de una sección de lista o de detalle, anunciada como encabezado, con un botón opcional al final |
 | `DetailField.row` | Fila de valor de una tarjeta: etiqueta gris a la izquierda, valor a la derecha, ambos con salto de línea |
 | `EmptyState` | Vista vacía: icono, frase, segunda línea gris y botón opcionales (también la de error y la de "no existe") |
 | `ActionLabel` | Icono + palabra de la acción en el color de su significado + el resto en color normal |
 | `HistoryLine` | Una fila de historial: `ActionLabel` + resto + paréntesis opcional |
-| `ActionDialog` | Diálogo de una acción: verbo, contexto, campos, motivo, nota, error, botones |
-| `FormSection` | Sección de formulario: `AppCard` con `SectionLabel` y campos a 16 dp |
+| `ActionDialog` | Diálogo de una acción: título, contexto, campos con borde, motivo, nota, error, botones; con `destructive`, el botón principal en el color de error; con `filled: false` (un aviso), botón de texto |
+| `FormSection` | Sección de formulario: `AppCard` con `SectionLabel`, 16 dp bajo la etiqueta y campos a 16 dp |
 
 Reglas:
 
@@ -172,7 +201,9 @@ Reglas:
   sale de `ColorScheme` o de los tres colores de estado (`StatusColors`, la
   extensión de tema de `lib/app/theme/status_colors.dart`).
 - **Una pantalla nueva o rehecha usa estos widgets; si uno no sirve, se
-  amplía el widget, no se copia.**
+  amplía el widget (con su prueba), no se copia.** Desde la 0.15.0 no
+  queda ningún formulario, lista de registros ni confirmación fuera de
+  ellos, así que una pantalla nueva empieza por su arquetipo.
 - Los valores de este documento son los del código: donde difieran, manda
   el código y se corrige el documento.
 

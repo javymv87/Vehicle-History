@@ -238,16 +238,7 @@
   "@ownerDeleted": {
     "description": "Snackbar after deleting an owner, shown with an Undo action."
   },
-  "deleteVehicleTitle": "Delete {vehicle}?",
-  "@deleteVehicleTitle": {
-    "description": "Title of the dialog that confirms deleting a vehicle (U16). vehicle is the name with the plate, see vehicleNameWithPlate.",
-    "placeholders": {
-      "vehicle": {
-        "type": "String"
-      }
-    }
-  },
-  "deleteVehicleMessage": "The vehicle, {entries, plural, =1{its entry} other{its {entries} entries}} and {readings, plural, =1{its odometer reading} other{its {readings} odometer readings}} will be deleted. You can recover it from the Trash for 30 days.",
+  "deleteVehicleMessage": "The vehicle, {entries, plural, =1{its entry} other{its {entries} entries}} and {readings, plural, =1{its odometer reading} other{its {readings} odometer readings}} will be moved to the Trash. You can recover it for 30 days.",
   "@deleteVehicleMessage": {
     "description": "Body of the dialog that confirms deleting a vehicle (U16): counts of its live history entries and odometer readings.",
     "placeholders": {
@@ -258,10 +249,6 @@
         "type": "int"
       }
     }
-  },
-  "deleteOwnerTitle": "Delete owner?",
-  "@deleteOwnerTitle": {
-    "description": "Title of the dialog that confirms deleting an owner."
   },
   "deleteOwnerMessage": "{name} will be deleted. You can undo it for a few seconds afterwards.",
   "@deleteOwnerMessage": {
@@ -586,10 +573,6 @@
   "@entryDeleted": {
     "description": "Snackbar after deleting a history entry, shown with an Undo action."
   },
-  "deleteEntryTitle": "Delete entry?",
-  "@deleteEntryTitle": {
-    "description": "Title of the dialog that confirms deleting a history entry."
-  },
   "deleteEntryMessage": "This entry will be deleted. You can undo it for a few seconds afterwards.",
   "@deleteEntryMessage": {
     "description": "Body of the dialog that confirms deleting a history entry."
@@ -740,10 +723,6 @@
   "@validationReadingDateOutOfRange": {
     "description": "Reading date before the last reading or after today."
   },
-  "bigJumpTitle": "Are you sure?",
-  "@bigJumpTitle": {
-    "description": "Confirmation title for a reading far above the last one."
-  },
   "bigJumpMessage": "That is {difference} more than the last reading, above the {threshold} check.",
   "@bigJumpMessage": {
     "description": "Confirmation for a reading far above the last one: the difference and the friendly threshold, both with their unit (50,000 km or 30,000 mi).",
@@ -789,10 +768,6 @@
   "@readingOnlyLastDeletable": {
     "description": "Bottom sheet of a reading that is not the last."
   },
-  "deleteReadingTitle": "Delete the reading?",
-  "@deleteReadingTitle": {
-    "description": "Confirmation title before deleting a reading."
-  },
   "deleteReadingMessage": "The reading of {distance} will be deleted. You can undo it for a few seconds.",
   "@deleteReadingMessage": {
     "description": "Confirmation before deleting the last odometer reading, shown with its unit.",
@@ -817,10 +792,6 @@
   "errorReadingNotFound": "The reading no longer exists. Nothing was saved.",
   "@errorReadingNotFound": {
     "description": "The reading involved is missing or deleted."
-  },
-  "entryKmAboveOdometerTitle": "Check the reading",
-  "@entryKmAboveOdometerTitle": {
-    "description": "Confirmation title for a past entry with a reading above the current odometer."
   },
   "entryKmAboveOdometerMessage": "This reading is higher than the reading of {date} ({distance}), dated after this entry. Save anyway?",
   "@entryKmAboveOdometerMessage": {
@@ -931,15 +902,6 @@
   "@actionEmptyTrash": {
     "description": "App bar action of the Trash page that removes every vehicle in it for good."
   },
-  "purgeVehicleTitle": "Delete {vehicle} permanently?",
-  "@purgeVehicleTitle": {
-    "description": "Title of the dialog that confirms removing a vehicle from the Trash for good.",
-    "placeholders": {
-      "vehicle": {
-        "type": "String"
-      }
-    }
-  },
   "purgeVehicleMessage": "The vehicle, {entries, plural, =1{its entry} other{its {entries} entries}} and {readings, plural, =1{its odometer reading} other{its {readings} odometer readings}} will be deleted forever. This cannot be undone.",
   "@purgeVehicleMessage": {
     "description": "Body of the dialog that confirms removing a vehicle from the Trash for good.",
@@ -951,10 +913,6 @@
         "type": "int"
       }
     }
-  },
-  "emptyTrashTitle": "Empty the Trash?",
-  "@emptyTrashTitle": {
-    "description": "Title of the dialog that confirms emptying the Trash."
   },
   "emptyTrashMessage": "{count, plural, =1{The vehicle in the Trash will be deleted forever, with all its entries and odometer readings.} other{The {count} vehicles in the Trash will be deleted forever, with all their entries and odometer readings.}} This cannot be undone.",
   "@emptyTrashMessage": {
@@ -1038,10 +996,6 @@
   "backupImported": "Backup imported",
   "@backupImported": {
     "description": "Snackbar after a package replaced the data."
-  },
-  "importConfirmTitle": "Import this backup?",
-  "@importConfirmTitle": {
-    "description": "Title of the dialog that confirms an import."
   },
   "importConfirmContents": "This file contains {vehicles, plural, =1{1 vehicle} other{{vehicles} vehicles}}, {entries, plural, =1{1 entry} other{{entries} entries}} and {readings, plural, =1{1 reading} other{{readings} readings}}; last modified {date}.",
   "@importConfirmContents": {
@@ -1223,10 +1177,6 @@
   "@captionSaved": {
     "description": "Brief confirmation after a caption was changed."
   },
-  "deleteAttachmentTitle": "Delete this attachment?",
-  "@deleteAttachmentTitle": {
-    "description": "Title of the dialog that confirms deleting an attachment."
-  },
   "deleteAttachmentMessage": "{name} will be deleted.",
   "@deleteAttachmentMessage": {
     "description": "Body of the dialog that confirms deleting an attachment, with its file name.",
@@ -1343,7 +1293,7 @@
       }
     }
   },
-  "deleteVehicleMessageWithAttachments": "The vehicle, {entries, plural, =1{its entry} other{its {entries} entries}}, {readings, plural, =1{its odometer reading} other{its {readings} odometer readings}} and {attachments, plural, =1{1 attachment} other{{attachments} attachments}} will be deleted. You can recover it from the Trash for 30 days.",
+  "deleteVehicleMessageWithAttachments": "The vehicle, {entries, plural, =1{its entry} other{its {entries} entries}}, {readings, plural, =1{its odometer reading} other{its {readings} odometer readings}} and {attachments, plural, =1{1 attachment} other{{attachments} attachments}} will be moved to the Trash. You can recover it for 30 days.",
   "@deleteVehicleMessageWithAttachments": {
     "description": "Body of the dialog that confirms deleting a vehicle with attachments (U16): its live entries, readings and attachments (its own and its entries').",
     "placeholders": {
@@ -1457,15 +1407,6 @@
   "attachmentsDeletedCount": "{count, plural, =1{Attachment deleted} other{{count} attachments deleted}}",
   "@attachmentsDeletedCount": {
     "description": "Snackbar with Undo after several selected attachments were deleted.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "deleteAttachmentsTitle": "{count, plural, =1{Delete this attachment?} other{Delete {count} attachments?}}",
-  "@deleteAttachmentsTitle": {
-    "description": "Title of the dialog that confirms deleting the selected attachments.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -1694,10 +1635,6 @@
   "@driveRestoring": {
     "description": "Backup page: the downloaded copy is replacing the data."
   },
-  "driveChangeAccountTitle": "Change account?",
-  "@driveChangeAccountTitle": {
-    "description": "Change account dialog: title."
-  },
   "driveChangeAccountMessage": "You are changing the backup account; the previous backup stays in the old account ({email}).",
   "@driveChangeAccountMessage": {
     "description": "Change account dialog: the explicit warning required by Docs/05.",
@@ -1707,10 +1644,6 @@
       }
     }
   },
-  "driveUnlinkTitle": "Unlink the account?",
-  "@driveUnlinkTitle": {
-    "description": "Unlink dialog: title."
-  },
   "driveUnlinkMessage": "The automatic copy stops. The copies stay in the Drive of {email}.",
   "@driveUnlinkMessage": {
     "description": "Unlink dialog: what unlinking does.",
@@ -1719,10 +1652,6 @@
         "type": "String"
       }
     }
-  },
-  "driveUploadConfirmTitle": "Replace the copy in Drive?",
-  "@driveUploadConfirmTitle": {
-    "description": "Upload confirmation: title, shown when the upload may lose data in Drive."
   },
   "driveUploadConfirmMessage": "The copy in Drive (last change {cloudDate}) will be replaced by the data on this phone (last change {localDate}). Whatever is only in the Drive copy will be lost from the current copy; the previous copies stay in the Drive folder.",
   "@driveUploadConfirmMessage": {
@@ -1740,10 +1669,6 @@
   "@driveNoDataDate": {
     "description": "Placeholder for a date when a side has no data."
   },
-  "driveRestoreConfirmTitle": "Restore from Drive?",
-  "@driveRestoreConfirmTitle": {
-    "description": "Restore confirmation: title."
-  },
   "driveRestoreReplaces": "The data on this phone (last change {date}) will be replaced by the copy in Drive.",
   "@driveRestoreReplaces": {
     "description": "Restore confirmation: the local data that will be replaced.",
@@ -1756,10 +1681,6 @@
   "driveRestoreLosesLocal": "Warning: this phone has changes that are not in Drive; they will be lost.",
   "@driveRestoreLosesLocal": {
     "description": "Restore confirmation: warning when this phone has changes that are not in Drive."
-  },
-  "actionUpload": "Upload",
-  "@actionUpload": {
-    "description": "Button that confirms an upload to Drive."
   },
   "driveUploaded": "Copy uploaded to Drive",
   "@driveUploaded": {
@@ -1850,10 +1771,6 @@
   "moveToTrashAction": "Move to Trash",
   "@moveToTrashAction": {
     "description": "Overflow menu item of the vehicle page that deletes the vehicle (soft delete, to the Trash)."
-  },
-  "archiveDialogTitle": "Archive vehicle",
-  "@archiveDialogTitle": {
-    "description": "Title of the archive dialog."
   },
   "archiveDialogIntro": "It leaves the vehicle list and becomes read-only, with its whole history. You can reactivate it at any time.",
   "@archiveDialogIntro": {
@@ -2285,10 +2202,6 @@
   "validationPriceInvalid": "Enter a price of 0 or more, with at most 3 decimals",
   "@validationPriceInvalid": {
     "description": "Validation error of the price-per-unit field of a refuel."
-  },
-  "refuelCheckTitle": "Save this refuel?",
-  "@refuelCheckTitle": {
-    "description": "Title of the soft warning when a refuel's price or quantity looks unusual."
   },
   "refuelCheckPrice": "The price, {price}, is unusual.",
   "@refuelCheckPrice": {
@@ -3375,9 +3288,9 @@
   "@reminderFormSectionLead": {
     "description": "Reminder form: card of the reminder's own warning."
   },
-  "reminderFormSectionNotes": "Notes",
-  "@reminderFormSectionNotes": {
-    "description": "Reminder form: card of the note and the manual reference."
+  "formSectionNotes": "Notes",
+  "@formSectionNotes": {
+    "description": "Forms: the card of the notes (reminder note and manual reference, manufacturer notes, owner notes)."
   },
   "reminderAnchorKmRequiredHelp": "Required with a {unit} interval",
   "@reminderAnchorKmRequiredHelp": {
@@ -3573,15 +3486,6 @@
   "reminderDeleted": "Reminder deleted",
   "@reminderDeleted": {
     "description": "Toast with Undo after deleting a reminder."
-  },
-  "deleteReminderTitle": "Delete {title}?",
-  "@deleteReminderTitle": {
-    "description": "Confirmation title before deleting a reminder.",
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
   },
   "deleteReminderMessage": "Only the reminder is deleted: the history entries stay as they are.",
   "@deleteReminderMessage": {
@@ -3788,10 +3692,6 @@
       }
     }
   },
-  "reminderRestoreReferenceTitle": "Restore the reference?",
-  "@reminderRestoreReferenceTitle": {
-    "description": "Confirmation title of restore reference."
-  },
   "reminderRestoreReferenceMessage": "This applies again: {criterion}. The history is kept.",
   "@reminderRestoreReferenceMessage": {
     "description": "Confirmation message of restore reference.",
@@ -3951,7 +3851,7 @@
       }
     }
   },
-  "deleteVehicleMessageList": "The vehicle, {contents} will be deleted. You can recover it from the Trash for 30 days.",
+  "deleteVehicleMessageList": "The vehicle, {contents} will be moved to the Trash. You can recover it for 30 days.",
   "@deleteVehicleMessageList": {
     "description": "Delete confirmation of a vehicle with reminders; contents = the joined parts.",
     "placeholders": {
@@ -4068,5 +3968,76 @@
         "type": "int"
       }
     }
+  },
+  "entryFormSectionWhat": "What and when",
+  "@entryFormSectionWhat": {
+    "description": "Entry form: card of the type, the date and the odometer."
+  },
+  "entryFormSectionDetail": "Detail",
+  "@entryFormSectionDetail": {
+    "description": "Entry form: card of the cost and the description."
+  },
+  "entryFormSectionReminder": "Reminder",
+  "@entryFormSectionReminder": {
+    "description": "Entry form: card of the reminder the entry closes."
+  },
+  "ownerFormSectionName": "Name",
+  "@ownerFormSectionName": {
+    "description": "Owner form: card of the first and last name."
+  },
+  "ownerFormSectionContact": "Contact",
+  "@ownerFormSectionContact": {
+    "description": "Owner form: card of the phone and the email."
+  },
+  "mileageFormSectionReading": "Reading",
+  "@mileageFormSectionReading": {
+    "description": "Odometer reading form: the card of its two fields."
+  },
+  "deleteEntryAction": "Delete entry",
+  "@deleteEntryAction": {
+    "description": "Title of the dialog that confirms deleting a history entry."
+  },
+  "deleteReadingAction": "Delete reading",
+  "@deleteReadingAction": {
+    "description": "Title of the dialog that confirms deleting an odometer reading."
+  },
+  "deleteReminderAction": "Delete reminder",
+  "@deleteReminderAction": {
+    "description": "Title of the dialog that confirms deleting a reminder."
+  },
+  "deleteOwnerAction": "Delete owner",
+  "@deleteOwnerAction": {
+    "description": "Title of the dialog that confirms deleting an owner."
+  },
+  "deleteAttachmentsAction": "{count, plural, =1{Delete attachment} other{Delete {count} attachments}}",
+  "@deleteAttachmentsAction": {
+    "description": "Title of the dialog that confirms deleting one or several attachments.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bigJumpTitle": "Big {unit} jump",
+  "@bigJumpTitle": {
+    "description": "Title of the warning before saving a reading far above the last one; unit is the distance symbol of the chosen unit.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "entryKmAboveReadingTitle": "More {unit} than a later reading",
+  "@entryKmAboveReadingTitle": {
+    "description": "Title of the warning before saving an entry whose odometer is above a reading of a later day; unit is the distance symbol.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "refuelCheckTitle": "Unusual refuel",
+  "@refuelCheckTitle": {
+    "description": "Title of the warning before saving a refuel with an unusual price or quantity."
   }
 }

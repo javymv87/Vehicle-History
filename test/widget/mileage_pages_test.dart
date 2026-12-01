@@ -124,7 +124,15 @@ void main() {
         '72346',
       );
       await save(tester);
-      expect(find.text('Are you sure?'), findsOneWidget);
+      // The title says what the dialog is about; the button is
+      // the verb.
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Big km jump'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.textContaining(
           '60,001\u00A0km more than the last reading, above the 50,000\u00A0km check',
@@ -137,7 +145,7 @@ void main() {
       expect(readingKms(), [12345]);
 
       await save(tester);
-      await tester.tap(find.text('Save anyway'));
+      await tester.tap(find.widgetWithText(TextButton, 'Save anyway'));
       await tester.pumpAndSettle();
       expect(readingKms(), [72346, 12345]);
     });
@@ -156,8 +164,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      expect(find.text('Delete the reading?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      // The title says what the dialog is about; the button is
+      // the verb.
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Delete reading'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
 
       expect(readingKms(), [12345]);
@@ -286,12 +302,20 @@ void main() {
         '25000',
       );
       await save(tester);
-      expect(find.text('Check the reading'), findsOneWidget);
+      // The title says what the dialog is about; the button is
+      // the verb.
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('More km than a later reading'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('reading of Jun 1, 2025 (20,000\u00A0km)'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Save anyway'));
+      await tester.tap(find.widgetWithText(TextButton, 'Save anyway'));
       await tester.pumpAndSettle();
       expect(store.entries[entry.id]!.km, 25000);
     });
@@ -318,7 +342,7 @@ void main() {
         '19000',
       );
       await save(tester);
-      expect(find.text('Check the reading'), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
       expect(store.entries[entry.id]!.km, 19000);
     });
 

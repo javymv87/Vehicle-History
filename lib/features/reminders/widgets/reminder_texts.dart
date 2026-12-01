@@ -9,6 +9,7 @@ import '../../../data/models/vehicle.dart';
 import '../../../data/repositories/repository_exceptions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/utils/calendar_date_conversion.dart';
+import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/utils/unit_formatter.dart';
 import '../../../shared/widgets/action_label.dart';
 import '../../../shared/widgets/app_card.dart';
@@ -93,10 +94,6 @@ extension ReminderKindIcon on ReminderKind {
 /// [text] with a capital first letter in the language of [l10n].
 String _sentence(String text, AppLocalizations l10n) =>
     toBeginningOfSentenceCase(text, l10n.localeName);
-
-/// Joins the non-empty [parts] of one line with the separator of [l10n].
-String joinParts(AppLocalizations l10n, Iterable<String> parts) =>
-    parts.where((part) => part.isNotEmpty).join(l10n.partsSeparator);
 
 /// The vehicle of a reminder as one line: "Fiat Punto · FS548KS", or the
 /// plate alone without make and model.

@@ -92,7 +92,7 @@ void main() {
     await tester.tap(find.text('Unlink'));
     await tester.pumpAndSettle();
     expect(find.textContaining("withdraws this app's access"), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Unlink').last);
+    await tester.tap(find.widgetWithText(FilledButton, 'Unlink').last);
     await tester.pumpAndSettle();
 
     expect(backup.driveManualAuth.unlinks, 1);
@@ -222,7 +222,14 @@ void main() {
 
     await tester.tap(find.text('Upload to Drive'));
     await tester.pumpAndSettle();
-    expect(find.text('Replace the copy in Drive?'), findsOneWidget);
+    // The verb twice: the title and the primary button.
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Upload to Drive'),
+      ),
+      findsNWidgets(2),
+    );
     expect(find.textContaining('Oct 21, 2026'), findsOneWidget);
     expect(find.textContaining('Oct 18, 2026'), findsOneWidget);
 
@@ -240,7 +247,15 @@ void main() {
 
     await tester.tap(find.text('Restore from Drive'));
     await tester.pumpAndSettle();
-    expect(find.text('Restore from Drive?'), findsOneWidget);
+    // The title says what the dialog is about; the button is
+    // the verb.
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Restore from Drive'),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('will be replaced by the copy in Drive'),
       findsOneWidget,
@@ -250,7 +265,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.widgetWithText(TextButton, 'Restore'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Restore'));
     await tester.pumpAndSettle();
     expect(backup.service.imports, 1);
     expect(find.text('Copy restored from Drive'), findsOneWidget);
@@ -320,7 +335,7 @@ void main() {
 
     await tester.tap(find.text('Unlink'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Unlink').last);
+    await tester.tap(find.widgetWithText(FilledButton, 'Unlink').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Account unlinked'), findsOneWidget);

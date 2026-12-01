@@ -8,6 +8,7 @@ import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/feedback.dart';
+import '../../../shared/widgets/list_sections.dart';
 import '../controllers/trash_controller.dart';
 import '../widgets/trashed_vehicle_tile.dart';
 
@@ -61,9 +62,8 @@ class TrashPage extends ConsumerWidget {
     final controller = ref.read(trashControllerProvider.notifier);
     final confirmed = await confirmAction(
       context,
-      title: l10n.emptyTrashTitle,
+      title: l10n.actionEmptyTrash,
       message: l10n.emptyTrashMessage(count),
-      confirmLabel: l10n.actionEmptyTrash,
       destructive: true,
     );
     if (!confirmed) return;
@@ -87,17 +87,14 @@ class _TrashList extends ConsumerWidget {
     // Read once per build: the days left change only from one day to the
     // next, and the list rebuilds after every change anyway.
     final now = DateTime.now().toUtc();
-    return ListView.builder(
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return TrashedVehicleTile(
-          item: item,
-          now: now,
-          onRestore: () => _restore(context, ref, item),
-          onPurge: () => _purge(context, ref, item),
-        );
-      },
+    return ListSections<TrashedVehicle>(
+      sections: [ListSection(items: items)],
+      row: (item) => TrashedVehicleTile(
+        item: item,
+        now: now,
+        onRestore: () => _restore(context, ref, item),
+        onPurge: () => _purge(context, ref, item),
+      ),
     );
   }
 
@@ -131,9 +128,11 @@ class _TrashList extends ConsumerWidget {
     final controller = ref.read(trashControllerProvider.notifier);
     final confirmed = await confirmAction(
       context,
-      title: l10n.purgeVehicleTitle(item.vehicle.displayNameWithPlate(l10n)),
+      title: l10n.actionPurge,
+      // The verb alone: the two buttons fit on one line.
+      confirmLabel: l10n.actionDelete,
+      contextLine: item.vehicle.displayNameWithPlate(l10n),
       message: item.contents.purgeMessage(l10n),
-      confirmLabel: l10n.actionPurge,
       destructive: true,
     );
     if (!confirmed) return;

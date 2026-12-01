@@ -232,13 +232,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
-    expect(find.text('Delete this attachment?'), findsOneWidget);
-    await tester.tap(
+    // The verb as the title and the primary button, the file as context.
+    // The title says what the dialog is about; the button is
+    // the verb.
+    expect(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.text('Delete'),
+        matching: find.text('Delete attachment'),
       ),
+      findsOneWidget,
     );
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Polizza.pdf'), findsNothing);
     expect(find.text('Attachment deleted'), findsOneWidget);
@@ -330,13 +334,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Delete').first);
       await tester.pumpAndSettle();
-      expect(find.text('Delete 2 attachments?'), findsOneWidget);
-      await tester.tap(
+      // The title says how many.
+      expect(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('Delete'),
+          matching: find.text('Delete 2 attachments'),
         ),
+        findsOneWidget,
       );
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
       expect(store.liveAttachments, isEmpty);
       expect(find.text('2 attachments deleted'), findsOneWidget);

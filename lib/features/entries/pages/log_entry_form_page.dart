@@ -24,6 +24,7 @@ import '../../../shared/utils/money.dart';
 import '../../../shared/utils/unit_formatter.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/feedback.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/not_found_page.dart';
 import '../../reminders/controllers/reminder_list_controller.dart';
 import '../../reminders/widgets/reminder_texts.dart';
@@ -46,6 +47,12 @@ import '../widgets/log_entry_type_icon.dart';
 /// fuel (bi-fuel vehicles only), the volume, the price per unit and the
 /// amount, linked by [RefuelTriangle], then the full-tank switch and the
 /// missed-refuel checkbox.
+///
+/// An archetype form (`Docs/07_design_and_theming.md`, "Arquetipos"): one
+/// `FormSection` card per group, What and when (type, date, km), Refuel
+/// (a refuel's fields, the amount among them), Detail (cost, description),
+/// Reminder (the one the entry closes, when the field is offered) and
+/// Attachments.
 class LogEntryFormPage extends ConsumerWidget {
   /// Creates the form for the vehicle with [vehicleId]; [entryId] is `null`
   /// to create a new entry.
@@ -386,8 +393,10 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
     return confirmAction(
       context,
       title: l10n.refuelCheckTitle,
-      message: lines.join('\n'),
       confirmLabel: l10n.actionSaveAnyway,
+      contextLine: l10n.dateValue(_date.toLocalDateTime()),
+      message: lines.join('\n'),
+      warning: true,
     );
   }
 
@@ -422,12 +431,18 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
     if (conflicting != null) {
       final confirmed = await confirmAction(
         context,
-        title: l10n.entryKmAboveOdometerTitle,
+        title: l10n.entryKmAboveReadingTitle(_units.distance.symbol),
+        confirmLabel: l10n.actionSaveAnyway,
+        warning: true,
+        // The entry's own day and km, the ones being questioned.
+        contextLine: l10n.entryDateAndKm(
+          _date.toLocalDateTime(),
+          _units.distance.format(km!),
+        ),
         message: l10n.entryKmAboveOdometerMessage(
           _units.distance.format(conflicting.km),
           conflicting.date.toLocalDateTime(),
         ),
-        confirmLabel: l10n.actionSaveAnyway,
       );
       if (!confirmed || !mounted) return;
     }
@@ -548,7 +563,8 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
     _units = unitFormatterOf(context, ref);
     final currency =
         NumberFormat.simpleCurrency(locale: l10n.localeName, name: 'EUR');
-    const gap = SizedBox(height: 16);
+    // 20 dp between the sections.
+    const cardGap = SizedBox(height: 20);
     final type = _type;
     final editedId = widget.initial?.id;
     // An edited entry that already closed a reminder shows it, read-only:
@@ -567,6 +583,28 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
                 .value ??
             const []
         : const [];
+    // The cost: in the Refuel card of a refuel (the amount of the triangle),
+    // in the Detail card of every other entry.
+    final costField = TextFormField(
+      key: const ValueKey('entry-cost-field'),
+      controller: _cost,
+      decoration: InputDecoration(
+        labelText:
+            _showsRefuelFields ? l10n.fieldRefuelAmount : l10n.fieldEntryCost,
+        suffixText: currency.currencySymbol,
+        border: const OutlineInputBorder(),
+      ),
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(amountCharacters),
+      ],
+      textInputAction: TextInputAction.next,
+      onChanged: (text) => _editTriangle(
+        TriangleField.amount,
+        text.trim().isEmpty ? null : tryParseEuroCents(text),
+      ),
+      validator: (value) => _validateCost(value, l10n),
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
@@ -597,211 +635,230 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
         // A Column, not a lazy ListView: Form.validate only checks fields
         // that are built.
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _TypeChoice(
-                types: _offeredTypes,
-                selected: _type,
-                onChanged: (type) => setState(() {
-                  _type = type;
-                  _dateError = null;
-                  _closeError = null;
-                }),
-              ),
-              gap,
-              _DateField(date: _date, error: _dateError, onTap: _pickDate),
-              gap,
-              TextFormField(
-                key: const ValueKey('entry-km-field'),
-                controller: _km,
-                decoration: InputDecoration(
-                  labelText: _kmRequired
-                      ? l10n.fieldEntryKm
-                      : l10n.fieldEntryKmOptional,
-                  suffixText: _units.distance.symbol,
-                  border: const OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                textInputAction: TextInputAction.next,
-                validator: (value) => _validateKm(value, l10n),
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ActionChip(
-                  avatar: const Icon(Icons.speed),
-                  label: Text(
-                    l10n.useCurrentKm(
-                      _units.distance.format(widget.vehicle.currentOdometerKm),
-                    ),
+              FormSection(
+                label: l10n.entryFormSectionWhat,
+                children: [
+                  _TypeChoice(
+                    types: _offeredTypes,
+                    selected: _type,
+                    onChanged: (type) => setState(() {
+                      _type = type;
+                      _dateError = null;
+                      _closeError = null;
+                    }),
                   ),
-                  onPressed: _useCurrentKm,
-                ),
-              ),
-              if (_showsRefuelFields) ...[
-                if (widget.vehicle.fuelType.hasFuelChoice) ...[
-                  gap,
-                  _FuelChoice(
-                    fuels: widget.vehicle.fuelType.refuelFuels,
-                    selected: _fuel!,
-                    onChanged: _selectFuel,
-                  ),
-                ],
-                gap,
-                TextFormField(
-                  key: const ValueKey('entry-volume-field'),
-                  controller: _volume,
-                  decoration: InputDecoration(
-                    labelText: _fuel!.quantity == FuelQuantity.mass
-                        ? l10n.fieldRefuelMass
-                        : l10n.fieldRefuelVolume,
-                    helperText: l10n.refuelVolumeHelp,
-                    helperMaxLines: 2,
-                    suffixText: _quantity.symbol,
-                    border: const OutlineInputBorder(),
-                  ),
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(amountCharacters),
-                  ],
-                  textInputAction: TextInputAction.next,
-                  onChanged: (text) =>
-                      _editTriangle(TriangleField.volume, _parseVolume(text)),
-                  validator: (value) => _validateVolume(value, l10n),
-                ),
-                gap,
-                TextFormField(
-                  key: const ValueKey('entry-price-field'),
-                  controller: _price,
-                  decoration: InputDecoration(
-                    labelText: l10n.fieldRefuelPrice,
-                    suffixText: _units.unitPriceSymbol(_fuel!),
-                    border: const OutlineInputBorder(),
-                  ),
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(amountCharacters),
-                  ],
-                  textInputAction: TextInputAction.next,
-                  onChanged: (text) {
-                    final shown = tryParseUnitPrice(text);
-                    _editTriangle(
-                      TriangleField.price,
-                      shown == null
-                          ? null
-                          : _units.unitPriceToSI(_fuel!, shown),
-                    );
-                  },
-                  validator: (value) => _validatePrice(value, l10n),
-                ),
-              ],
-              gap,
-              TextFormField(
-                key: const ValueKey('entry-cost-field'),
-                controller: _cost,
-                decoration: InputDecoration(
-                  labelText: _showsRefuelFields
-                      ? l10n.fieldRefuelAmount
-                      : l10n.fieldEntryCost,
-                  suffixText: currency.currencySymbol,
-                  border: const OutlineInputBorder(),
-                ),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(amountCharacters),
-                ],
-                textInputAction: TextInputAction.next,
-                onChanged: (text) => _editTriangle(
-                  TriangleField.amount,
-                  text.trim().isEmpty ? null : tryParseEuroCents(text),
-                ),
-                validator: (value) => _validateCost(value, l10n),
-              ),
-              if (_showsRefuelFields) ...[
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  key: const ValueKey('entry-full-tank-switch'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.fieldRefuelFullTank),
-                  value: _fullTank,
-                  onChanged: (value) => setState(() => _fullTank = value),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('entry-missed-checkbox'),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(l10n.fieldRefuelMissed),
-                  subtitle: Text(l10n.refuelMissedHelp),
-                  value: _missedPrevious,
-                  onChanged: (value) =>
-                      setState(() => _missedPrevious = value ?? false),
-                ),
-              ],
-              if (closed.isNotEmpty) ...[
-                gap,
-                for (final reminder in closed)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.event_available),
-                    title: Text(l10n.entryClosedReminder(reminder.title)),
-                    subtitle: Text(l10n.entryClosedReminderHint),
-                  ),
-              ] else if (_closable.isNotEmpty) ...[
-                gap,
-                DropdownButtonFormField<String?>(
-                  // A new type offers other reminders: start again.
-                  key: ValueKey('entry-closes-reminder-$type'),
-                  initialValue: _closing?.reminder.id,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l10n.entryClosesReminder,
-                    helperText: l10n.entryClosesReminderHelp,
-                    helperMaxLines: 2,
-                    errorText: _closeError,
-                    errorMaxLines: 3,
-                    border: const OutlineInputBorder(),
-                  ),
-                  items: [
-                    DropdownMenuItem(
-                      value: null,
-                      child: Text(l10n.entryClosesReminderNone),
-                    ),
-                    for (final view in _closable)
-                      DropdownMenuItem(
-                        value: view.reminder.id,
-                        child: Text(
-                          view.reminder.title,
-                          overflow: TextOverflow.ellipsis,
+                  _DateField(date: _date, error: _dateError, onTap: _pickDate),
+                  // The km and, close under it, the chip that copies the
+                  // current reading.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        key: const ValueKey('entry-km-field'),
+                        controller: _km,
+                        decoration: InputDecoration(
+                          labelText: _kmRequired
+                              ? l10n.fieldEntryKm
+                              : l10n.fieldEntryKmOptional,
+                          suffixText: _units.distance.symbol,
+                          border: const OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        textInputAction: TextInputAction.next,
+                        validator: (value) => _validateKm(value, l10n),
+                      ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: ActionChip(
+                          avatar: const Icon(Icons.speed),
+                          label: Text(
+                            l10n.useCurrentKm(
+                              _units.distance
+                                  .format(widget.vehicle.currentOdometerKm),
+                            ),
+                          ),
+                          onPressed: _useCurrentKm,
                         ),
                       ),
+                    ],
+                  ),
+                ],
+              ),
+              // A refuel: its fields, with the amount among them (it is one
+              // corner of the amount / volume / price triangle).
+              if (_showsRefuelFields) ...[
+                cardGap,
+                FormSection(
+                  label: l10n.entryTypeRefuel,
+                  children: [
+                    if (widget.vehicle.fuelType.hasFuelChoice)
+                      _FuelChoice(
+                        fuels: widget.vehicle.fuelType.refuelFuels,
+                        selected: _fuel!,
+                        onChanged: _selectFuel,
+                      ),
+                    TextFormField(
+                      key: const ValueKey('entry-volume-field'),
+                      controller: _volume,
+                      decoration: InputDecoration(
+                        labelText: _fuel!.quantity == FuelQuantity.mass
+                            ? l10n.fieldRefuelMass
+                            : l10n.fieldRefuelVolume,
+                        helperText: l10n.refuelVolumeHelp,
+                        helperMaxLines: 2,
+                        suffixText: _quantity.symbol,
+                        border: const OutlineInputBorder(),
+                      ),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(amountCharacters),
+                      ],
+                      textInputAction: TextInputAction.next,
+                      onChanged: (text) => _editTriangle(
+                        TriangleField.volume,
+                        _parseVolume(text),
+                      ),
+                      validator: (value) => _validateVolume(value, l10n),
+                    ),
+                    TextFormField(
+                      key: const ValueKey('entry-price-field'),
+                      controller: _price,
+                      decoration: InputDecoration(
+                        labelText: l10n.fieldRefuelPrice,
+                        suffixText: _units.unitPriceSymbol(_fuel!),
+                        border: const OutlineInputBorder(),
+                      ),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(amountCharacters),
+                      ],
+                      textInputAction: TextInputAction.next,
+                      onChanged: (text) {
+                        final shown = tryParseUnitPrice(text);
+                        _editTriangle(
+                          TriangleField.price,
+                          shown == null
+                              ? null
+                              : _units.unitPriceToSI(_fuel!, shown),
+                        );
+                      },
+                      validator: (value) => _validatePrice(value, l10n),
+                    ),
+                    costField,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SwitchListTile(
+                          key: const ValueKey('entry-full-tank-switch'),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l10n.fieldRefuelFullTank),
+                          value: _fullTank,
+                          onChanged: (value) =>
+                              setState(() => _fullTank = value),
+                        ),
+                        CheckboxListTile(
+                          key: const ValueKey('entry-missed-checkbox'),
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          title: Text(l10n.fieldRefuelMissed),
+                          subtitle: Text(l10n.refuelMissedHelp),
+                          value: _missedPrevious,
+                          onChanged: (value) =>
+                              setState(() => _missedPrevious = value ?? false),
+                        ),
+                      ],
+                    ),
                   ],
-                  onChanged: (id) => setState(() {
-                    _closesReminderId = id;
-                    _closeError = null;
-                  }),
                 ),
               ],
-              gap,
-              TextFormField(
-                key: const ValueKey('entry-description-field'),
-                controller: _description,
-                decoration: InputDecoration(
-                  labelText: l10n.fieldEntryDescription,
-                  border: const OutlineInputBorder(),
-                  alignLabelWithHint: true,
-                ),
-                textCapitalization: TextCapitalization.sentences,
-                minLines: 3,
-                maxLines: 8,
+              cardGap,
+              FormSection(
+                label: l10n.entryFormSectionDetail,
+                children: [
+                  if (!_showsRefuelFields) costField,
+                  TextFormField(
+                    key: const ValueKey('entry-description-field'),
+                    controller: _description,
+                    decoration: InputDecoration(
+                      labelText: l10n.fieldEntryDescription,
+                      border: const OutlineInputBorder(),
+                      alignLabelWithHint: true,
+                    ),
+                    textCapitalization: TextCapitalization.sentences,
+                    minLines: 3,
+                    maxLines: 8,
+                  ),
+                ],
               ),
-              gap,
-              LogEntryAttachmentsField(formKey: widget.formKey),
+              if (closed.isNotEmpty) ...[
+                cardGap,
+                FormSection(
+                  label: l10n.entryFormSectionReminder,
+                  children: [
+                    for (final reminder in closed)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.event_available),
+                        title: Text(l10n.entryClosedReminder(reminder.title)),
+                        subtitle: Text(l10n.entryClosedReminderHint),
+                      ),
+                  ],
+                ),
+              ] else if (_closable.isNotEmpty) ...[
+                cardGap,
+                FormSection(
+                  label: l10n.entryFormSectionReminder,
+                  children: [
+                    DropdownButtonFormField<String?>(
+                      // A new type offers other reminders: start again.
+                      key: ValueKey('entry-closes-reminder-$type'),
+                      initialValue: _closing?.reminder.id,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.entryClosesReminder,
+                        helperText: l10n.entryClosesReminderHelp,
+                        helperMaxLines: 2,
+                        errorText: _closeError,
+                        errorMaxLines: 3,
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: null,
+                          child: Text(l10n.entryClosesReminderNone),
+                        ),
+                        for (final view in _closable)
+                          DropdownMenuItem(
+                            value: view.reminder.id,
+                            child: Text(
+                              view.reminder.title,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (id) => setState(() {
+                        _closesReminderId = id;
+                        _closeError = null;
+                      }),
+                    ),
+                  ],
+                ),
+              ],
+              cardGap,
+              FormSection(
+                label: l10n.attachmentsTitle,
+                children: [LogEntryAttachmentsField(formKey: widget.formKey)],
+              ),
             ],
           ),
         ),
@@ -811,6 +868,8 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
 }
 
 /// The entry type choice (U3): one chip per type, icon and label, one tap.
+/// No visible title: the card it sits in says "What and when"; screen
+/// readers still hear "Type".
 ///
 /// A form field, so "type required" is validated with the other fields.
 class _TypeChoice extends StatelessWidget {
@@ -840,8 +899,6 @@ class _TypeChoice extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.fieldEntryType, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 4,

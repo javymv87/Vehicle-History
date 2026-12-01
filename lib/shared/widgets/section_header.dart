@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// The heading of a section inside a detail page, such as "Attachments",
-/// with an optional action button at its end (at least 48 dp tall).
+/// The heading of a section of a list or a detail page, such as
+/// "Attachments" or "October 2026", announced as a heading, with an
+/// optional action button at its end (at least 48 dp tall).
 class SectionHeader extends StatelessWidget {
   /// Creates the header [title], with the button [actionLabel] calling
   /// [onAction] when both are given.
@@ -30,7 +31,13 @@ class SectionHeader extends StatelessWidget {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
           if (label != null)
             TextButton.icon(
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),

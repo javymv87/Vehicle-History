@@ -6,11 +6,12 @@ import '../../../app/router/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/list_sections.dart';
 import '../controllers/vehicle_list_controller.dart';
 import '../widgets/vehicle_tile.dart';
 
 /// The archived vehicles (`Docs/03_features.md`, "Archivo"): the same rows
-/// as the main list, each with its archive chip, most recently archived
+/// as the main list, each with its archive line, most recently archived
 /// first. Tapping one opens its page, read-only. Reached from the
 /// "Archived (n)" row at the bottom of the vehicle list; no add button.
 class ArchivedVehicleListPage extends ConsumerWidget {
@@ -29,17 +30,13 @@ class ArchivedVehicleListPage extends ConsumerWidget {
                 icon: Icons.archive_outlined,
                 message: l10n.archivedListEmpty,
               )
-            : ListView.builder(
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  return VehicleTile(
-                    item: item,
-                    showArchive: true,
-                    onTap: () =>
-                        context.push(AppRoutes.vehicle(item.vehicle.id)),
-                  );
-                },
+            : ListSections<VehicleWithOwner>(
+                sections: [ListSection(items: items)],
+                row: (item) => VehicleTile(
+                  item: item,
+                  showArchive: true,
+                  onTap: () => context.push(AppRoutes.vehicle(item.vehicle.id)),
+                ),
               ),
       ),
     );

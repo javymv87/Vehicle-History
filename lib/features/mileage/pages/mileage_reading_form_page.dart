@@ -14,6 +14,7 @@ import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/utils/unit_formatter.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/feedback.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/not_found_page.dart';
 import '../../settings/controllers/settings_controller.dart';
 import '../../vehicles/controllers/vehicle_tab_controller.dart';
@@ -23,8 +24,9 @@ import '../widgets/big_jump_confirmation.dart';
 /// Form that adds an odometer reading to a vehicle (no [readingId]), or
 /// corrects its sole reading (`Docs/03_features.md`, U13–U14).
 ///
-/// Km and date only. A new reading is bounded by the last one: at least its
-/// km, on its day or later, and never after today.
+/// Km and date only, in the one `FormSection` card of an archetype form.
+/// A new reading is bounded by the last one: at least its km, on its day
+/// or later, and never after today.
 class MileageReadingFormPage extends ConsumerWidget {
   /// Creates the form for the vehicle with [vehicleId]; [readingId] is
   /// `null` to add a reading.
@@ -259,9 +261,10 @@ class _MileageReadingFormState extends ConsumerState<_MileageReadingForm> {
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          // One card: short forms use it too, so every form looks the same.
+          child: FormSection(
+            label: l10n.mileageFormSectionReading,
             children: [
               TextFormField(
                 key: const ValueKey('reading-km-field'),
@@ -285,7 +288,6 @@ class _MileageReadingFormState extends ConsumerState<_MileageReadingForm> {
                 textInputAction: TextInputAction.done,
                 validator: (value) => _validateKm(value, l10n),
               ),
-              const SizedBox(height: 16),
               InkWell(
                 key: const ValueKey('reading-date-field'),
                 onTap: _pickDate,

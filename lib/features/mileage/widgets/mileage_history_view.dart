@@ -10,6 +10,8 @@ import '../../../shared/utils/calendar_date_conversion.dart';
 import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/feedback.dart';
+import '../../../shared/widgets/list_row.dart';
+import '../../../shared/widgets/list_sections.dart';
 import '../../settings/controllers/settings_controller.dart';
 import '../../vehicles/controllers/vehicle_archive_controller.dart';
 import '../controllers/mileage_history_controller.dart';
@@ -33,11 +35,12 @@ class MileageHistoryView extends ConsumerWidget {
     final readOnly = ref.watch(vehicleReadOnlyProvider(vehicleId));
     return AsyncValueView(
       value: readings,
-      data: (readings) => ListView.builder(
-        // Room at the bottom so the FAB never covers the initial reading.
-        padding: const EdgeInsets.only(bottom: 88),
-        itemCount: readings.length,
-        itemBuilder: (context, index) => _ReadingTile(
+      data: (readings) => ListSections<int>(
+        // One plain section of the positions in the list, newest first.
+        sections: [
+          ListSection(items: [for (var i = 0; i < readings.length; i++) i]),
+        ],
+        row: (index) => _ReadingTile(
           reading: readings[index],
           // Newest first: the previous reading is the next element.
           previous: index + 1 < readings.length ? readings[index + 1] : null,
@@ -121,7 +124,8 @@ class MileageHistoryView extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await confirmDelete(
       context,
-      title: l10n.deleteReadingTitle,
+      // The message names the reading: no context line.
+      title: l10n.deleteReadingAction,
       message: l10n.deleteReadingMessage(
         readUnitFormatter(context, ref).distance.format(reading.km),
       ),
@@ -153,7 +157,7 @@ class MileageHistoryView extends ConsumerWidget {
 /// What the bottom sheet of a reading asked for.
 enum _ReadingAction { edit, delete }
 
-/// One reading row: km, day, and the difference with the [previous]
+/// One reading row, a `ListRow`: km, day, and the difference with the [previous]
 /// reading with the days between them ("Initial reading" for the oldest).
 class _ReadingTile extends ConsumerWidget {
   const _ReadingTile({
@@ -180,15 +184,11 @@ class _ReadingTile extends ConsumerWidget {
             ),
             previous.date.daysUntil(reading.date),
           );
-    return ListTile(
+    return ListRow(
       leading: const Icon(Icons.speed),
-      title: Text(
-        units.distance.format(reading.km),
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(
-        l10n.readingRowSubtitle(reading.date.toLocalDateTime(), difference),
-      ),
+      title: units.distance.format(reading.km),
+      thirdLine:
+          l10n.readingRowSubtitle(reading.date.toLocalDateTime(), difference),
       onTap: onTap,
     );
   }

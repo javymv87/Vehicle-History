@@ -645,7 +645,8 @@ they differ. A revision between steps bumps the patch version and the build
 number instead (the reminder screens rework after step 13a = `0.13.1+16`,
 the shared archetype widgets = `0.13.2+17`; step 14b, the detail
 screens on the archetype, = `0.14.0+18`; hiding "Add attachment" on an
-archived vehicle's entry = `0.14.1+19`).
+archived vehicle's entry = `0.14.1+19`; steps 14c, 14d and 14e, the forms,
+lists and dialogs on their archetypes, = `0.15.0+20`).
 
 Signing (Android): `android/app/build.gradle.kts` loads
 `android/key.properties` **if present** and signs **both `debug` and
@@ -753,7 +754,26 @@ first consumer (0.13.2); the vehicle Details tab, the entry detail and the
 owner page follow (0.14.0), with `StatusCard` (no state, facts grid, text
 hero), `ListSections(embedded:)`, `DetailField.row`, `AppCard(padding:)` and
 `AppCard(action:)` (a 40 dp icon button laid over the label row)
-added for them.
+added for them. Since 0.15.0 the other three archetypes are applied
+app-wide: every form is `FormSection` cards (20 dp at the sides and between
+cards), every list of records is `ListRow`s in a `ListSections` (which
+builds lazily; `ListRow(value:, moreLines:, thirdLineMaxLines:)`, a
+`ListSection` without a title, `ListSections(footer:)`), and every
+confirmation is an `ActionDialog` through `confirmAction` /
+`confirmDelete` (`shared/widgets/feedback.dart`): the title is the action
+and its object ("Delete entry", "Move to Trash"), never a question; the
+primary button is the verb, the title itself when it fits beside Cancel,
+else the verb alone (`confirmLabel:`, "Restore"); a muted context line
+says what it acts on only when the message does not already name it;
+`ActionDialog(destructive:)` paints the primary button in the error
+colour. A warning before a save (`confirmAction(warning: true)`,
+`ActionDialog(filled: false)`) is titled with what is wrong ("Unusual
+refuel") and its "Save anyway" is a plain text button. The fields of an
+`ActionDialog` are outlined, like form fields, and a `FormSection` leaves
+16 dp under its label.
+"OK" explanations (`showInfoDialog`) and dialogs that ask for a value
+(text, number, radio choice, full-screen pickers) are not actions and keep
+their own shape.
 
 **Layering rule.** Models, database and repositories live **only** in `data/`
 and are shared between features. Everything under `features/` is presentation:

@@ -11,6 +11,8 @@ import 'package:vehicle_history/features/vehicles/pages/archived_vehicle_list_pa
 import 'package:vehicle_history/features/vehicles/pages/vehicle_detail_page.dart';
 import 'package:vehicle_history/features/vehicles/pages/vehicle_form_page.dart';
 import 'package:vehicle_history/features/vehicles/pages/vehicle_list_page.dart';
+import 'package:vehicle_history/shared/widgets/action_dialog.dart';
+import 'package:vehicle_history/shared/widgets/list_row.dart';
 
 import '../support/fake_repositories.dart';
 import '../support/pump_app.dart';
@@ -22,6 +24,9 @@ void main() {
 
   /// Scrolls [finder] into view and taps it.
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    // Settle first: a field just typed into scrolls itself back into view
+    // on the next frame, which would undo the scroll below.
+    await tester.pumpAndSettle();
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
@@ -146,11 +151,29 @@ void main() {
       );
       await pumpApp(tester, store);
 
+      // One `ListRow`: the title, then the plate with the km, then the
+      // nickname, the owner and the fuel.
+      expect(find.byType(ListRow), findsOneWidget);
       expect(find.text('Fiat Punto'), findsOneWidget);
-      expect(find.text('AB123CD'), findsOneWidget);
-      expect(find.text('Dad'), findsOneWidget);
-      expect(find.text('Mario Rossi'), findsOneWidget);
-      expect(find.text('12,345\u00A0km · Diesel'), findsOneWidget);
+      expect(find.text('AB123CD · 12,345\u00A0km'), findsOneWidget);
+      expect(find.text('Dad · Mario Rossi · Diesel'), findsOneWidget);
+    });
+
+    testWidgets('a nickname equal to make and model is not repeated',
+        (tester) async {
+      final owner = store.addOwner('Mario', lastName: 'Rossi');
+      store.addVehicle(
+        'AB123CD',
+        ownerId: owner.id,
+        fuelType: FuelType.diesel,
+        nickname: 'fiat punto',
+        make: 'Fiat',
+        model: 'Punto',
+      );
+      await pumpApp(tester, store);
+
+      expect(find.text('Fiat Punto'), findsOneWidget);
+      expect(find.text('Mario Rossi · Diesel'), findsOneWidget);
     });
 
     testWidgets('a vehicle without make and model shows its plate first',
@@ -159,8 +182,7 @@ void main() {
       store.addVehicle('AB123CD', ownerId: owner.id);
       await pumpApp(tester, store);
 
-      final title = tester.widget<ListTile>(find.byType(ListTile)).title;
-      expect((title! as Text).data, 'AB123CD');
+      expect(tester.widget<ListRow>(find.byType(ListRow)).title, 'AB123CD');
     });
 
     testWidgets('vehicle detail shows the km and the last reading day',
@@ -477,16 +499,25 @@ void main() {
     await tester.pumpAndSettle();
 
     await moveToTrash(tester);
-    // U16: name and plate in the title, live counts in the body.
-    expect(find.text('Delete Fiat Punto (AB123CD)?'), findsOneWidget);
+    // U16: the action as the title, name and plate as the context line,
+    // live counts in the body.
+    // The verb twice: the title and the primary button.
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Move to Trash'),
+      ),
+      findsNWidgets(2),
+    );
+    expect(find.text('Fiat Punto (AB123CD)'), findsOneWidget);
     expect(
       find.text(
         'The vehicle, its 2 entries and its 2 odometer readings will be '
-        'deleted. You can recover it from the Trash for 30 days.',
+        'moved to the Trash. You can recover it for 30 days.',
       ),
       findsOneWidget,
     );
-    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Move to Trash'));
     await tester.pumpAndSettle();
 
     expect(store.liveVehicles, isEmpty);
@@ -516,7 +547,13 @@ void main() {
 
     await moveToTrash(tester);
     // No make and model: the plate alone names the vehicle.
-    expect(find.text('Delete AB123CD?'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('AB123CD'),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('its entry and its odometer reading'),
       findsOneWidget,
@@ -661,7 +698,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Archive'));
       await tester.pumpAndSettle();
-      expect(find.text('Archive vehicle'), findsOneWidget);
+      expect(find.byType(ActionDialog), findsOneWidget);
       // Reason "None" by default, today, the last reading as the final km.
       expect(find.text('None'), findsOneWidget);
       expect(find.text(todayText()), findsOneWidget);
@@ -720,7 +757,7 @@ void main() {
         find.text('At least 1,500\u00A0km: the odometer never goes backwards'),
         findsOneWidget,
       );
-      expect(find.text('Archive vehicle'), findsOneWidget);
+      expect(find.byType(ActionDialog), findsOneWidget);
       expect(store.vehicles[punto.id]!.isArchived, isFalse);
       expect(store.liveReadingsOf(punto.id), hasLength(2));
 

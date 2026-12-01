@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vehicle_history/app/router/app_routes.dart';
+import 'package:vehicle_history/data/models/archive_reason.dart';
 import 'package:vehicle_history/data/models/calendar_date.dart';
 import 'package:vehicle_history/data/models/fuel_type.dart';
 import 'package:vehicle_history/data/models/log_entry_type.dart';
@@ -84,10 +85,26 @@ void main() {
     );
     store.deletedVehicles.add(trashed.id);
     store.vehicleDeletedAt[trashed.id] = DateTime.now().toUtc();
+    // An archived vehicle, with the longest archive line.
+    final archived = store.addVehicle(
+      'YY888YY',
+      ownerId: ownerId,
+      km: 1234567,
+      fuelType: FuelType.pluginHybrid,
+      nickname: 'The family car for long trips',
+      make: 'Mercedes-Benz',
+      model: 'Classe A 180 d Automatic Premium',
+    );
+    store.vehicles[archived.id] = archived.copyWith(
+      archivedAt: const CalendarDate(2026, 9, 30),
+      archiveReason: ArchiveReason.leaseEnded,
+      archivedKm: 1234567.0,
+    );
   });
 
   final locations = <String, String Function()>{
     'vehicle list': () => AppRoutes.vehicles,
+    'archived list': () => AppRoutes.archivedVehicles,
     'vehicle detail': () => AppRoutes.vehicle(vehicleId),
     'mileage tab': () => AppRoutes.vehicle(vehicleId, tab: VehicleTab.mileage),
     'mileage form': () => AppRoutes.newMileageReading(vehicleId),
@@ -98,9 +115,11 @@ void main() {
     'entry detail': () => AppRoutes.entry(vehicleId, entryId),
     'refuel detail': () => AppRoutes.entry(vehicleId, refuelId),
     'entry edit': () => AppRoutes.editEntry(vehicleId, entryId),
+    'refuel edit': () => AppRoutes.editEntry(vehicleId, refuelId),
     'owner list': () => AppRoutes.owners,
     'owner detail': () => AppRoutes.owner(ownerId),
     'owner form': () => AppRoutes.newOwner,
+    'owner edit': () => AppRoutes.editOwner(ownerId),
     'trash': () => AppRoutes.trash,
     'backup': () => AppRoutes.backup,
     'settings': () => AppRoutes.settings,
@@ -219,6 +238,34 @@ void main() {
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sposta nel cestino'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets(
+        'the archive dialog fits 360 dp with 2x text (${brightness.name})',
+        (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 720)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher
+        ..textScaleFactorTestValue = 2
+        ..platformBrightnessTestValue = brightness;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      await pumpApp(
+        tester,
+        store,
+        location: AppRoutes.vehicle(vehicleId),
+        locale: const Locale('it'),
+      );
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Archivia'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(tester.takeException(), isNull);

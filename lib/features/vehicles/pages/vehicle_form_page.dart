@@ -16,6 +16,7 @@ import '../../../shared/utils/action_result.dart';
 import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/utils/unit_formatter.dart';
 import '../../../shared/widgets/async_value_view.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/feedback.dart';
 import '../../../shared/widgets/not_found_page.dart';
@@ -32,6 +33,10 @@ import '../widgets/owner_picker_field.dart';
 ///
 /// The current km is asked only when creating: afterwards it changes only
 /// through the odometer feature.
+///
+/// An archetype form (`Docs/07_design_and_theming.md`, "Arquetipos"): one
+/// `FormSection` card per group, Identification, Engine and fuel, Mileage
+/// (only when creating), Owner and Notes.
 class VehicleFormPage extends ConsumerWidget {
   /// Creates the form; [vehicleId] is `null` to create a new vehicle.
   const VehicleFormPage({super.key, this.vehicleId});
@@ -308,7 +313,8 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
     final owners = ref.watch(ownerListProvider);
     // Starts loading the catalogue while the user looks at the form.
     ref.watch(vehicleCatalogProvider);
-    const gap = SizedBox(height: 16);
+    // 20 dp between the sections.
+    const cardGap = SizedBox(height: 20);
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
@@ -326,142 +332,170 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
           // A Column, not a lazy ListView: Form.validate only checks fields
           // that are built, and this form is longer than a phone screen.
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _KindChoice(
-                  selected: _identity.kind,
-                  onChanged: (kind) => _setIdentity(_identity.withKind(kind)),
-                ),
-                gap,
-                PickerFormField(
-                  key: const ValueKey('make-field'),
-                  label: l10n.fieldMake,
-                  value: _identity.make,
-                  onTap: _pickMake,
-                  validator: (value) =>
-                      value == null ? l10n.validationMakeRequired : null,
-                ),
-                gap,
-                if (_identity.make != null && !_identity.hasCatalogMake)
-                  TextFormField(
-                    key: const ValueKey('custom-model-field'),
-                    controller: _customModel,
-                    decoration: _decoration(l10n.fieldModel),
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.next,
-                    onChanged: (text) =>
-                        _identity = _identity.withCustomModel(text),
-                    validator: (value) => (value ?? '').trim().isEmpty
-                        ? l10n.validationModelRequired
-                        : null,
-                  )
-                else
-                  PickerFormField(
-                    key: const ValueKey('model-field'),
-                    label: l10n.fieldModel,
-                    value: _identity.model,
-                    hint: _identity.make == null ? l10n.chooseMakeFirst : null,
-                    enabled: _identity.hasCatalogMake,
-                    onTap: _pickModel,
-                    validator: (value) =>
-                        value == null ? l10n.validationModelRequired : null,
-                  ),
-                gap,
-                TextFormField(
-                  controller: _year,
-                  decoration: _decoration(l10n.fieldModelYear),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(4),
-                  ],
-                  textInputAction: TextInputAction.next,
-                  validator: (value) => _validateYear(value, l10n),
-                ),
-                gap,
-                TextFormField(
-                  controller: _version,
-                  decoration: _decoration(l10n.fieldVersion).copyWith(
-                    hintText: l10n.fieldVersionHint,
-                  ),
-                  textInputAction: TextInputAction.next,
-                ),
-                gap,
-                TextFormField(
-                  controller: _plate,
-                  decoration: _decoration(l10n.fieldPlate),
-                  forceErrorText: _plateError,
-                  textCapitalization: TextCapitalization.characters,
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) {
-                    if (_plateError != null) setState(() => _plateError = null);
-                  },
-                  validator: (value) => (value ?? '').trim().isEmpty
-                      ? l10n.validationPlateRequired
-                      : null,
-                ),
-                gap,
-                OwnerPickerField(
-                  key: ValueKey('owner-picker-$_ownerPickerGeneration'),
-                  owners: owners,
-                  selectedOwnerId: _ownerId,
-                  onSelected: (id) => setState(() => _ownerId = id),
-                  onNewOwner: _createOwner,
-                ),
-                gap,
-                DropdownButtonFormField<FuelType>(
-                  initialValue: _fuelType,
-                  isExpanded: true,
-                  decoration: _decoration(l10n.fieldFuelType),
-                  items: [
-                    for (final fuelType in FuelType.values)
-                      DropdownMenuItem(
-                        value: fuelType,
-                        child: Text(
-                          fuelType.label(l10n),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (value) => setState(() => _fuelType = value),
-                  validator: (value) =>
-                      value == null ? l10n.validationFuelTypeRequired : null,
-                ),
-                if (_creating) ...[
-                  gap,
-                  TextFormField(
-                    controller: _km,
-                    decoration: _decoration(l10n.fieldCurrentKm).copyWith(
-                      suffixText: _units.distance.symbol,
+                FormSection(
+                  label: l10n.vehicleIdentityCard,
+                  children: [
+                    _KindChoice(
+                      selected: _identity.kind,
+                      onChanged: (kind) =>
+                          _setIdentity(_identity.withKind(kind)),
                     ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    textInputAction: TextInputAction.next,
-                    validator: (value) => _validateKm(value, l10n),
+                    PickerFormField(
+                      key: const ValueKey('make-field'),
+                      label: l10n.fieldMake,
+                      value: _identity.make,
+                      onTap: _pickMake,
+                      validator: (value) =>
+                          value == null ? l10n.validationMakeRequired : null,
+                    ),
+                    if (_identity.make != null && !_identity.hasCatalogMake)
+                      TextFormField(
+                        key: const ValueKey('custom-model-field'),
+                        controller: _customModel,
+                        decoration: _decoration(l10n.fieldModel),
+                        textCapitalization: TextCapitalization.sentences,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (text) =>
+                            _identity = _identity.withCustomModel(text),
+                        validator: (value) => (value ?? '').trim().isEmpty
+                            ? l10n.validationModelRequired
+                            : null,
+                      )
+                    else
+                      PickerFormField(
+                        key: const ValueKey('model-field'),
+                        label: l10n.fieldModel,
+                        value: _identity.model,
+                        hint: _identity.make == null
+                            ? l10n.chooseMakeFirst
+                            : null,
+                        enabled: _identity.hasCatalogMake,
+                        onTap: _pickModel,
+                        validator: (value) =>
+                            value == null ? l10n.validationModelRequired : null,
+                      ),
+                    TextFormField(
+                      controller: _year,
+                      decoration: _decoration(l10n.fieldModelYear),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(4),
+                      ],
+                      textInputAction: TextInputAction.next,
+                      validator: (value) => _validateYear(value, l10n),
+                    ),
+                    TextFormField(
+                      controller: _version,
+                      decoration: _decoration(l10n.fieldVersion).copyWith(
+                        hintText: l10n.fieldVersionHint,
+                      ),
+                      textInputAction: TextInputAction.next,
+                    ),
+                    TextFormField(
+                      controller: _plate,
+                      decoration: _decoration(l10n.fieldPlate),
+                      forceErrorText: _plateError,
+                      textCapitalization: TextCapitalization.characters,
+                      textInputAction: TextInputAction.next,
+                      onChanged: (_) {
+                        if (_plateError != null) {
+                          setState(() => _plateError = null);
+                        }
+                      },
+                      validator: (value) => (value ?? '').trim().isEmpty
+                          ? l10n.validationPlateRequired
+                          : null,
+                    ),
+                    TextFormField(
+                      controller: _nickname,
+                      decoration: _decoration(l10n.fieldNickname),
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.next,
+                    ),
+                  ],
+                ),
+                cardGap,
+                FormSection(
+                  label: l10n.vehicleEngineCard,
+                  children: [
+                    DropdownButtonFormField<FuelType>(
+                      initialValue: _fuelType,
+                      isExpanded: true,
+                      decoration: _decoration(l10n.fieldFuelType),
+                      items: [
+                        for (final fuelType in FuelType.values)
+                          DropdownMenuItem(
+                            value: fuelType,
+                            child: Text(
+                              fuelType.label(l10n),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) => setState(() => _fuelType = value),
+                      validator: (value) => value == null
+                          ? l10n.validationFuelTypeRequired
+                          : null,
+                    ),
+                    TextFormField(
+                      controller: _oil,
+                      decoration: _decoration(l10n.fieldRecommendedOil),
+                      textInputAction: TextInputAction.next,
+                    ),
+                  ],
+                ),
+                // The first reading: only when creating; later it changes
+                // from the Mileage tab alone.
+                if (_creating) ...[
+                  cardGap,
+                  FormSection(
+                    label: l10n.tabMileage,
+                    children: [
+                      TextFormField(
+                        controller: _km,
+                        decoration: _decoration(l10n.fieldCurrentKm).copyWith(
+                          suffixText: _units.distance.symbol,
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        textInputAction: TextInputAction.next,
+                        validator: (value) => _validateKm(value, l10n),
+                      ),
+                    ],
                   ),
                 ],
-                gap,
-                TextFormField(
-                  controller: _oil,
-                  decoration: _decoration(l10n.fieldRecommendedOil),
-                  textInputAction: TextInputAction.next,
+                cardGap,
+                FormSection(
+                  label: l10n.fieldOwner,
+                  children: [
+                    OwnerPickerField(
+                      key: ValueKey('owner-picker-$_ownerPickerGeneration'),
+                      owners: owners,
+                      selectedOwnerId: _ownerId,
+                      onSelected: (id) => setState(() => _ownerId = id),
+                      onNewOwner: _createOwner,
+                    ),
+                  ],
                 ),
-                gap,
-                TextFormField(
-                  controller: _notes,
-                  decoration: _decoration(l10n.fieldManufacturerNotes),
-                  textCapitalization: TextCapitalization.sentences,
-                  minLines: 2,
-                  maxLines: 6,
-                ),
-                gap,
-                TextFormField(
-                  controller: _nickname,
-                  decoration: _decoration(l10n.fieldNickname),
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.done,
+                cardGap,
+                FormSection(
+                  label: l10n.formSectionNotes,
+                  children: [
+                    TextFormField(
+                      controller: _notes,
+                      decoration: _decoration(l10n.fieldManufacturerNotes),
+                      textCapitalization: TextCapitalization.sentences,
+                      minLines: 2,
+                      maxLines: 6,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -513,7 +547,13 @@ class _KindChoice extends StatelessWidget {
                     // large text.
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(kind.label(l10n), maxLines: 1),
+                      child: Text(
+                        kind.label(l10n),
+                        maxLines: 1,
+                        // A size down, so the longest ("Ciclomotor")
+                        // keeps some air inside its segment.
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
                     ),
                   ],
                 ),

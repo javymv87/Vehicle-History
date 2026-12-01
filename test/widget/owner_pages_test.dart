@@ -94,8 +94,16 @@ void main() {
 
     await tester.tap(find.byTooltip('Delete'));
     await tester.pumpAndSettle();
-    expect(find.text('Delete owner?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    // The title says what the dialog is about; the button is
+    // the verb.
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Delete owner'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
 
     expect(store.liveOwners, isEmpty);
@@ -119,6 +127,10 @@ void main() {
         locale: const Locale('es'),
       );
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('nationality-field')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nationality-field')));
       await tester.pumpAndSettle();
       expect(find.text('Elige la nacionalidad'), findsOneWidget);
@@ -161,6 +173,10 @@ void main() {
       final owner = store.addOwner('Ana');
       await pumpApp(tester, store, location: AppRoutes.editOwner(owner.id));
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('nationality-field')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nationality-field')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Other…'));

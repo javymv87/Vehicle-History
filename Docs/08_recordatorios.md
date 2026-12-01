@@ -291,7 +291,11 @@ ya dice.
   último; botón principal con el verbo ("Marcar hecho", "Posponer",
   "Personalizar") y "Cancelar". En Personalizar cada eje es una fila con su
   campo y un interruptor **Sin límite**, y debajo una línea dice qué cambia.
-  Restaurar referencia pide confirmación.
+  Restaurar referencia y Eliminar piden confirmación con el mismo tipo de
+  diálogo (desde 0.15.0): "Restaurar referencia" con el botón "Restaurar"
+  y "Eliminar recordatorio" con el botón "Eliminar", y el título del
+  recordatorio en la línea gris. Los campos de estos diálogos llevan borde,
+  como los de los formularios.
 - **Entradas:** en mantenimiento, reparación, vencimiento legal y gasto, si
   el vehículo tiene recordatorios que ese tipo cierra, el campo opcional
   **Cierra el recordatorio** ("Ninguno" por defecto). Al guardar, la entrada

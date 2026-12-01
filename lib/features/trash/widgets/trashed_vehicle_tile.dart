@@ -4,11 +4,13 @@ import '../../../data/models/trashed_vehicle.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/widgets/action_label.dart';
+import '../../../shared/widgets/list_row.dart';
 import '../../../shared/widgets/vehicle_kind_icon.dart';
 
-/// One row of the Trash (U17): kind icon, make and model, plate, owner, when
-/// it was deleted, how long it has left, what it carries, and the two
-/// actions, Restore and Delete permanently.
+/// One row of the Trash (U17), a `ListRow`: the kind icon in the circle,
+/// make and model, when it was deleted in the colour of that action, then
+/// muted the plate and the owner, how long it has left and what it
+/// carries; under the row the two actions, Restore and Delete permanently.
 class TrashedVehicleTile extends StatelessWidget {
   /// Creates the row for [item]. [now] (UTC) is the instant the days left
   /// are counted from.
@@ -41,40 +43,32 @@ class TrashedVehicleTile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
-          leading: CircleAvatar(
-            child: Icon(
-              vehicle.kind.icon,
-              semanticLabel: vehicle.kind.label(l10n),
-            ),
+        ListRow(
+          leading: Icon(
+            vehicle.kind.icon,
+            semanticLabel: vehicle.kind.label(l10n),
           ),
-          title: Text(
-            makeAndModel ?? vehicle.plate,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+          title: makeAndModel ?? vehicle.plate,
+          // The deletion in its action colour; the timestamp shown as the
+          // user's local day.
+          secondLine: ActionLabel(
+            meaning: ActionMeaning.gone,
+            icon: Icons.delete_outline,
+            word: l10n.trashDeleted,
+            separator: l10n.partsSeparator,
+            rest: l10n.dateValue(item.deletedAt.toLocal()),
           ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (makeAndModel != null) Text(vehicle.plate),
-              Text(item.owner.fullName),
-              // The deletion in its action colour; the timestamp shown as
-              // the user's local day.
-              ActionLabel(
-                meaning: ActionMeaning.gone,
-                icon: Icons.delete_outline,
-                word: l10n.trashDeleted,
-                separator: l10n.partsSeparator,
-                rest: l10n.dateValue(item.deletedAt.toLocal()),
-              ),
-              Text(l10n.trashPurgeIn(item.daysUntilPurge(now))),
-              Text(item.contents.trashLine(l10n)),
-            ],
-          ),
+          thirdLine: joinParts(l10n, [
+            if (makeAndModel != null) vehicle.plate,
+            item.owner.fullName,
+          ]),
+          moreLines: [
+            l10n.trashPurgeIn(item.daysUntilPurge(now)),
+            item.contents.trashLine(l10n),
+          ],
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
           // Stacks the buttons vertically when they do not fit side by
           // side (narrow screens, large text).
           child: OverflowBar(
@@ -102,7 +96,6 @@ class TrashedVehicleTile extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1),
       ],
     );
   }

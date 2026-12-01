@@ -4,7 +4,8 @@ import 'app_card.dart';
 
 /// One section of an archetype form (`Docs/07_design_and_theming.md`,
 /// "Arquetipos"): an [AppCard] with its small upper-case [label] and the
-/// [children] (the fields) one under the other, stretched, [gap] apart.
+/// [children] (the fields) one under the other, stretched, [gap] apart,
+/// 16 dp under the label.
 /// The 20 dp between sections belongs to the form.
 class FormSection extends StatelessWidget {
   /// Creates the section.
@@ -28,6 +29,9 @@ class FormSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       label: label,
+      // Clear of the floating label of an outlined first field, which
+      // rises above its border.
+      gap: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
