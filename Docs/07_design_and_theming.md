@@ -141,11 +141,13 @@ otra forma que elegir:
 - **Formulario.** `SingleChildScrollView` + `Column` con 20 dp a los lados
   (16 arriba, 32 abajo) y entre secciones; cada sección es una
   `FormSection` (una `AppCard` con su `SectionLabel` y los campos uno bajo
-  otro, 16 dp entre ellos). Un formulario corto usa igualmente una tarjeta.
+  otro, 16 dp entre ellos y 16 dp bajo la etiqueta, para que el rótulo
+  flotante del primer campo no la toque). Un formulario corto usa
+  igualmente una tarjeta.
   Guardar va en la barra. Aplicado a: vehículo, entrada, propietario,
   lectura y recordatorio.
-- **Lista.** `ListSections`: una cabecera de sección (`SectionHeader`) y
-  sus filas `ListRow` (icono en círculo de 40 dp, título, segunda línea
+- **Lista.** `ListSections`: una cabecera de sección (`SectionHeader`, con
+  8 dp encima) y sus filas `ListRow` (icono en círculo de 40 dp, título, segunda línea
   —normalmente una `StateLine`—, tercera línea gris y, si hace falta, más
   líneas grises; una cifra al final de la línea del título, como el coste
   de una entrada; etiquetas `AppChip` apiladas a la derecha; alto mínimo
@@ -158,17 +160,23 @@ otra forma que elegir:
   (el motivo, el mes y los km de un vehículo archivado) va como segunda
   línea gris con su icono. Aplicado a: vehículos, archivados,
   propietarios, historial, lecturas, papelera y recordatorios.
-- **Diálogo.** `ActionDialog`: el título es el verbo, **el nombre de la
-  acción que abrió el diálogo**; arriba una frase gris de contexto (sobre
-  qué actúa); los campos, o el texto de una confirmación; el motivo
-  siempre el último; debajo, si hace falta, una línea gris que dice qué
-  cambia, y el error del rechazo; botón principal relleno con el mismo
-  verbo (en el color de error si la acción destruye o sustituye datos) y
-  "Cancelar". Nunca un título en forma de pregunta. Aplicado a: todas las
-  confirmaciones (`confirmAction` / `confirmDelete`), importar y restaurar,
-  archivar y los diálogos de los recordatorios. Los avisos con "Aceptar"
-  y los diálogos que piden un valor (texto, número, elección) no son
-  acciones y tienen su propia forma.
+- **Diálogo.** `ActionDialog`: el título dice la acción y su objeto
+  ("Eliminar entrada", "Mover a la papelera"), nunca una pregunta; arriba,
+  una frase gris de contexto **solo si el texto no nombra ya el objeto**;
+  los campos (con borde, como los de un formulario), o el texto de una
+  confirmación; el motivo siempre el último; debajo, si hace falta, una
+  línea gris que dice qué cambia, y el error del rechazo; botón principal
+  relleno con el verbo (en el color de error si la acción destruye o
+  sustituye datos) y "Cancelar". El botón repite el título si cabe junto a
+  "Cancelar"; si no, es el verbo solo ("Restaurar"), para que los dos
+  botones queden en una línea. Un **aviso antes de guardar** no es una
+  acción: su título dice qué pasa ("Repostaje inusual") y su botón
+  "Guardar igualmente" es de texto, sin relleno, para no invitar a
+  aceptar. Aplicado a: todas las confirmaciones (`confirmAction` /
+  `confirmDelete`), importar y restaurar, archivar y los diálogos de los
+  recordatorios. Los avisos con "Aceptar" y los diálogos que piden un
+  valor (texto, número, elección) no son acciones y tienen su propia
+  forma, con botones de texto.
 
 | Widget | Qué es |
 | --- | --- |
@@ -184,8 +192,8 @@ otra forma que elegir:
 | `EmptyState` | Vista vacía: icono, frase, segunda línea gris y botón opcionales (también la de error y la de "no existe") |
 | `ActionLabel` | Icono + palabra de la acción en el color de su significado + el resto en color normal |
 | `HistoryLine` | Una fila de historial: `ActionLabel` + resto + paréntesis opcional |
-| `ActionDialog` | Diálogo de una acción: verbo, contexto, campos, motivo, nota, error, botones; con `destructive`, el botón principal en el color de error |
-| `FormSection` | Sección de formulario: `AppCard` con `SectionLabel` y campos a 16 dp |
+| `ActionDialog` | Diálogo de una acción: título, contexto, campos con borde, motivo, nota, error, botones; con `destructive`, el botón principal en el color de error; con `filled: false` (un aviso), botón de texto |
+| `FormSection` | Sección de formulario: `AppCard` con `SectionLabel`, 16 dp bajo la etiqueta y campos a 16 dp |
 
 Reglas:
 

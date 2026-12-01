@@ -233,13 +233,14 @@ void main() {
     await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
     // The verb as the title and the primary button, the file as context.
-    // The verb twice: the title and the primary button.
+    // The title says what the dialog is about; the button is
+    // the verb.
     expect(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.text('Delete'),
+        matching: find.text('Delete attachment'),
       ),
-      findsNWidgets(2),
+      findsOneWidget,
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
@@ -333,11 +334,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Delete').first);
       await tester.pumpAndSettle();
-      // The verb as the title, how many as the context line.
+      // The title says how many.
       expect(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('2 attachments'),
+          matching: find.text('Delete 2 attachments'),
         ),
         findsOneWidget,
       );

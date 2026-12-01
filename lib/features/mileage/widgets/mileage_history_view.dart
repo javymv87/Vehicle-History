@@ -124,10 +124,8 @@ class MileageHistoryView extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await confirmDelete(
       context,
-      contextLine: l10n.entryDateAndKm(
-        reading.date.toLocalDateTime(),
-        readUnitFormatter(context, ref).distance.format(reading.km),
-      ),
+      // The message names the reading: no context line.
+      title: l10n.deleteReadingAction,
       message: l10n.deleteReadingMessage(
         readUnitFormatter(context, ref).distance.format(reading.km),
       ),

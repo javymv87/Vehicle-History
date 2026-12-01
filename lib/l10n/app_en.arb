@@ -238,7 +238,7 @@
   "@ownerDeleted": {
     "description": "Snackbar after deleting an owner, shown with an Undo action."
   },
-  "deleteVehicleMessage": "The vehicle, {entries, plural, =1{its entry} other{its {entries} entries}} and {readings, plural, =1{its odometer reading} other{its {readings} odometer readings}} will be deleted. You can recover it from the Trash for 30 days.",
+  "deleteVehicleMessage": "The vehicle, {entries, plural, =1{its entry} other{its {entries} entries}} and {readings, plural, =1{its odometer reading} other{its {readings} odometer readings}} will be moved to the Trash. You can recover it for 30 days.",
   "@deleteVehicleMessage": {
     "description": "Body of the dialog that confirms deleting a vehicle (U16): counts of its live history entries and odometer readings.",
     "placeholders": {
@@ -1293,7 +1293,7 @@
       }
     }
   },
-  "deleteVehicleMessageWithAttachments": "The vehicle, {entries, plural, =1{its entry} other{its {entries} entries}}, {readings, plural, =1{its odometer reading} other{its {readings} odometer readings}} and {attachments, plural, =1{1 attachment} other{{attachments} attachments}} will be deleted. You can recover it from the Trash for 30 days.",
+  "deleteVehicleMessageWithAttachments": "The vehicle, {entries, plural, =1{its entry} other{its {entries} entries}}, {readings, plural, =1{its odometer reading} other{its {readings} odometer readings}} and {attachments, plural, =1{1 attachment} other{{attachments} attachments}} will be moved to the Trash. You can recover it for 30 days.",
   "@deleteVehicleMessageWithAttachments": {
     "description": "Body of the dialog that confirms deleting a vehicle with attachments (U16): its live entries, readings and attachments (its own and its entries').",
     "placeholders": {
@@ -3851,7 +3851,7 @@
       }
     }
   },
-  "deleteVehicleMessageList": "The vehicle, {contents} will be deleted. You can recover it from the Trash for 30 days.",
+  "deleteVehicleMessageList": "The vehicle, {contents} will be moved to the Trash. You can recover it for 30 days.",
   "@deleteVehicleMessageList": {
     "description": "Delete confirmation of a vehicle with reminders; contents = the joined parts.",
     "placeholders": {
@@ -3992,5 +3992,52 @@
   "mileageFormSectionReading": "Reading",
   "@mileageFormSectionReading": {
     "description": "Odometer reading form: the card of its two fields."
+  },
+  "deleteEntryAction": "Delete entry",
+  "@deleteEntryAction": {
+    "description": "Title of the dialog that confirms deleting a history entry."
+  },
+  "deleteReadingAction": "Delete reading",
+  "@deleteReadingAction": {
+    "description": "Title of the dialog that confirms deleting an odometer reading."
+  },
+  "deleteReminderAction": "Delete reminder",
+  "@deleteReminderAction": {
+    "description": "Title of the dialog that confirms deleting a reminder."
+  },
+  "deleteOwnerAction": "Delete owner",
+  "@deleteOwnerAction": {
+    "description": "Title of the dialog that confirms deleting an owner."
+  },
+  "deleteAttachmentsAction": "{count, plural, =1{Delete attachment} other{Delete {count} attachments}}",
+  "@deleteAttachmentsAction": {
+    "description": "Title of the dialog that confirms deleting one or several attachments.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bigJumpTitle": "Big {unit} jump",
+  "@bigJumpTitle": {
+    "description": "Title of the warning before saving a reading far above the last one; unit is the distance symbol of the chosen unit.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "entryKmAboveReadingTitle": "More {unit} than a later reading",
+  "@entryKmAboveReadingTitle": {
+    "description": "Title of the warning before saving an entry whose odometer is above a reading of a later day; unit is the distance symbol.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "refuelCheckTitle": "Unusual refuel",
+  "@refuelCheckTitle": {
+    "description": "Title of the warning before saving a refuel with an unusual price or quantity."
   }
 }

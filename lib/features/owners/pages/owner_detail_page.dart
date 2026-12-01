@@ -83,7 +83,8 @@ class _OwnerDetailView extends ConsumerWidget {
     }
     final confirmed = await confirmDelete(
       context,
-      contextLine: owner.fullName,
+      // The message names the owner: no context line.
+      title: l10n.deleteOwnerAction,
       message: l10n.deleteOwnerMessage(owner.fullName),
     );
     if (!confirmed || !context.mounted) return;

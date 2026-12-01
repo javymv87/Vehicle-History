@@ -148,7 +148,7 @@ class _VehicleDetailViewState extends ConsumerState<_VehicleDetailView>
     // The dialog repeats the menu action that opened it.
     final confirmed = await confirmAction(
       context,
-      action: l10n.moveToTrashAction,
+      title: l10n.moveToTrashAction,
       contextLine: vehicle.displayNameWithPlate(l10n),
       message: contents.deleteMessage(l10n),
       destructive: true,

@@ -760,10 +760,17 @@ cards), every list of records is `ListRow`s in a `ListSections` (which
 builds lazily; `ListRow(value:, moreLines:, thirdLineMaxLines:)`, a
 `ListSection` without a title, `ListSections(footer:)`), and every
 confirmation is an `ActionDialog` through `confirmAction` /
-`confirmDelete` (`shared/widgets/feedback.dart`): the title and the primary
-button are the label of the action that opened the dialog, never a
-question; a muted context line says what it acts on;
-`ActionDialog(destructive:)` paints the primary button in the error colour.
+`confirmDelete` (`shared/widgets/feedback.dart`): the title is the action
+and its object ("Delete entry", "Move to Trash"), never a question; the
+primary button is the verb, the title itself when it fits beside Cancel,
+else the verb alone (`confirmLabel:`, "Restore"); a muted context line
+says what it acts on only when the message does not already name it;
+`ActionDialog(destructive:)` paints the primary button in the error
+colour. A warning before a save (`confirmAction(warning: true)`,
+`ActionDialog(filled: false)`) is titled with what is wrong ("Unusual
+refuel") and its "Save anyway" is a plain text button. The fields of an
+`ActionDialog` are outlined, like form fields, and a `FormSection` leaves
+16 dp under its label.
 "OK" explanations (`showInfoDialog`) and dialogs that ask for a value
 (text, number, radio choice, full-screen pickers) are not actions and keep
 their own shape.

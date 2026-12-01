@@ -226,7 +226,7 @@ class _ArchiveDialogState extends ConsumerState<_ArchiveDialog> {
           onChanged:
               _saving ? null : (reason) => setState(() => _reason = reason!),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         InkWell(
           onTap: _saving ? null : _pickDate,
           child: InputDecorator(
@@ -238,7 +238,7 @@ class _ArchiveDialogState extends ConsumerState<_ArchiveDialog> {
             child: Text(l10n.dateValue(_date.toLocalDateTime())),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         TextFormField(
           controller: _km,
           enabled: !_saving,
@@ -253,7 +253,7 @@ class _ArchiveDialogState extends ConsumerState<_ArchiveDialog> {
           validator: (value) => _validateKm(value, l10n),
           autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         TextFormField(
           controller: _note,
           enabled: !_saving,

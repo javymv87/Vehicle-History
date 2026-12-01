@@ -255,8 +255,7 @@ class DriveSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final confirmed = await confirmAction(
       context,
-      action: l10n.driveChangeAccount,
-      contextLine: account.email,
+      title: l10n.driveChangeAccount,
       message: l10n.driveChangeAccountMessage(account.email),
     );
     if (!confirmed || !context.mounted) return;
@@ -275,8 +274,7 @@ class DriveSection extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await confirmAction(
       context,
-      action: l10n.driveUnlink,
-      contextLine: account.email,
+      title: l10n.driveUnlink,
       message: switch (account.mode) {
         DriveAuthMode.system => l10n.driveUnlinkMessage(account.email),
         DriveAuthMode.manual => l10n.driveUnlinkManualMessage(account.email),
@@ -311,7 +309,7 @@ class DriveSection extends ConsumerWidget {
     if (mayLoseCloudData) {
       final confirmed = await confirmAction(
         context,
-        action: l10n.driveUploadAction,
+        title: l10n.driveUploadAction,
         message: l10n.driveUploadConfirmMessage(
           driveDateText(l10n, status?.latest?.stampInstant),
           driveDateText(l10n, status?.local.stamp),
@@ -364,7 +362,9 @@ class DriveSection extends ConsumerWidget {
     final confirmed = await confirmImport(
       context,
       prepared.preview,
-      action: l10n.driveRestoreAction,
+      title: l10n.driveRestoreAction,
+      // The verb alone: the two buttons fit on one line.
+      confirmLabel: l10n.actionRestore,
       notes: [
         if (localStamp == null)
           l10n.driveRestoreReplacesEmpty

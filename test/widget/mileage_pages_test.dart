@@ -124,13 +124,14 @@ void main() {
         '72346',
       );
       await save(tester);
-      // The verb twice: the title and the primary button.
+      // The title says what the dialog is about; the button is
+      // the verb.
       expect(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('Save anyway'),
+          matching: find.text('Big km jump'),
         ),
-        findsNWidgets(2),
+        findsOneWidget,
       );
       expect(
         find.textContaining(
@@ -144,7 +145,7 @@ void main() {
       expect(readingKms(), [12345]);
 
       await save(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Save anyway'));
+      await tester.tap(find.widgetWithText(TextButton, 'Save anyway'));
       await tester.pumpAndSettle();
       expect(readingKms(), [72346, 12345]);
     });
@@ -163,13 +164,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      // The verb twice: the title and the primary button.
+      // The title says what the dialog is about; the button is
+      // the verb.
       expect(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('Delete'),
+          matching: find.text('Delete reading'),
         ),
-        findsNWidgets(2),
+        findsOneWidget,
       );
       await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
@@ -300,19 +302,20 @@ void main() {
         '25000',
       );
       await save(tester);
-      // The verb twice: the title and the primary button.
+      // The title says what the dialog is about; the button is
+      // the verb.
       expect(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('Save anyway'),
+          matching: find.text('More km than a later reading'),
         ),
-        findsNWidgets(2),
+        findsOneWidget,
       );
       expect(
         find.textContaining('reading of Jun 1, 2025 (20,000\u00A0km)'),
         findsOneWidget,
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Save anyway'));
+      await tester.tap(find.widgetWithText(TextButton, 'Save anyway'));
       await tester.pumpAndSettle();
       expect(store.entries[entry.id]!.km, 25000);
     });

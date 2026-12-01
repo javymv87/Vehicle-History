@@ -10,7 +10,8 @@ Primera parte usable de la app (paso 3 de la hoja de ruta).
 - **Fila de la lista de vehículos:** icono del tipo de vehículo en un
   círculo, marca + modelo como línea principal (p. ej. "Fiat Punto"), debajo
   en gris "matrícula · km actual" (con el formato del idioma) y, en otra
-  línea gris, "nombre común · propietario · combustible" (lo que haya). Un
+  línea gris, "nombre común · propietario · combustible" (lo que haya; el
+  nombre común no se repite si es igual a marca + modelo). Un
   vehículo sin marca ni modelo (creado antes de existir esos campos) muestra
   la matrícula como línea principal. Ordenada por matrícula. Si no hay
   vehículos, solo un texto breve: para añadir se usa el botón flotante, que
@@ -171,8 +172,11 @@ validaciones, mismos textos y mismas acciones, agrupados y con el mismo
 aspecto en toda la app.
 
 **Formularios.** Tarjetas (`FormSection`) con una etiqueta pequeña en
-mayúsculas, 20 dp a los lados y entre tarjetas, los campos uno bajo otro.
-Guardar sigue en la barra superior y los errores bajo cada campo.
+mayúsculas, 20 dp a los lados y entre tarjetas, los campos uno bajo otro
+(el primero a 16 dp de la etiqueta, para que su rótulo flotante no la
+toque). Guardar sigue en la barra superior y los errores bajo cada campo.
+Los chips del tipo de entrada no llevan el rótulo "Tipo": lo dice la
+tarjeta.
 
 | Formulario | Tarjetas, en orden |
 | --- | --- |
@@ -189,7 +193,7 @@ cabeceras de sección que ya tenían.
 
 | Lista | Fila |
 | --- | --- |
-| Vehículos | icono del tipo · marca + modelo · gris "matrícula · km" · gris "nombre común · propietario · combustible". Al final, la fila "Archivados (n)" |
+| Vehículos | icono del tipo · marca + modelo · gris "matrícula · km" · gris "nombre común · propietario · combustible" (sin el nombre común cuando repite marca + modelo). Al final, la fila "Archivados (n)" |
 | Vehículos archivados | la misma fila, con una segunda línea gris con el icono de archivo: "Vendido · mar 2026 · 184.300 km" (motivo, mes y km finales si los hay) |
 | Propietarios | persona · nombre · gris teléfono o email |
 | Historial | icono del tipo · tipo, con el coste al final de su línea (con texto muy grande baja debajo) · "fecha · km" con el icono del recordatorio cerrado y el clip con el número de adjuntos · gris la primera línea de la descripción. Agrupado por mes ("Octubre de 2026") |
@@ -200,24 +204,42 @@ cabeceras de sección que ya tenían.
 Las listas de adjuntos y documentos, los Ajustes y los Informes no son
 listas de registros de este tipo y conservan su forma.
 
-**Diálogos.** Toda confirmación es un `ActionDialog`: **el título y el botón
-principal son el nombre de la acción que lo abrió** ("Eliminar", "Mover a la
-papelera", "Eliminar definitivamente", "Vaciar papelera", "Archivar",
-"Importar", "Subir a Drive", "Restaurar desde Drive", "Desvincular", "Cambiar
-de cuenta", "Restaurar referencia", "Guardar igualmente"); arriba, en gris,
-**sobre qué actúa** (el vehículo con su matrícula, "tipo · fecha" de la
-entrada, el propietario, "fecha · km" de la lectura, el recordatorio, el
-archivo o "N adjuntos", la cuenta de Drive); debajo, el texto de siempre; y
-el botón secundario es "Cancelar". El botón principal va relleno, y en las
-acciones destructivas (borrar, vaciar, importar, restaurar, subir sobre una
-copia más nueva) en el color de error. Los títulos en forma de pregunta
-("¿Eliminar la entrada?") desaparecieron.
+**Diálogos.** Toda confirmación es un `ActionDialog`. Reglas (revisión de
+la 0.15.0):
 
-No son confirmaciones y conservan su forma: los avisos con "Aceptar"
-("Propietario no eliminado", "Sesión en el navegador"), los diálogos que
-piden un texto o un número (otra marca, descripción de un adjunto, el aviso
-de Ajustes), las elecciones con radios de Ajustes y los selectores a
-pantalla completa. Reactivar un vehículo no pregunta nada.
+- **El título dice la acción y su objeto, nunca una pregunta:** "Mover a la
+  papelera", "Eliminar entrada", "Eliminar lectura", "Eliminar adjunto"
+  ("Eliminar 3 adjuntos"), "Eliminar recordatorio", "Eliminar propietario",
+  "Eliminar definitivamente", "Vaciar papelera", "Archivar", "Importar",
+  "Subir a Drive", "Restaurar desde Drive", "Desvincular", "Cambiar de
+  cuenta", "Restaurar referencia".
+- **El botón principal es el verbo.** Repite el título cuando cabe junto a
+  "Cancelar" ("Mover a la papelera", "Archivar", "Importar"); si no, solo el
+  verbo, para que los dos botones queden en una línea: "Eliminar" en todos
+  los borrados, "Restaurar" en "Restaurar referencia" y "Restaurar desde
+  Drive". Va relleno, y en las acciones destructivas (borrar, vaciar,
+  importar, restaurar, subir sobre una copia más nueva) en el color de
+  error.
+- **Línea gris de contexto solo si aporta:** dice sobre qué actúa cuando el
+  texto no lo nombra ya: el vehículo con su matrícula, "tipo · fecha ·
+  primera línea de la descripción" de la entrada, el título del
+  recordatorio. No la llevan los diálogos cuyo texto ya nombra el objeto
+  (la lectura, el adjunto, el propietario, la cuenta de Drive).
+- **Los avisos antes de guardar no son acciones:** el título dice qué pasa
+  ("Salto grande de km", "Más km que una lectura posterior", "Repostaje
+  inusual"; la unidad es la elegida en Ajustes) y el botón "Guardar
+  igualmente" es de texto, sin relleno, para no invitar a aceptar.
+- Mover un vehículo a la papelera dice "Se moverán a la papelera el
+  vehículo, sus N entradas…", no "Se borrarán".
+- Los campos de un diálogo (Archivar, Marcar hecho, Posponer, Personalizar)
+  llevan borde, como los de los formularios.
+
+No son confirmaciones y conservan su forma, con el botón de texto: los
+avisos con "Aceptar" ("Propietario no eliminado", "Sesión en el
+navegador"), los diálogos que piden un texto o un número (otra marca,
+descripción de un adjunto, el aviso de Ajustes), las elecciones con radios
+de Ajustes y los selectores a pantalla completa. Reactivar un vehículo no
+pregunta nada.
 
 ## Historial de entradas
 
@@ -287,8 +309,9 @@ Reglas añadidas al formulario de entradas en el paso 5:
   hacia atrás). Se compara con la primera lectura posterior a esa fecha, no
   solo con la última. Un diálogo avisa ("Esta lectura es mayor que la
   lectura del 10 oct 2026 (111.000 km), fecha posterior a esta entrada.
-  ¿Guardar igualmente?"), con el título y el botón "Guardar igualmente" y,
-  en gris, la fecha y el km de la entrada. No bloquea.
+  ¿Guardar igualmente?"), con el título "Más km que una lectura
+  posterior", en gris la fecha y el km de la entrada, y el botón de texto
+  "Guardar igualmente". No bloquea.
 - **E3 — Oferta de actualizar el cuentakilómetros.** Después de guardar una
   entrada (nueva o editada) cuando se cumplen las tres condiciones — km
   mayor que el km actual, fecha hoy o anterior, fecha no anterior a la
@@ -318,9 +341,9 @@ cálculo en `04_maintenance_logic.md` ("Repostajes y consumos"); columnas en
   el tercero se calcula al momento y sigue siendo editable; al cambiar uno se
   recalcula el que no está entre los dos tocados más recientemente.
 - **Avisos que no bloquean:** un precio fuera de 0,5–3,5 € por litro (o por
-  kg) o una cantidad de más de 200 L (o kg) abren un diálogo con el título
-  y el botón "Guardar igualmente" (en gris, "Repostaje · fecha") que dice
-  qué valor es inusual.
+  kg) o una cantidad de más de 200 L (o kg) abren el diálogo "Repostaje
+  inusual" (en gris, la fecha), que dice qué valor es inusual, con el botón
+  de texto "Guardar igualmente".
 - Los repostajes anteriores al paso 12 se abren con la cantidad vacía y los
   valores por defecto, y se pueden completar.
 - **Vehículo eléctrico:** el repostaje solo tiene los campos de siempre (es un
@@ -390,7 +413,8 @@ Los vehículos borrados (paso 5b de la hoja de ruta). Reglas de datos en
   "Mover a la papelera" (la acción del menú que lo abre), la línea gris de
   contexto lleva el nombre y la matrícula ("Fiat Punto (AB123CD)"; solo la
   matrícula si el vehículo no tiene marca ni modelo) y el texto dice qué se
-  va con él: "Se
+  va con él (desde la revisión de la 0.15.0, "Se moverán a la papelera el
+  vehículo, … Podrás recuperarlo durante 30 días."; antes): "Se
   borrarán el vehículo, sus N entradas y sus M lecturas de km. Podrás
   recuperarlo desde la papelera durante 30 días." (cuenta las entradas y
   lecturas **no borradas**, con singular y plural). Desde el paso 8, si el
@@ -408,8 +432,8 @@ Los vehículos borrados (paso 5b de la hoja de ruta). Reglas de datos en
   redondeados hacia arriba: recién borrado dice 30) y cuántas entradas y
   lecturas lleva. Acciones de cada fila, debajo: **Restaurar** y
   **Eliminar definitivamente** (diálogo "Eliminar definitivamente" con el
-  vehículo en la línea de contexto y lo que se borra, botón en color de
-  error, sin Deshacer). En la barra superior, **Vaciar papelera** (icono
+  vehículo en la línea de contexto y lo que se borra, botón "Eliminar" en
+  color de error, sin Deshacer). En la barra superior, **Vaciar papelera** (icono
   con su nombre como descripción; diálogo "Vaciar papelera" con el número
   de vehículos). Sin vehículos: "La papelera está vacía", y no hay botón
   de vaciar.
@@ -480,8 +504,8 @@ ruta). Formato del paquete, validación y red de seguridad en
       cambiada, ambos cambiados, sin punto común) pide confirmación (diálogo
       "Subir a Drive") con las fechas de los dos lados y el botón en color
       de error. Toast "Copia subida a Drive".
-    - Restaurar desde Drive: el diálogo de la importación con el título y
-      el botón "Restaurar desde Drive", lo que contiene la copia, "Los datos de
+    - Restaurar desde Drive: el diálogo de la importación con el título
+      "Restaurar desde Drive" y el botón "Restaurar", lo que contiene la copia, "Los datos de
       este teléfono (último cambio …) se sustituirán por la copia de Drive"
       (o "Este teléfono todavía no tiene datos." si está vacío) y, si hay cambios locales sin subir, "se perderán" en color de error.
       Al terminar, lista de vehículos y toast "Copia restaurada desde
@@ -807,9 +831,9 @@ Pantallas:
     y **Eliminar**. Atrás sale de la selección, no de la página. En la
     pestaña Documentos se oculta el botón flotante, y cambiar de pestaña
     sale de la selección.
-  - **Eliminar** pide una sola confirmación (diálogo "Eliminar" con "N
-    adjuntos" en la línea de contexto; con uno solo, su nombre) y ofrece un
-    único Deshacer. Compartir, guardar
+  - **Eliminar** pide una sola confirmación (diálogo "Eliminar N
+    adjuntos"; con uno solo, "Eliminar adjunto" y su nombre en el texto) y
+    ofrece un único Deshacer. Compartir, guardar
     (si se guardó algo) y eliminar terminan la selección.
 
 Pendiente: foto de perfil del vehículo y del propietario, y los datos propios

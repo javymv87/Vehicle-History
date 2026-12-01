@@ -62,20 +62,23 @@ void showErrorSnackBar(ScaffoldMessengerState messenger, String message) {
     );
 }
 
-/// Asks the user to confirm a delete: an `ActionDialog` titled "Delete",
-/// with the muted [contextLine] saying what is deleted and [message] under
-/// it.
+/// Asks the user to confirm a delete: an `ActionDialog` titled [title],
+/// the verb and its object ("Delete entry"), with an optional muted
+/// [contextLine] saying which one and [message] under it. The button is
+/// the verb alone, "Delete".
 ///
 /// Resolves to `true` only when the user taps the delete button, which is
 /// drawn in the error colour like every destructive action (U19).
 Future<bool> confirmDelete(
   BuildContext context, {
+  required String title,
   String? contextLine,
   required String message,
 }) {
   return confirmAction(
     context,
-    action: AppLocalizations.of(context).actionDelete,
+    title: title,
+    confirmLabel: AppLocalizations.of(context).actionDelete,
     contextLine: contextLine,
     message: message,
     destructive: true,
@@ -132,32 +135,39 @@ void showOfferSnackBar(
 
 /// Asks the user to confirm an action, such as a permanent delete or a
 /// very large odometer jump that looks wrong but is allowed: an
-/// `ActionDialog` (`Docs/07_design_and_theming.md`, "Arquetipos") whose
-/// title and primary button are [action], the label of the action that
-/// opened it ("Move to Trash", "Save anyway"), with an optional muted
-/// [contextLine] saying what it acts on and the [message] under it.
+/// `ActionDialog` (`Docs/07_design_and_theming.md`, "Arquetipos") titled
+/// [title], the action that opened it ("Move to Trash") or, for a
+/// [warning], what is wrong ("Unusual refuel"), never a question. The
+/// primary button is [confirmLabel], the title itself unless a shorter
+/// verb fits better beside Cancel ("Restore"). An optional muted
+/// [contextLine] says what the action is about, when the [message] does
+/// not already name it.
 ///
 /// Resolves to `true` only when the user taps the primary button; cancel
 /// is the safe default. When [destructive] is true, that button is drawn
-/// in the error colour (U19).
+/// in the error colour (U19); in a [warning] it is a plain text button,
+/// which does not invite to go on.
 Future<bool> confirmAction(
   BuildContext context, {
-  required String action,
+  required String title,
+  String? confirmLabel,
   String? contextLine,
   required String message,
   bool destructive = false,
+  bool warning = false,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => ActionDialog(
-      title: action,
+      title: title,
       contextLine: contextLine,
       fields: [
         if (contextLine != null) const SizedBox(height: 12),
         Text(message),
       ],
-      confirmLabel: action,
+      confirmLabel: confirmLabel ?? title,
       destructive: destructive,
+      filled: !warning,
       onConfirm: () => Navigator.of(context).pop(true),
     ),
   );

@@ -23,7 +23,9 @@ Future<bool> confirmBigOdometerJump(
   final l10n = AppLocalizations.of(context);
   return confirmAction(
     context,
-    action: l10n.actionSaveAnyway,
+    title: l10n.bigJumpTitle(units.distance.symbol),
+    confirmLabel: l10n.actionSaveAnyway,
+    warning: true,
     contextLine: units.distance.format(km),
     message: l10n.bigJumpMessage(
       units.distance.format(km - lastKm),

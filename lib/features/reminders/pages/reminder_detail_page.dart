@@ -174,7 +174,9 @@ class _ReminderDetailView extends ConsumerWidget {
     final actions = ref.read(reminderActionsControllerProvider.notifier);
     final confirmed = await confirmAction(
       context,
-      action: l10n.reminderActionRestoreReference,
+      title: l10n.reminderActionRestoreReference,
+      // The verb alone: the two buttons fit on one line.
+      confirmLabel: l10n.actionRestore,
       contextLine: view.reminder.title,
       message: l10n.reminderRestoreReferenceMessage(
         referenceCriterionText(view.reminder, l10n, units),
@@ -197,6 +199,7 @@ class _ReminderDetailView extends ConsumerWidget {
     final reminder = view.reminder;
     final confirmed = await confirmDelete(
       context,
+      title: l10n.deleteReminderAction,
       contextLine: reminder.title,
       message: l10n.deleteReminderMessage,
     );

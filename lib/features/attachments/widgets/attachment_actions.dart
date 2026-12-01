@@ -118,7 +118,8 @@ Future<bool> deleteAttachment(
   final controller = ref.read(attachmentActionsControllerProvider.notifier);
   final confirmed = await confirmDelete(
     context,
-    contextLine: attachment.fileName,
+    // The message names the file: no context line.
+    title: l10n.deleteAttachmentsAction(1),
     message: l10n.deleteAttachmentMessage(attachment.fileName),
   );
   if (!confirmed) return false;
@@ -202,9 +203,8 @@ Future<void> deleteAttachments(
   final count = attachments.length;
   final confirmed = await confirmDelete(
     context,
+    title: l10n.deleteAttachmentsAction(count),
     // One attachment is named, as when deleting it from its own menu.
-    contextLine:
-        count == 1 ? attachments.single.fileName : l10n.attachmentCount(count),
     message: count == 1
         ? l10n.deleteAttachmentMessage(attachments.single.fileName)
         : l10n.deleteAttachmentsMessage(count),

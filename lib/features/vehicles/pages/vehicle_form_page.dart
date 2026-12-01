@@ -547,7 +547,13 @@ class _KindChoice extends StatelessWidget {
                     // large text.
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(kind.label(l10n), maxLines: 1),
+                      child: Text(
+                        kind.label(l10n),
+                        maxLines: 1,
+                        // A size down, so the longest ("Ciclomotor")
+                        // keeps some air inside its segment.
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
                     ),
                   ],
                 ),

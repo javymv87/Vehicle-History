@@ -159,6 +159,23 @@ void main() {
       expect(find.text('Dad · Mario Rossi · Diesel'), findsOneWidget);
     });
 
+    testWidgets('a nickname equal to make and model is not repeated',
+        (tester) async {
+      final owner = store.addOwner('Mario', lastName: 'Rossi');
+      store.addVehicle(
+        'AB123CD',
+        ownerId: owner.id,
+        fuelType: FuelType.diesel,
+        nickname: 'fiat punto',
+        make: 'Fiat',
+        model: 'Punto',
+      );
+      await pumpApp(tester, store);
+
+      expect(find.text('Fiat Punto'), findsOneWidget);
+      expect(find.text('Mario Rossi · Diesel'), findsOneWidget);
+    });
+
     testWidgets('a vehicle without make and model shows its plate first',
         (tester) async {
       final owner = store.addOwner('Mario');
@@ -496,7 +513,7 @@ void main() {
     expect(
       find.text(
         'The vehicle, its 2 entries and its 2 odometer readings will be '
-        'deleted. You can recover it from the Trash for 30 days.',
+        'moved to the Trash. You can recover it for 30 days.',
       ),
       findsOneWidget,
     );

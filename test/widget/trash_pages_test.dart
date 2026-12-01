@@ -95,13 +95,14 @@ void main() {
     await tester.tap(find.text('Delete permanently'));
     await tester.pumpAndSettle();
     // The verb as the title, the vehicle as the context line.
-    // The verb twice: the title and the primary button.
+    // The title says what the dialog is about; the button is
+    // the verb.
     expect(
       find.descendant(
         of: find.byType(AlertDialog),
         matching: find.text('Delete permanently'),
       ),
-      findsNWidgets(2),
+      findsOneWidget,
     );
     expect(find.text('Fiat Punto (AB123CD)'), findsOneWidget);
     expect(
@@ -119,7 +120,7 @@ void main() {
 
     await tester.tap(find.text('Delete permanently'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete permanently'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
 
     expect(find.text('Vehicle deleted permanently'), findsOneWidget);

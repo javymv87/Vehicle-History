@@ -94,13 +94,14 @@ void main() {
 
     await tester.tap(find.byTooltip('Delete'));
     await tester.pumpAndSettle();
-    // The verb twice: the title and the primary button.
+    // The title says what the dialog is about; the button is
+    // the verb.
     expect(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.text('Delete'),
+        matching: find.text('Delete owner'),
       ),
-      findsNWidgets(2),
+      findsOneWidget,
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();

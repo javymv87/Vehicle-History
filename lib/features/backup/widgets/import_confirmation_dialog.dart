@@ -15,15 +15,17 @@ import '../../../shared/widgets/action_dialog.dart';
 /// action; cancel is the default. Resolves to `true` only when the user
 /// taps that button.
 ///
-/// The restore from Drive uses the same dialog with its own [action]
-/// ("Restore from Drive") and [notes] above the bold warning: what is
+/// The restore from Drive uses the same dialog with its own [title]
+/// ("Restore from Drive"), a shorter [confirmLabel] ("Restore", so the
+/// buttons fit on one line) and [notes] above the bold warning: what is
 /// replaced, with its date, and any data that would be lost ([warnings],
 /// in the error colour). A manual import with a linked account notes that
 /// the automatic Drive copy pauses.
 Future<bool> confirmImport(
   BuildContext context,
   ImportPreview preview, {
-  String? action,
+  String? title,
+  String? confirmLabel,
   List<String> notes = const [],
   List<String> warnings = const [],
 }) async {
@@ -31,7 +33,8 @@ Future<bool> confirmImport(
     context: context,
     builder: (context) => ImportConfirmationDialog(
       preview: preview,
-      action: action,
+      title: title,
+      confirmLabel: confirmLabel,
       notes: notes,
       warnings: warnings,
     ),
@@ -45,7 +48,8 @@ class ImportConfirmationDialog extends StatelessWidget {
   const ImportConfirmationDialog({
     super.key,
     required this.preview,
-    this.action,
+    this.title,
+    this.confirmLabel,
     this.notes = const [],
     this.warnings = const [],
   });
@@ -53,8 +57,11 @@ class ImportConfirmationDialog extends StatelessWidget {
   /// What the package holds.
   final ImportPreview preview;
 
-  /// The title and the confirming button; "Import" by default.
-  final String? action;
+  /// The title; "Import" by default.
+  final String? title;
+
+  /// The confirming button; the title by default.
+  final String? confirmLabel;
 
   /// Further lines shown before the bold warning.
   final List<String> notes;
@@ -68,9 +75,9 @@ class ImportConfirmationDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final counts = preview.manifest.counts;
     final lastModified = preview.manifest.lastModifiedAt;
-    final action = this.action ?? l10n.actionImport;
+    final title = this.title ?? l10n.actionImport;
     return ActionDialog(
-      title: action,
+      title: title,
       fields: [
         Text(
           lastModified == null
@@ -121,7 +128,7 @@ class ImportConfirmationDialog extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ],
-      confirmLabel: action,
+      confirmLabel: confirmLabel ?? title,
       destructive: true,
       onConfirm: () => Navigator.of(context).pop(true),
     );

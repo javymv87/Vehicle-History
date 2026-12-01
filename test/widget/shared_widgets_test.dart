@@ -602,7 +602,7 @@ void main() {
         builder: (context) => TextButton(
           onPressed: () async => answer = await confirmAction(
             context,
-            action: 'Move to Trash',
+            title: 'Move to Trash',
             contextLine: 'Fiat Punto (AB123CD)',
             message: 'You can recover it for 30 days.',
             destructive: true,
@@ -627,6 +627,56 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Move to Trash'));
     await tester.pumpAndSettle();
     expect(answer, isTrue);
+  });
+
+  inBothThemes('confirmAction warning: its own title, a plain text button',
+      (tester, theme) async {
+    bool? answer;
+    await pump(
+      tester,
+      theme,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => answer = await confirmAction(
+            context,
+            title: 'Unusual refuel',
+            confirmLabel: 'Save anyway',
+            message: 'The price looks wrong.',
+            warning: true,
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unusual refuel'), findsOneWidget);
+    // Not filled: a warning must not invite to accept.
+    expect(find.byType(FilledButton), findsNothing);
+    await tester.tap(find.widgetWithText(TextButton, 'Save anyway'));
+    await tester.pumpAndSettle();
+    expect(answer, isTrue);
+  });
+
+  inBothThemes('ActionDialog outlines its fields, like a form',
+      (tester, theme) async {
+    await pump(
+      tester,
+      theme,
+      ActionDialog(
+        title: 'Archive',
+        fields: const [
+          TextField(decoration: InputDecoration(labelText: 'Note')),
+        ],
+        confirmLabel: 'Archive',
+        onConfirm: () {},
+      ),
+    );
+    final field = tester.element(find.byType(TextField));
+    expect(
+      Theme.of(field).inputDecorationTheme.border,
+      isA<OutlineInputBorder>(),
+    );
   });
 
   inBothThemes('ActionDialog disables both buttons while busy',
@@ -664,5 +714,12 @@ void main() {
     expect(find.text('WARNING'), findsOneWidget);
     expect(find.text('Days'), findsOneWidget);
     expect(find.text('Distance'), findsOneWidget);
+    // 16 dp between the section label and the first field, so the
+    // floating label of an outlined field never touches it.
+    expect(
+      tester.getTopLeft(find.byType(TextField).first).dy -
+          tester.getBottomLeft(find.text('WARNING')).dy,
+      16,
+    );
   });
 }

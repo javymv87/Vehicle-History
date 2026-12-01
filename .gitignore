@@ -63,3 +63,5 @@ lib/l10n/app_localizations*.dart
 android/key.properties
 *.jks
 *.keystore
+# Local review pages and screenshots of a phone session (personal data).
+review/

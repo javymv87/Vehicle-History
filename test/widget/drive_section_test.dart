@@ -247,13 +247,14 @@ void main() {
 
     await tester.tap(find.text('Restore from Drive'));
     await tester.pumpAndSettle();
-    // The verb twice: the title and the primary button.
+    // The title says what the dialog is about; the button is
+    // the verb.
     expect(
       find.descendant(
         of: find.byType(AlertDialog),
         matching: find.text('Restore from Drive'),
       ),
-      findsNWidgets(2),
+      findsOneWidget,
     );
     expect(
       find.textContaining('will be replaced by the copy in Drive'),
@@ -264,9 +265,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(
-      find.widgetWithText(FilledButton, 'Restore from Drive').last,
-    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Restore'));
     await tester.pumpAndSettle();
     expect(backup.service.imports, 1);
     expect(find.text('Copy restored from Drive'), findsOneWidget);

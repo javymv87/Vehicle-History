@@ -392,12 +392,11 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
     ];
     return confirmAction(
       context,
-      action: l10n.actionSaveAnyway,
-      contextLine: joinParts(l10n, [
-        LogEntryType.refuel.label(l10n),
-        l10n.dateValue(_date.toLocalDateTime()),
-      ]),
+      title: l10n.refuelCheckTitle,
+      confirmLabel: l10n.actionSaveAnyway,
+      contextLine: l10n.dateValue(_date.toLocalDateTime()),
       message: lines.join('\n'),
+      warning: true,
     );
   }
 
@@ -432,7 +431,9 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
     if (conflicting != null) {
       final confirmed = await confirmAction(
         context,
-        action: l10n.actionSaveAnyway,
+        title: l10n.entryKmAboveReadingTitle(_units.distance.symbol),
+        confirmLabel: l10n.actionSaveAnyway,
+        warning: true,
         // The entry's own day and km, the ones being questioned.
         contextLine: l10n.entryDateAndKm(
           _date.toLocalDateTime(),
@@ -867,6 +868,8 @@ class _LogEntryFormState extends ConsumerState<_LogEntryForm> {
 }
 
 /// The entry type choice (U3): one chip per type, icon and label, one tap.
+/// No visible title: the card it sits in says "What and when"; screen
+/// readers still hear "Type".
 ///
 /// A form field, so "type required" is validated with the other fields.
 class _TypeChoice extends StatelessWidget {
@@ -896,8 +899,6 @@ class _TypeChoice extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.fieldEntryType, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 4,

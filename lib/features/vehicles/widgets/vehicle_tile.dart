@@ -11,7 +11,8 @@ import '../controllers/vehicle_list_controller.dart';
 
 /// One row of the vehicle list, a `ListRow`: the kind icon in the circle,
 /// make and model, then muted the plate with the current km, and the
-/// nickname, the owner and the fuel. On the archived list ([showArchive])
+/// nickname (unless it only repeats the make and model), the owner and
+/// the fuel. On the archived list ([showArchive])
 /// a second line says the archive reason, month and final km, in grey with
 /// the archive icon (archived is never a state colour).
 ///
@@ -44,6 +45,11 @@ class VehicleTile extends ConsumerWidget {
     final archiveLine =
         showArchive ? vehicle.archiveChipLabel(l10n, units) : null;
     final km = units.distance.format(vehicle.currentOdometerKm);
+    // A nickname equal to the make and model would only repeat the title.
+    final nickname = vehicle.nickname;
+    final repeatsTitle = nickname != null &&
+        makeAndModel != null &&
+        nickname.trim().toLowerCase() == makeAndModel.trim().toLowerCase();
     return ListRow(
       onTap: onTap,
       leading: Icon(vehicle.kind.icon, semanticLabel: vehicle.kind.label(l10n)),
@@ -60,7 +66,7 @@ class VehicleTile extends ConsumerWidget {
           : l10n.vehicleHeaderSummary(vehicle.plate, km),
       moreLines: [
         joinParts(l10n, [
-          vehicle.nickname,
+          if (!repeatsTitle) nickname,
           item.owner?.fullName,
           vehicle.fuelType.label(l10n),
         ]),

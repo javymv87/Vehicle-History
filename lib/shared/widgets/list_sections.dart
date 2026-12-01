@@ -17,8 +17,8 @@ class ListSection<T> {
 }
 
 /// A list grouped in [sections] (`Docs/07_design_and_theming.md`,
-/// "Arquetipos"): a `SectionHeader` and the rows of each non-empty
-/// section, built by [row] and 4 dp apart with no divider, then the
+/// "Arquetipos"): a `SectionHeader` (8 dp above it) and the rows of each
+/// non-empty section, built by [row] and 4 dp apart with no divider, then the
 /// optional [folded] section, closed until tapped ("Completed (3)"), with
 /// an optional [foldedIcon] before its title, and at the very end an
 /// optional [footer] (the row that opens the archived vehicles).
@@ -73,7 +73,12 @@ class ListSections<T> extends StatelessWidget {
       for (final section in sections)
         if (section.items.isNotEmpty) ...[
           if (section.title case final title?)
-            () => SectionHeader(title: title),
+            // 8 dp above each header: clear of the tab bar or of the
+            // section before it.
+            () => Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SectionHeader(title: title),
+                ),
           for (final item in section.items) () => tile(item),
         ],
       if (folded != null && folded.items.isNotEmpty)
