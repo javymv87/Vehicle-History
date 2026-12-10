@@ -66,7 +66,9 @@ abstract interface class ReminderRepository {
 
   /// Replaces the user-editable fields of the reminder [id] with [draft]
   /// (the reference criterion is the owner's data) and records an `edit`
-  /// change. The override, the snooze and the closing state are kept.
+  /// change. The override, the snooze and the closing state are kept,
+  /// except the snooze of an axis the edited criterion no longer has, which
+  /// is cleared in the same transaction.
   ///
   /// Throws what [create] throws, `ReminderRuleException` for a completed
   /// reminder or for a change of kind or mode once an entry has closed it
@@ -81,7 +83,9 @@ abstract interface class ReminderRepository {
   /// When [appliedKm] adds a km axis to a reminder with no km anchor,
   /// [anchorKm] (the km of the last time, a fact the owner states) is
   /// required and written as `last_done_km` in the same transaction; it is
-  /// refused when an anchor km already exists.
+  /// refused when an anchor km already exists. A snooze on an axis the new
+  /// criterion disables is cleared in the same transaction
+  /// (`Reminder.withoutStaleSnooze`).
   ///
   /// Throws `ReminderRuleException` for a one-shot or completed reminder,
   /// `InvalidFieldException` for no axis, a value out of range or a blank
@@ -95,7 +99,9 @@ abstract interface class ReminderRepository {
   });
 
   /// Removes the override of the reminder [id]: the reference applies
-  /// again. The anchor (`last_done_km` included) and the history are kept.
+  /// again. The anchor (`last_done_km` included) and the history are kept;
+  /// a snooze on an axis the reference lacks is cleared, and a snooze
+  /// cleared earlier never comes back.
   ///
   /// Throws `ReminderRuleException` when it is not overridden.
   Future<Reminder> restoreReference(String id);

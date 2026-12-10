@@ -176,7 +176,8 @@ double? reminderDueKm(Reminder reminder, {bool reference = false}) {
 /// Pure: no clock, no I/O. Either axis alone decides ("the first of the two
 /// to fall due wins", CLAUDE.md §5): overdue once the date is past or the
 /// odometer reached the km; due soon within the lead on either axis. A
-/// snooze replaces the due value of its axis. A completed one-shot is
+/// snooze replaces the due value of its axis, and is ignored on an axis the
+/// criterion in use does not have. A completed one-shot is
 /// [ReminderStatus.completed] whatever the dates.
 ReminderDue evaluateReminder(
   Reminder reminder, {
@@ -186,8 +187,11 @@ ReminderDue evaluateReminder(
 }) {
   final dueDate = reminderDueDate(reminder);
   final dueKm = reminderDueKm(reminder);
-  final effectiveDate = reminder.snoozeUntilDate ?? dueDate;
-  final effectiveKm = reminder.snoozeUntilKm ?? dueKm;
+  // Only a snooze on an axis the criterion in use still has counts: one
+  // left over on a removed axis (an older version, an old package) is
+  // ignored, so it never invents a due value on that axis.
+  final effectiveDate = reminder.activeSnoozeUntilDate ?? dueDate;
+  final effectiveKm = reminder.activeSnoozeUntilKm ?? dueKm;
   final remainingDays =
       effectiveDate == null ? null : today.daysUntil(effectiveDate);
   final remainingKm = effectiveKm == null ? null : effectiveKm - currentKm;

@@ -199,8 +199,11 @@ class Reminder {
   /// Whether this one-shot reminder has been closed.
   bool get isCompleted => completedAt != null;
 
-  /// Whether this occurrence is postponed on at least one axis.
-  bool get isSnoozed => snoozeUntilDate != null || snoozeUntilKm != null;
+  /// Whether this occurrence is postponed on at least one axis that the
+  /// criterion in use still has ([activeSnoozeUntilDate],
+  /// [activeSnoozeUntilKm]). A stored snooze on a missing axis is ignored.
+  bool get isSnoozed =>
+      activeSnoozeUntilDate != null || activeSnoozeUntilKm != null;
 
   /// The km interval in use: the applied one while [overrideActive].
   double? get intervalKm => overrideActive ? appliedIntervalKm : refIntervalKm;
@@ -208,6 +211,42 @@ class Reminder {
   /// The months interval in use: the applied one while [overrideActive].
   int? get intervalMonths =>
       overrideActive ? appliedIntervalMonths : refIntervalMonths;
+
+  /// Whether the criterion in use has a date due: a one-shot reminder
+  /// always, a recurring one while it has a months interval in use.
+  bool get hasTimeAxis => isOneShot || intervalMonths != null;
+
+  /// Whether the criterion in use has a km due: a recurring reminder with a
+  /// km interval in use; a one-shot never.
+  bool get hasKmAxis => !isOneShot && intervalKm != null;
+
+  /// The date snooze that counts: [snoozeUntilDate] while the criterion in
+  /// use has a time axis, otherwise `null` (`Docs/08_recordatorios.md`, a
+  /// snooze only means something on an axis that falls due). Rows left
+  /// inconsistent by an older version are read through this, never fixed.
+  CalendarDate? get activeSnoozeUntilDate =>
+      hasTimeAxis ? snoozeUntilDate : null;
+
+  /// The km snooze that counts: [snoozeUntilKm] while the criterion in use
+  /// has a km axis, otherwise `null`.
+  double? get activeSnoozeUntilKm => hasKmAxis ? snoozeUntilKm : null;
+
+  /// A copy without the snooze of any axis the criterion in use lacks, and
+  /// without the snooze reason once no snooze is left; `this` when nothing
+  /// is stale. Every write that can remove an axis (override, edit, restore
+  /// reference) stores this, so the data stay consistent.
+  Reminder withoutStaleSnooze() {
+    final dateStale = snoozeUntilDate != null && !hasTimeAxis;
+    final kmStale = snoozeUntilKm != null && !hasKmAxis;
+    if (!dateStale && !kmStale) return this;
+    final date = dateStale ? null : snoozeUntilDate;
+    final km = kmStale ? null : snoozeUntilKm;
+    return copyWith(
+      snoozeUntilDate: date,
+      snoozeUntilKm: km,
+      snoozeReason: date == null && km == null ? null : snoozeReason,
+    );
+  }
 
   /// Whether it has a km interval, reference or applied, whether or not the
   /// override is active: closing it then needs the entry's km, since the

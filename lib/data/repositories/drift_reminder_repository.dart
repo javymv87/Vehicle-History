@@ -123,7 +123,8 @@ class DriftReminderRepository implements ReminderRepository {
     final today = localToday(_clock);
     return _reminders.transaction(() async {
       final current = await _requireWritable(id);
-      final updated = _applyDraft(current, draft, now);
+      // An edit that removes an axis in use drops that axis's snooze.
+      final updated = _applyDraft(current, draft, now).withoutStaleSnooze();
       if ((updated.kind != current.kind ||
               updated.isOneShot != current.isOneShot) &&
           await _reminders.hasBeenClosed(id)) {
@@ -186,15 +187,19 @@ class DriftReminderRepository implements ReminderRepository {
         _checkNonNegative('lastDoneKm', anchorKm);
         lastDoneKm = anchorKm;
       }
-      final updated = current.copyWith(
-        overrideActive: true,
-        appliedIntervalKm: appliedKm,
-        appliedIntervalMonths: appliedMonths,
-        overrideReason: why,
-        overrideAt: now,
-        lastDoneKm: lastDoneKm,
-        updatedAt: now,
-      );
+      final updated = current
+          .copyWith(
+            overrideActive: true,
+            appliedIntervalKm: appliedKm,
+            appliedIntervalMonths: appliedMonths,
+            overrideReason: why,
+            overrideAt: now,
+            lastDoneKm: lastDoneKm,
+            updatedAt: now,
+          )
+          // An axis turned off takes its snooze with it; the change row
+          // keeps the state after, so the history shows it as cancelled.
+          .withoutStaleSnooze();
       await _reminders.updateLive(updated);
       await _recordChange(
         updated,
@@ -216,14 +221,18 @@ class DriftReminderRepository implements ReminderRepository {
         throw ReminderRuleException(id, ReminderRule.notOverridden);
       }
       // The anchor stays as it is, `last_done_km` included: it is a fact.
-      final updated = current.copyWith(
-        overrideActive: false,
-        appliedIntervalKm: null,
-        appliedIntervalMonths: null,
-        overrideReason: null,
-        overrideAt: null,
-        updatedAt: now,
-      );
+      final updated = current
+          .copyWith(
+            overrideActive: false,
+            appliedIntervalKm: null,
+            appliedIntervalMonths: null,
+            overrideReason: null,
+            overrideAt: null,
+            updatedAt: now,
+          )
+          // The reference may lack an axis the override had: its snooze goes
+          // too (a cancelled snooze never comes back on a later restore).
+          .withoutStaleSnooze();
       await _reminders.updateLive(updated);
       await _recordChange(updated, ReminderChangeType.restoreReference, now);
       await _record(id, AuditOperation.update, now);

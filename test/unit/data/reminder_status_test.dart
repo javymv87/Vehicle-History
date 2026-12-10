@@ -193,6 +193,116 @@ void main() {
       expect(due.remainingKm, 2000);
       expect(due.status, ReminderStatus.ok);
     });
+
+    // The axes are those of the criterion in use: a snooze left on a
+    // removed axis (an older version, an old package) is ignored and the
+    // row itself is never changed by the evaluation.
+    test('a date snooze is ignored when the applied criterion is km only', () {
+      final stale = recurring().copyWith(
+        overrideActive: true,
+        appliedIntervalKm: 15000,
+        appliedIntervalMonths: null,
+        snoozeUntilDate: const CalendarDate(2027, 6, 1),
+        snoozeReason: 'x',
+      );
+      final due = eval(stale, today: const CalendarDate(2027, 9, 1));
+      expect(due.dueDate, isNull);
+      expect(due.effectiveDate, isNull);
+      expect(due.remainingDays, isNull);
+      // The km axis alone decides: 105 000 of 115 000.
+      expect(due.status, ReminderStatus.ok);
+      expect(eval(stale, km: 114500).status, ReminderStatus.dueSoon);
+      expect(stale.isSnoozed, isFalse);
+      expect(stale.activeSnoozeUntilDate, isNull);
+      // The stored value is untouched.
+      expect(stale.snoozeUntilDate, const CalendarDate(2027, 6, 1));
+    });
+
+    test('a km snooze is ignored when the applied criterion is time only', () {
+      final stale = recurring().copyWith(
+        overrideActive: true,
+        appliedIntervalKm: null,
+        appliedIntervalMonths: 12,
+        snoozeUntilKm: 118000,
+        snoozeReason: 'x',
+      );
+      final due = eval(stale, km: 200000);
+      expect(due.dueKm, isNull);
+      expect(due.effectiveKm, isNull);
+      expect(due.remainingKm, isNull);
+      expect(due.status, ReminderStatus.ok);
+      expect(stale.isSnoozed, isFalse);
+      expect(stale.snoozeUntilKm, 118000);
+    });
+
+    test('an edit that drops the months axis also drops its snooze', () {
+      // No override: the reference itself lost its months (an older edit).
+      final stale = recurring(months: null).copyWith(
+        snoozeUntilDate: const CalendarDate(2027, 6, 1),
+      );
+      expect(eval(stale).effectiveDate, isNull);
+      expect(stale.isSnoozed, isFalse);
+    });
+
+    test('a snooze stays while its axis is kept, interval changed', () {
+      final kept = recurring().copyWith(
+        overrideActive: true,
+        appliedIntervalKm: 10000,
+        appliedIntervalMonths: 6,
+        snoozeUntilDate: const CalendarDate(2026, 10, 1),
+        snoozeUntilKm: 112000,
+        snoozeReason: 'x',
+      );
+      final due = eval(kept);
+      expect(due.effectiveDate, const CalendarDate(2026, 10, 1));
+      expect(due.effectiveKm, 112000);
+      expect(kept.isSnoozed, isTrue);
+      expect(kept.withoutStaleSnooze(), same(kept));
+    });
+
+    test('a one-shot keeps its date snooze', () {
+      final snoozed = oneShot(const CalendarDate(2026, 7, 15)).copyWith(
+        snoozeUntilDate: const CalendarDate(2026, 8, 1),
+        snoozeReason: 'x',
+      );
+      final due = eval(snoozed);
+      expect(due.effectiveDate, const CalendarDate(2026, 8, 1));
+      expect(snoozed.isSnoozed, isTrue);
+      expect(snoozed.withoutStaleSnooze(), same(snoozed));
+    });
+  });
+
+  group('withoutStaleSnooze', () {
+    test('clears only the axis that is gone, and the reason with the last', () {
+      final both = recurring().copyWith(
+        overrideActive: true,
+        appliedIntervalKm: 15000,
+        appliedIntervalMonths: null,
+        snoozeUntilDate: const CalendarDate(2027, 6, 1),
+        snoozeUntilKm: 118000,
+        snoozeReason: 'Officina chiusa',
+      );
+      final cleaned = both.withoutStaleSnooze();
+      expect(cleaned.snoozeUntilDate, isNull);
+      expect(cleaned.snoozeUntilKm, 118000);
+      expect(cleaned.snoozeReason, 'Officina chiusa');
+
+      final dateOnly = both.copyWith(snoozeUntilKm: null).withoutStaleSnooze();
+      expect(dateOnly.snoozeUntilDate, isNull);
+      expect(dateOnly.snoozeReason, isNull);
+
+      final kmOnly = recurring()
+          .copyWith(
+            overrideActive: true,
+            appliedIntervalKm: null,
+            appliedIntervalMonths: 12,
+            snoozeUntilKm: 118000,
+            snoozeReason: 'x',
+          )
+          .withoutStaleSnooze();
+      expect(kmOnly.snoozeUntilKm, isNull);
+      expect(kmOnly.snoozeReason, isNull);
+    });
   });
 
   group('override', () {

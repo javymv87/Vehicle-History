@@ -624,6 +624,220 @@ void main() {
     });
   });
 
+  // `Docs/08_recordatorios.md`, "Aplazamiento sin su eje": a write that
+  // removes an axis clears that axis's snooze in the same transaction; the
+  // change row keeps the state after, so the history shows the
+  // cancellation, and the earlier `snooze` row stays as it was.
+  group('snooze without its axis', () {
+    const snoozeDay = CalendarDate(2027, 6, 1);
+
+    /// The oil reminder (15 000 km or 12 months, due 1 Mar 2027 at
+    /// 95 000 km), postponed to [snoozeDay] and / or [km].
+    Future<Reminder> snoozed({bool date = true, double? km}) async {
+      final created = await add();
+      clock.advance();
+      return reminders.snooze(
+        created.id,
+        untilDate: date ? snoozeDay : null,
+        untilKm: km,
+        reason: 'Officina chiusa',
+      );
+    }
+
+    test('an override that turns time off clears the date snooze', () async {
+      final reminder = await snoozed();
+      clock.advance();
+      final custom = await reminders.overrideCriterion(
+        reminder.id,
+        appliedKm: 80000,
+        reason: 'Cinghia ogni 80.000',
+      );
+      expect(custom.snoozeUntilDate, isNull);
+      expect(custom.snoozeReason, isNull);
+      expect(custom.isSnoozed, isFalse);
+      final stored = (await reminders.getById(reminder.id))!;
+      expect(stored.snoozeUntilDate, isNull);
+      final changes = await changesOf(reminder.id);
+      expect(
+        changes.map((c) => c.type),
+        [
+          ReminderChangeType.create,
+          ReminderChangeType.snooze,
+          ReminderChangeType.applyOverride,
+        ],
+      );
+      // The earlier snooze row is untouched; the override row has none.
+      expect(changes[1].snoozeUntilDate, snoozeDay);
+      expect(changes[1].reason, 'Officina chiusa');
+      expect(changes[2].snoozeUntilDate, isNull);
+      expect(changes[2].reason, 'Cinghia ogni 80.000');
+      expect(
+        await auditOf(reminder.id),
+        [AuditOperation.create, AuditOperation.update, AuditOperation.update],
+      );
+    });
+
+    test('an override that turns km off clears the km snooze', () async {
+      final reminder = await snoozed(date: false, km: 99000);
+      clock.advance();
+      final custom = await reminders.overrideCriterion(
+        reminder.id,
+        appliedMonths: 12,
+        reason: 'Solo tempo',
+      );
+      expect(custom.snoozeUntilKm, isNull);
+      expect(custom.snoozeReason, isNull);
+      final changes = await changesOf(reminder.id);
+      expect(changes[1].snoozeUntilKm, 99000);
+      expect(changes.last.snoozeUntilKm, isNull);
+    });
+
+    test('only the removed axis loses its snooze; the reason stays', () async {
+      final reminder = await snoozed(km: 99000);
+      clock.advance();
+      final custom = await reminders.overrideCriterion(
+        reminder.id,
+        appliedKm: 15000,
+        reason: 'x',
+      );
+      expect(custom.snoozeUntilDate, isNull);
+      expect(custom.snoozeUntilKm, 99000);
+      expect(custom.snoozeReason, 'Officina chiusa');
+    });
+
+    test('an override that keeps the time axis keeps the snooze', () async {
+      final reminder = await snoozed();
+      clock.advance();
+      final custom = await reminders.overrideCriterion(
+        reminder.id,
+        appliedKm: 15000,
+        appliedMonths: 6,
+        reason: 'x',
+      );
+      expect(custom.snoozeUntilDate, snoozeDay);
+      expect(custom.snoozeReason, 'Officina chiusa');
+      expect((await changesOf(reminder.id)).last.snoozeUntilDate, snoozeDay);
+    });
+
+    test('an override with nothing snoozed changes no snooze', () async {
+      final created = await add();
+      clock.advance();
+      final custom = await reminders.overrideCriterion(
+        created.id,
+        appliedKm: 80000,
+        reason: 'x',
+      );
+      expect(custom.snoozeUntilDate, isNull);
+      final changes = await changesOf(created.id);
+      expect(changes.every((c) => c.snoozeUntilDate == null), isTrue);
+    });
+
+    test('an edit that drops the reference months clears the date snooze',
+        () async {
+      final reminder = await snoozed();
+      clock.advance();
+      final edited =
+          await reminders.update(reminder.id, oilDraft(months: null));
+      expect(edited.snoozeUntilDate, isNull);
+      expect(edited.snoozeReason, isNull);
+      final changes = await changesOf(reminder.id);
+      expect(changes.last.type, ReminderChangeType.edit);
+      expect(changes.last.snoozeUntilDate, isNull);
+      expect(changes[1].snoozeUntilDate, snoozeDay);
+    });
+
+    test('an edit that drops the reference km clears the km snooze', () async {
+      final reminder = await snoozed(date: false, km: 99000);
+      clock.advance();
+      final edited = await reminders.update(
+        reminder.id,
+        oilDraft(km: null, lastDoneKm: null),
+      );
+      expect(edited.snoozeUntilKm, isNull);
+      expect((await changesOf(reminder.id)).last.snoozeUntilKm, isNull);
+    });
+
+    test('an edit that keeps both axes keeps the snooze', () async {
+      final reminder = await snoozed();
+      clock.advance();
+      final edited = await reminders.update(
+        reminder.id,
+        oilDraft(title: 'Olio e filtro'),
+      );
+      expect(edited.snoozeUntilDate, snoozeDay);
+    });
+
+    test('restoring a reference without months clears the date snooze',
+        () async {
+      // Reference: km only; the override adds 12 months, then a snooze.
+      final created = await add(oilDraft(months: null));
+      clock.advance();
+      await reminders.overrideCriterion(
+        created.id,
+        appliedKm: 15000,
+        appliedMonths: 12,
+        reason: 'Anche a tempo',
+      );
+      clock.advance();
+      await reminders.snooze(created.id, untilDate: snoozeDay, reason: 'x');
+      clock.advance();
+      final restored = await reminders.restoreReference(created.id);
+      expect(restored.snoozeUntilDate, isNull);
+      final changes = await changesOf(created.id);
+      expect(changes.last.type, ReminderChangeType.restoreReference);
+      expect(changes.last.snoozeUntilDate, isNull);
+    });
+
+    test('a cancelled snooze does not come back with the reference', () async {
+      final reminder = await snoozed();
+      clock.advance();
+      await reminders.overrideCriterion(
+        reminder.id,
+        appliedKm: 80000,
+        reason: 'x',
+      );
+      clock.advance();
+      final restored = await reminders.restoreReference(reminder.id);
+      expect(restored.refIntervalMonths, 12);
+      expect(restored.snoozeUntilDate, isNull);
+      expect(restored.isSnoozed, isFalse);
+    });
+
+    test('a row left inconsistent is read and evaluated, never rewritten',
+        () async {
+      // As written by 0.15.0 or found in an old package: km-only override
+      // with the date snooze still stored.
+      final reminder = await snoozed();
+      await db.customStatement(
+        "UPDATE reminders SET override_active = 1, "
+        "applied_interval_km = 80000, applied_interval_months = NULL, "
+        "override_reason = 'x', override_at = updated_at WHERE id = ?",
+        [reminder.id],
+      );
+      final stored = (await reminders.getById(reminder.id))!;
+      expect(stored.snoozeUntilDate, snoozeDay);
+      expect(stored.isSnoozed, isFalse);
+      final due = evaluateReminder(
+        stored,
+        today: const CalendarDate(2027, 9, 1),
+        currentKm: 90000,
+        lead: const ReminderLead(),
+      );
+      expect(due.effectiveDate, isNull);
+      expect(due.status, ReminderStatus.ok);
+      // Reading changed nothing on disk.
+      expect(
+        (await reminders.getById(reminder.id))!.snoozeUntilDate,
+        snoozeDay,
+      );
+      // The menu offers no "Remove snooze": there is nothing to remove.
+      await expectLater(
+        reminders.unsnooze(reminder.id),
+        throwsRule(ReminderRule.notSnoozed),
+      );
+    });
+  });
+
   group('close', () {
     test(
         'a maintenance entry moves the anchor; the snooze goes, the '
