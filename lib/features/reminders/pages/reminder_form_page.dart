@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../app/router/navigation.dart';
+import '../../../app/theme/status_colors.dart';
 import '../../../data/catalog/search_text.dart';
 import '../../../data/models/calendar_date.dart';
 import '../../../data/models/reminder.dart';
@@ -20,9 +21,11 @@ import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/not_found_page.dart';
 import '../../../shared/widgets/picker_form_field.dart';
 import '../../../shared/widgets/searchable_picker.dart';
+import '../../../shared/widgets/state_line.dart';
 import '../../settings/controllers/settings_controller.dart';
 import '../../vehicles/controllers/vehicle_tab_controller.dart';
 import '../controllers/reminder_form_controller.dart';
+import '../widgets/reminder_texts.dart';
 
 /// The form that creates or edits a reminder (`Docs/08_recordatorios.md`):
 /// kind (searchable, grouped, filtered by the vehicle), title, recurring or
@@ -377,11 +380,32 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
     }
   }
 
+  /// The warning of an edit that removes an axis of a postponed reminder:
+  /// the save will cancel that axis's snooze (`Docs/08_recordatorios.md`,
+  /// "Aplazamiento sin su eje"). `null` when creating, while the override
+  /// decides the axes (an edit of the reference changes none of them) and
+  /// when every postponed axis stays.
+  String? _snoozeDropWarning(AppLocalizations l10n) {
+    final initial = widget.initial;
+    if (initial == null || initial.overrideActive) return null;
+    // A one-shot always has a time axis and never a km one; a recurring
+    // one keeps each axis whose interval is filled in.
+    final keepsTime = _oneShot || _intervalMonths.text.trim().isNotEmpty;
+    final keepsKm = !_oneShot && _intervalKm.text.trim().isNotEmpty;
+    return snoozeDropWarningText(
+      date: keepsTime ? null : initial.activeSnoozeUntilDate,
+      km: keepsKm ? null : initial.activeSnoozeUntilKm,
+      l10n: l10n,
+      units: _units,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     _units = unitFormatterOf(context, ref);
     final theme = Theme.of(context);
+    final snoozeWarning = _snoozeDropWarning(l10n);
     // 20 dp between the sections.
     const cardGap = SizedBox(height: 20);
     final kind = _kind;
@@ -515,6 +539,8 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
                       ],
+                      // The snooze warning depends on this one.
+                      onChanged: (_) => setState(() {}),
                       validator: (value) =>
                           _validateIntervalMonths(value, l10n),
                     ),
@@ -541,6 +567,13 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
                       validator: (value) => _validateAnchorKm(value, l10n),
                     ),
                   ],
+                  if (snoozeWarning != null)
+                    StateLine(
+                      key: const ValueKey('reminder-snooze-warning'),
+                      icon: Icons.warning_amber_outlined,
+                      text: snoozeWarning,
+                      color: theme.extension<StatusColors>()!.dueSoon,
+                    ),
                   if (widget.initial != null)
                     Text(l10n.reminderAppliedHint, style: muted),
                 ],

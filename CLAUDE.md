@@ -350,7 +350,14 @@ columns `REAL`; v10 added the refuel columns of `log_entries`; v11 added
   CHECKs (all `customConstraints`, the table was created whole): recurring
   xor one-shot; an anchor day on recurring ones and an anchor km with any
   km axis, reference **or applied**; an override never disables both axes;
-  only a one-shot completes; a non-blank title. The partial unique index
+  only a one-shot completes; a non-blank title. A snooze counts only on
+  an axis the criterion in use has (`Reminder.hasTimeAxis` /
+  `hasKmAxis`, `activeSnoozeUntilDate` / `activeSnoozeUntilKm`, which
+  `evaluateReminder`, `isSnoozed` and the screens read); every write that
+  can remove an axis (override, edit, restore reference) stores
+  `withoutStaleSnooze()`, and the history shows the cancellation by
+  comparing the change's snapshot with the one before (0.15.1, no schema
+  change). The partial unique index
   `reminders_one_per_kind` (one live, open reminder per kind and vehicle,
   `other` / `other_document` excepted) is a `@TableIndex.sql`, so it is in
   the dump; the repository checks the rule first
@@ -646,7 +653,8 @@ number instead (the reminder screens rework after step 13a = `0.13.1+16`,
 the shared archetype widgets = `0.13.2+17`; step 14b, the detail
 screens on the archetype, = `0.14.0+18`; hiding "Add attachment" on an
 archived vehicle's entry = `0.14.1+19`; steps 14c, 14d and 14e, the forms,
-lists and dialogs on their archetypes, = `0.15.0+20`).
+lists and dialogs on their archetypes, = `0.15.0+20`; the snooze left
+without its axis = `0.15.1+21`).
 
 Signing (Android): `android/app/build.gradle.kts` loads
 `android/key.properties` **if present** and signs **both `debug` and
@@ -754,7 +762,8 @@ first consumer (0.13.2); the vehicle Details tab, the entry detail and the
 owner page follow (0.14.0), with `StatusCard` (no state, facts grid, text
 hero), `ListSections(embedded:)`, `DetailField.row`, `AppCard(padding:)` and
 `AppCard(action:)` (a 40 dp icon button laid over the label row)
-added for them. Since 0.15.0 the other three archetypes are applied
+added for them; `ActionDialog(warning:)` (an amber `StateLine` with a
+warning icon, a side effect said before confirming) since 0.15.1. Since 0.15.0 the other three archetypes are applied
 app-wide: every form is `FormSection` cards (20 dp at the sides and between
 cards), every list of records is `ListRow`s in a `ListSections` (which
 builds lazily; `ListRow(value:, moreLines:, thirdLineMaxLines:)`, a

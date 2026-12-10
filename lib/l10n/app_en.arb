@@ -4039,5 +4039,46 @@
   "refuelCheckTitle": "Unusual refuel",
   "@refuelCheckTitle": {
     "description": "Title of the warning before saving a refuel with an unusual price or quantity."
+  },
+  "reminderSnoozeDateCancelled": "postponement until {date} cancelled",
+  "@reminderSnoozeDateCancelled": {
+    "description": "Reminder history: appended to a customise, edit or restore line that cancelled a postponement to a day because the time axis was removed.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "reminderSnoozeDistanceCancelled": "postponement until {distance} cancelled",
+  "@reminderSnoozeDistanceCancelled": {
+    "description": "Reminder history: appended to a customise, edit or restore line that cancelled a postponement to an odometer (distance with its unit) because the distance axis was removed.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSnoozeDateDropWarning": "Postponed until {date}. Removing time cancels the postponement.",
+  "@reminderSnoozeDateDropWarning": {
+    "description": "Warning in the customise dialog and the reminder form when the new criterion has no time axis and the reminder is postponed to a day.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "reminderSnoozeDistanceDropWarning": "Postponed until {distance}. Removing the {unit} limit cancels the postponement.",
+  "@reminderSnoozeDistanceDropWarning": {
+    "description": "Warning in the customise dialog and the reminder form when the new criterion has no distance axis and the reminder is postponed to an odometer; distance has its unit, unit is the distance symbol (km, mi).",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/status_colors.dart';
 import '../../l10n/app_localizations.dart';
+import 'state_line.dart';
 
 /// The dialog of one action (`Docs/07_design_and_theming.md`,
 /// "Arquetipos"; `Docs/08_recordatorios.md`, "Diálogos"): the [title] is
 /// the verb, an optional muted [contextLine] comes first, then the
-/// [fields], the [reason] field last, an optional muted [note] under it
-/// and the [error] of a refusal; the primary button repeats the verb
+/// [fields], the [reason] field last, an optional muted [note] under it,
+/// an optional [warning] about a side effect of the action and the [error]
+/// of a refusal; the primary button repeats the verb
 /// ([confirmLabel]) and the secondary one is Cancel.
 ///
 /// The fields are wrapped in a [Form] keyed by [formKey], so the caller
 /// validates them with it; [onFormChanged] follows every keystroke. The
 /// spacing above the first field and between fields is the caller's (it
 /// differs by dialog); the dialog adds 8 dp above [reason], 16 dp above
-/// [note] and 16 dp above [error]. While [busy], both buttons are
+/// [note], 16 dp above [warning] and 16 dp above [error]. While [busy],
+/// both buttons are
 /// disabled. A [destructive] action (delete, empty the Trash, replace
 /// the data) has its primary button in the error colour; a warning that
 /// must not invite to go on (`filled: false`) has a plain text button.
@@ -29,6 +33,7 @@ class ActionDialog extends StatelessWidget {
     required this.fields,
     this.reason,
     this.note,
+    this.warning,
     this.error,
     required this.confirmLabel,
     required this.onConfirm,
@@ -57,6 +62,11 @@ class ActionDialog extends StatelessWidget {
 
   /// A muted line after the fields, such as what the action changes.
   final String? note;
+
+  /// A side effect of the action the user should know before confirming,
+  /// drawn as a [StateLine] in the due-soon amber with a warning icon
+  /// (never the colour alone); none when `null`. It does not block.
+  final String? warning;
 
   /// The refusal shown under the fields; none when `null`.
   final String? error;
@@ -88,6 +98,7 @@ class ActionDialog extends StatelessWidget {
     final contextLine = this.contextLine;
     final reason = this.reason;
     final note = this.note;
+    final warning = this.warning;
     final error = this.error;
     return AlertDialog(
       scrollable: true,
@@ -112,6 +123,14 @@ class ActionDialog extends StatelessWidget {
               if (note != null) ...[
                 const SizedBox(height: 16),
                 Text(note, style: muted),
+              ],
+              if (warning != null) ...[
+                const SizedBox(height: 16),
+                StateLine(
+                  icon: Icons.warning_amber_outlined,
+                  text: warning,
+                  color: theme.extension<StatusColors>()!.dueSoon,
+                ),
               ],
               if (error != null)
                 Padding(

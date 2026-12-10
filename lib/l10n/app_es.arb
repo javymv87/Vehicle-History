@@ -768,5 +768,9 @@
   "deleteAttachmentsAction": "{count, plural, =1{Eliminar adjunto} other{Eliminar {count} adjuntos}}",
   "bigJumpTitle": "Salto grande de {unit}",
   "entryKmAboveReadingTitle": "Más {unit} que una lectura posterior",
-  "refuelCheckTitle": "Repostaje inusual"
+  "refuelCheckTitle": "Repostaje inusual",
+  "reminderSnoozeDateCancelled": "aplazamiento hasta el {date} anulado",
+  "reminderSnoozeDistanceCancelled": "aplazamiento hasta {distance} anulado",
+  "reminderSnoozeDateDropWarning": "Pospuesto hasta el {date}. Al quitar el tiempo se anula el aplazamiento.",
+  "reminderSnoozeDistanceDropWarning": "Pospuesto hasta {distance}. Al quitar el límite de {unit} se anula el aplazamiento."
 }

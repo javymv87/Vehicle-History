@@ -439,4 +439,166 @@ void main() {
       expect(find.byIcon(Icons.event_available), findsOneWidget);
     });
   });
+
+  // `Docs/08_recordatorios.md`, "Aplazamiento sin su eje".
+  group('snooze without its axis', () {
+    /// The overdue oil reminder, postponed by date and / or by km.
+    Reminder addSnoozedOil({bool date = true, double? km}) => store.addReminder(
+          addOil().copyWith(
+            snoozeUntilDate: date ? today.addMonths(2) : null,
+            snoozeUntilKm: km,
+            snoozeReason: 'Garage closed',
+          ),
+        );
+
+    /// Opens the detail of the oil reminder, then its customise dialog.
+    Future<void> openCustomise(WidgetTester tester) async {
+      await pumpApp(
+        tester,
+        store,
+        location: AppRoutes.reminder(vehicleId, 'rem-oil'),
+      );
+      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Customise criterion'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+        'turning time off warns of the date snooze, then cancels it and '
+        'says so in the history', (tester) async {
+      addSnoozedOil();
+      await openCustomise(tester);
+      expect(find.textContaining('Removing time cancels'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('override-months-off')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Removing time cancels the postponement.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
+      // Turned back on, the warning goes.
+      await tester.tap(find.byKey(const ValueKey('override-months-off')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Removing time cancels'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('override-months-off')));
+      await tester.enterText(
+        find.byKey(const ValueKey('override-reason')),
+        'Belt by km only',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Customise'));
+      await tester.pumpAndSettle();
+      final saved = store.reminders['rem-oil']!;
+      expect(saved.snoozeUntilDate, isNull);
+      expect(saved.snoozeReason, isNull);
+      // No more postponement on the page.
+      expect(find.text('Postponed'), findsNothing);
+
+      final row = find.byKey(const ValueKey('reminder-history-row'));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('postponement until'), findsOneWidget);
+      expect(find.textContaining('cancelled'), findsOneWidget);
+    });
+
+    testWidgets('turning km off warns of the km snooze', (tester) async {
+      addSnoozedOil(date: false, km: 30000);
+      await openCustomise(tester);
+      await tester.tap(find.byKey(const ValueKey('override-km-off')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Postponed until 30,000 km. Removing the km limit cancels '
+          'the postponement.',
+        ),
+        findsOneWidget,
+      );
+      // Time stays on: no date warning.
+      expect(find.textContaining('Removing time'), findsNothing);
+    });
+
+    testWidgets('no warning when nothing is postponed', (tester) async {
+      addOil();
+      await openCustomise(tester);
+      await tester.tap(find.byKey(const ValueKey('override-months-off')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('cancels the postponement'), findsNothing);
+    });
+
+    testWidgets('the edit form warns when an interval of a snooze is cleared',
+        (tester) async {
+      addSnoozedOil();
+      await pumpApp(
+        tester,
+        store,
+        location: AppRoutes.editReminder(vehicleId, 'rem-oil'),
+      );
+      final warning = find.byKey(const ValueKey('reminder-snooze-warning'));
+      expect(warning, findsNothing);
+      // Clearing the km interval leaves the date snooze alone.
+      await tester.enterText(
+        find.byKey(const ValueKey('reminder-interval-km')),
+        '',
+      );
+      await tester.pumpAndSettle();
+      expect(warning, findsNothing);
+      await tester.enterText(
+        find.byKey(const ValueKey('reminder-interval-km')),
+        '15000',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('reminder-interval-months')),
+        '',
+      );
+      await tester.pumpAndSettle();
+      expect(warning, findsOneWidget);
+      expect(
+        find.textContaining('Removing time cancels the postponement.'),
+        findsOneWidget,
+      );
+      await save(tester);
+      expect(store.reminders['rem-oil']!.snoozeUntilDate, isNull);
+    });
+
+    testWidgets('a new reminder never shows the warning', (tester) async {
+      await pumpApp(
+        tester,
+        store,
+        location: AppRoutes.newReminder(vehicleId),
+      );
+      expect(
+        find.byKey(const ValueKey('reminder-snooze-warning')),
+        findsNothing,
+      );
+    });
+
+    testWidgets(
+        'a snooze left on a removed axis shows no chip, no line and no '
+        '"Remove postponement"', (tester) async {
+      // As an older version left it: km-only override, date snooze kept.
+      store.addReminder(
+        addOil(overridden: true).copyWith(
+          snoozeUntilDate: today.addMonths(2),
+          snoozeReason: 'Garage closed',
+        ),
+      );
+      await pumpApp(
+        tester,
+        store,
+        location: AppRoutes.reminder(vehicleId, 'rem-oil'),
+      );
+      expect(find.text('Postponed'), findsNothing);
+      expect(find.textContaining('Postponed until'), findsNothing);
+      expect(find.textContaining('Garage closed'), findsNothing);
+      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tester.pumpAndSettle();
+      expect(find.text('Remove postponement'), findsNothing);
+      expect(find.text('Postpone'), findsOneWidget);
+      // The stored row is untouched.
+      expect(store.reminders['rem-oil']!.snoozeUntilDate, isNotNull);
+    });
+  });
 }

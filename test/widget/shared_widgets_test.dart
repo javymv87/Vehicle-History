@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vehicle_history/app/theme/app_theme.dart';
+import 'package:vehicle_history/app/theme/status_colors.dart';
 import 'package:vehicle_history/l10n/app_localizations.dart';
 import 'package:vehicle_history/shared/widgets/action_dialog.dart';
 import 'package:vehicle_history/shared/widgets/action_label.dart';
@@ -563,6 +564,38 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Cancel'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Postpone'));
     expect(confirmed, isTrue);
+  });
+
+  inBothThemes('ActionDialog warning: an amber state line with its icon',
+      (tester, theme) async {
+    const text = 'Postponed until 1 Jun 2027. Removing time cancels it.';
+    await pump(
+      tester,
+      theme,
+      ActionDialog(
+        title: 'Customise',
+        fields: const [SizedBox(height: 16)],
+        warning: text,
+        confirmLabel: 'Customise',
+        onConfirm: () {},
+      ),
+    );
+    final line = tester.widget<StateLine>(find.byType(StateLine));
+    expect(line.text, text);
+    expect(line.icon, Icons.warning_amber_outlined);
+    expect(line.color, theme.extension<StatusColors>()!.dueSoon);
+    // Without a warning there is no line.
+    await pump(
+      tester,
+      theme,
+      ActionDialog(
+        title: 'Customise',
+        fields: const [SizedBox(height: 16)],
+        confirmLabel: 'Customise',
+        onConfirm: () {},
+      ),
+    );
+    expect(find.byType(StateLine), findsNothing);
   });
 
   inBothThemes('ActionDialog destructive: the primary button in error colour',

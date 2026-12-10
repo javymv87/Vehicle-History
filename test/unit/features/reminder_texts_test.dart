@@ -344,4 +344,114 @@ void main() {
       expect(row(due(status: ReminderStatus.completed), done), '20 oct 2026');
     });
   });
+
+  // `Docs/08_recordatorios.md`, "Aplazamiento sin su eje".
+  group('a snooze without its axis', () {
+    final snoozed = reminder().copyWith(
+      snoozeUntilDate: const CalendarDate(2026, 11, 30),
+      snoozeUntilKm: 98000,
+      snoozeReason: 'Taller cerrado',
+    );
+
+    test('the warning names each snooze the save cancels', () {
+      expect(
+        snoozeDropWarningText(
+          date: const CalendarDate(2026, 11, 30),
+          l10n: es,
+          units: units,
+        ),
+        'Pospuesto hasta el 30 nov 2026. Al quitar el tiempo se anula el '
+        'aplazamiento.',
+      );
+      expect(
+        snoozeDropWarningText(km: 98000, l10n: es, units: units),
+        'Pospuesto hasta 98.000 km. Al quitar el límite de km se anula '
+        'el aplazamiento.',
+      );
+      // In miles the distance and the axis follow the unit.
+      expect(
+        snoozeDropWarningText(km: 160934.4, l10n: es, units: miles),
+        'Pospuesto hasta 100.000 mi. Al quitar el límite de mi se anula '
+        'el aplazamiento.',
+      );
+      expect(snoozeDropWarningText(l10n: es, units: units), isNull);
+    });
+
+    test('the history tells a cancelled snooze from the state before', () {
+      ReminderChange change(Reminder r, ReminderChangeType type) =>
+          ReminderChange.of(
+            r,
+            id: type.code,
+            type: type,
+            at: DateTime.utc(2026),
+          );
+      final before = change(snoozed, ReminderChangeType.snooze);
+      final kmOnly = snoozed
+          .copyWith(
+            overrideActive: true,
+            appliedIntervalKm: 15000,
+            appliedIntervalMonths: null,
+          )
+          .withoutStaleSnooze();
+      final override = change(kmOnly, ReminderChangeType.applyOverride);
+      expect(
+        snoozeCancelledTexts(override, before, es, units),
+        ['aplazamiento hasta el 30 nov 2026 anulado'],
+      );
+      final timeOnly = snoozed
+          .copyWith(refIntervalKm: null, lastDoneKm: null)
+          .withoutStaleSnooze();
+      expect(
+        snoozeCancelledTexts(
+          change(timeOnly, ReminderChangeType.edit),
+          before,
+          es,
+          units,
+        ),
+        ['aplazamiento hasta 98.000 km anulado'],
+      );
+      // An unsnooze or a close says it in its own words; the first change
+      // has no state before; a kept snooze cancels nothing.
+      final cleared = snoozed.copyWith(
+        snoozeUntilDate: null,
+        snoozeUntilKm: null,
+        snoozeReason: null,
+      );
+      expect(
+        snoozeCancelledTexts(
+          change(cleared, ReminderChangeType.unsnooze),
+          before,
+          es,
+          units,
+        ),
+        isEmpty,
+      );
+      expect(snoozeCancelledTexts(override, null, es, units), isEmpty);
+      expect(
+        snoozeCancelledTexts(
+          change(snoozed, ReminderChangeType.restoreReference),
+          before,
+          es,
+          units,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('"Postponed until" reads only the snooze that still counts', () {
+      expect(
+        snoozedUntilText(snoozed, es, units),
+        'Pospuesto hasta el 30 nov 2026 o 98.000 km',
+      );
+      final kmOnly = snoozed.copyWith(
+        overrideActive: true,
+        appliedIntervalKm: 15000,
+        appliedIntervalMonths: null,
+      );
+      expect(
+        snoozedUntilText(kmOnly, es, units),
+        'Pospuesto hasta 98.000 km',
+      );
+    });
+  });
 }
