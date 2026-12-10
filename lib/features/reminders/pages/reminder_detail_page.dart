@@ -760,8 +760,10 @@ class _HistoryState extends ConsumerState<_History> {
             ),
           ),
           if (_open)
-            for (final change in changes)
-              // The action in its colour, then the rest of the line.
+            for (final (index, change) in changes.indexed)
+              // The action in its colour, then the rest of the line. The
+              // list is newest first: the change after this one in it is
+              // the state before, which tells a cancelled snooze.
               HistoryLine(
                 meaning: change.type.meaning,
                 icon: change.type.icon,
@@ -770,7 +772,11 @@ class _HistoryState extends ConsumerState<_History> {
                     ? l10n.reminderChangeLoaded
                     : change.type.label(l10n),
                 separator: l10n.partsSeparator,
-                rest: _rest(change, l10n),
+                rest: _rest(
+                  change,
+                  index + 1 < changes.length ? changes[index + 1] : null,
+                  l10n,
+                ),
               ),
         ],
       ),
@@ -779,8 +785,14 @@ class _HistoryState extends ConsumerState<_History> {
 
   /// What follows the action word. A close or a completion reads the day
   /// and km of its entry, with the registration day only when it differs;
-  /// any other change reads its day, what it set and its reason.
-  String _rest(ReminderChange change, AppLocalizations l10n) {
+  /// any other change reads its day, what it set, its reason and the
+  /// snoozes it cancelled by removing their axis (compared with
+  /// [previous], the change before it).
+  String _rest(
+    ReminderChange change,
+    ReminderChange? previous,
+    AppLocalizations l10n,
+  ) {
     switch (change.type) {
       case ReminderChangeType.close:
         return closeLineText(
@@ -808,6 +820,7 @@ class _HistoryState extends ConsumerState<_History> {
           l10n.dateValue(change.changedAt.toLocal()),
           _detail(change, l10n),
           if (change.reason case final reason?) l10n.reminderQuoted(reason),
+          ...snoozeCancelledTexts(change, previous, l10n, widget.units),
         ]);
     }
   }

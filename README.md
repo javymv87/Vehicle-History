@@ -149,6 +149,10 @@ shown. Version 0.15.0 (steps 14c, 14d and 14e) applied the other three
 archetypes to the rest of the app: the forms are grouped in cards, every
 list of records uses the same row, and every confirmation dialog is titled
 with the action that opened it, with no change in what any screen does.
+Version 0.15.1 fixed a reminder postponed by date (or by km) that kept its
+postponement after a customised criterion, an edit or a restored reference
+removed that axis: the postponement is now cancelled, with a warning before
+saving and a line in the reminder's history.
 Next are local notifications (13b).
 
 Roadmap to the first usable version:

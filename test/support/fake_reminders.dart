@@ -203,7 +203,8 @@ class FakeReminderRepository implements ReminderRepository {
   @override
   Future<Reminder> update(String id, ReminderDraft draft) => store.write(() {
         final current = _writable(id);
-        final updated = _apply(current, draft);
+        // Like the Drift repository: an edit drops a stale snooze.
+        final updated = _apply(current, draft).withoutStaleSnooze();
         if ((updated.kind != current.kind ||
                 updated.isOneShot != current.isOneShot) &&
             _closed(id)) {
@@ -224,15 +225,17 @@ class FakeReminderRepository implements ReminderRepository {
       store.write(() {
         final current = _writable(id);
         return _save(
-          current.copyWith(
-            overrideActive: true,
-            appliedIntervalKm: appliedKm,
-            appliedIntervalMonths: appliedMonths,
-            overrideReason: reason.trim(),
-            overrideAt: store.now,
-            lastDoneKm: current.lastDoneKm ?? anchorKm,
-            updatedAt: store.now,
-          ),
+          current
+              .copyWith(
+                overrideActive: true,
+                appliedIntervalKm: appliedKm,
+                appliedIntervalMonths: appliedMonths,
+                overrideReason: reason.trim(),
+                overrideAt: store.now,
+                lastDoneKm: current.lastDoneKm ?? anchorKm,
+                updatedAt: store.now,
+              )
+              .withoutStaleSnooze(),
           ReminderChangeType.applyOverride,
           reason: reason.trim(),
         );
@@ -241,14 +244,16 @@ class FakeReminderRepository implements ReminderRepository {
   @override
   Future<Reminder> restoreReference(String id) => store.write(
         () => _save(
-          _writable(id).copyWith(
-            overrideActive: false,
-            appliedIntervalKm: null,
-            appliedIntervalMonths: null,
-            overrideReason: null,
-            overrideAt: null,
-            updatedAt: store.now,
-          ),
+          _writable(id)
+              .copyWith(
+                overrideActive: false,
+                appliedIntervalKm: null,
+                appliedIntervalMonths: null,
+                overrideReason: null,
+                overrideAt: null,
+                updatedAt: store.now,
+              )
+              .withoutStaleSnooze(),
           ReminderChangeType.restoreReference,
         ),
       );

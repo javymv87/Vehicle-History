@@ -129,8 +129,12 @@ vista (doc 03, "Pantallas de detalle"). La 0.15.0 (pasos 14c, 14d y 14e)
 aplicó los otros tres arquetipos al resto de la app: los formularios en
 tarjetas, las listas con la misma fila y las confirmaciones con el verbo
 como título y botón (doc 03, "Formularios, listas y diálogos"), sin cambiar
-lo que hace ninguna pantalla. Lo siguiente son las notificaciones locales
-(13b).
+lo que hace ninguna pantalla. La 0.15.1 corrigió un fallo del 13a: un
+recordatorio pospuesto por fecha (o por km) conservaba el aplazamiento
+cuando un criterio personalizado, una edición o la restauración de la
+referencia quitaban ese eje; ahora se anula, con un aviso antes de guardar
+y una línea en su historial (doc 08, "Aplazamiento sin su eje"). Lo
+siguiente son las notificaciones locales (13b).
 
 Hoja de ruta hasta la primera versión usable:
 

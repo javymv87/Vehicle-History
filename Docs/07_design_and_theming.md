@@ -165,7 +165,11 @@ otra forma que elegir:
   una frase gris de contexto **solo si el texto no nombra ya el objeto**;
   los campos (con borde, como los de un formulario), o el texto de una
   confirmación; el motivo siempre el último; debajo, si hace falta, una
-  línea gris que dice qué cambia, y el error del rechazo; botón principal
+  línea gris que dice qué cambia, si hace falta un **aviso** de lo que la
+  acción arrastra (desde la 0.15.1: una línea ámbar, el color de
+  "próximo", con el icono de aviso; no bloquea, p. ej. "Pospuesto hasta el
+  30 nov 2026. Al quitar el tiempo se anula el aplazamiento.") y el error
+  del rechazo; botón principal
   relleno con el verbo (en el color de error si la acción destruye o
   sustituye datos) y "Cancelar". El botón repite el título si cabe junto a
   "Cancelar"; si no, es el verbo solo ("Restaurar"), para que los dos
@@ -192,7 +196,7 @@ otra forma que elegir:
 | `EmptyState` | Vista vacía: icono, frase, segunda línea gris y botón opcionales (también la de error y la de "no existe") |
 | `ActionLabel` | Icono + palabra de la acción en el color de su significado + el resto en color normal |
 | `HistoryLine` | Una fila de historial: `ActionLabel` + resto + paréntesis opcional |
-| `ActionDialog` | Diálogo de una acción: título, contexto, campos con borde, motivo, nota, error, botones; con `destructive`, el botón principal en el color de error; con `filled: false` (un aviso), botón de texto |
+| `ActionDialog` | Diálogo de una acción: título, contexto, campos con borde, motivo, nota, aviso ámbar (`warning`), error, botones; con `destructive`, el botón principal en el color de error; con `filled: false` (un aviso), botón de texto |
 | `FormSection` | Sección de formulario: `AppCard` con `SectionLabel`, 16 dp bajo la etiqueta y campos a 16 dp |
 
 Reglas:

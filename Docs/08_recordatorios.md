@@ -142,7 +142,9 @@ teléfono), el **km actual** del vehículo y el **aviso anticipado** general.
 - **Vencimiento por fecha:** la fecha única, o el ancla + los meses (el día se
   ajusta al último del mes: 31 de enero + 1 mes = 28 o 29 de febrero).
 - **Vencimiento por km:** el ancla de km + el intervalo de km.
-- El **aplazamiento** sustituye el vencimiento **de su eje**.
+- El **aplazamiento** sustituye el vencimiento **de su eje**, y solo
+  mientras el criterio en uso **tiene ese eje**: un aplazamiento que quedó
+  en un eje que ya no existe se ignora (ver "Aplazamiento sin su eje").
 - **Vencido** si la fecha ya pasó o el cuentakilómetros llegó al km; **próximo**
   si faltan como mucho los días o los km del aviso; **al día** si no.
   **Vence el primero de los dos** (CLAUDE.md §5): cada eje decide solo.
@@ -188,6 +190,40 @@ solo lectura), escribe su fila del historial de operaciones y su fila de
   **posterior al vencimiento aplicado** de su eje (nunca al de referencia ni
   a un aplazamiento anterior) y ese eje debe tener vencimiento. Un nuevo
   aplazamiento sustituye al anterior. **Quitar aplazamiento** lo borra.
+- **Aplazamiento sin su eje** (desde la 0.15.1). Un aplazamiento solo tiene
+  sentido mientras su eje tiene vencimiento: el de fecha con un eje de
+  tiempo, el de km con un eje de km. "Eje" es siempre el del **criterio en
+  uso** (el aplicado con override, la referencia sin él); un recordatorio
+  de fecha única tiene siempre eje de tiempo y nunca de km.
+  - **Al guardar:** toda escritura que puede quitar un eje borra, en su
+    misma transacción, el aplazamiento de ese eje: **Personalizar** que
+    desactiva el tiempo o los km, **Editar** que vacía el intervalo de
+    meses o de km de la referencia (o pasa de fecha única a periódico sin
+    meses, o de periódico a fecha única, que no tiene km) y **Restaurar
+    referencia** cuando la referencia no tiene un eje que el override sí
+    tenía. Si no queda aplazamiento en ningún eje, se borra también su
+    motivo; si queda el del otro eje, el motivo se conserva. La anulación
+    se ve en el historial en la línea de ese mismo cambio ("Criterio
+    personalizado · … · «motivo» · aplazamiento hasta el 30 nov 2026
+    anulado", o "… hasta 98.000 km anulado"): sale de comparar su foto con
+    la del cambio anterior, sin columnas ni códigos nuevos (esquema v11).
+    La fila `snooze` de antes no se toca: el historial es de solo añadir.
+  - **Al calcular:** el estado, la etiqueta **Pospuesto**, la línea
+    "Pospuesto hasta…", el menú **Quitar aplazamiento** y el diálogo
+    Posponer solo usan el aplazamiento de un eje que existe. Así una fila
+    que quedó incoherente (escrita por la 0.15.0 o anterior, o llegada en
+    un paquete o desde Drive) se lee bien sin migración y sin tocarla; se
+    limpia en su próxima escritura de las de arriba.
+  - **Aviso antes de guardar:** el diálogo Personalizar y el formulario de
+    edición muestran, en cuanto el cambio quitaría el eje de un
+    aplazamiento, una línea ámbar con el icono de aviso: "Pospuesto hasta
+    el 30 nov 2026. Al quitar el tiempo se anula el aplazamiento." o
+    "Pospuesto hasta 98.000 km. Al quitar el límite de km se anula el
+    aplazamiento." No pide otra confirmación.
+  - Un cambio que **mantiene** el eje (otro intervalo, otro título)
+    conserva el aplazamiento: sigue posponiendo esa vez. Restaurar la
+    referencia después **no** devuelve un aplazamiento anulado. Cerrar con
+    una entrada y Marcar hecho borran el aplazamiento como siempre.
 - **Cerrar** (la única forma de que un periódico avance): con una entrada
   viva del mismo vehículo, fechada **hoy o antes**, de un tipo que cierre ese
   recordatorio. Los km de la entrada son obligatorios si el recordatorio
@@ -283,14 +319,18 @@ ya dice.
   fecha única. Al editar, una línea dice que el criterio aplicado se cambia
   desde el detalle; si una entrada ya lo cerró, el tipo y Periódico / Fecha
   única aparecen desactivados con una línea que lo explica ("Para otro tipo,
-  crea un recordatorio nuevo"). **Aviso:** días y distancia, con "Usar el
+  crea un recordatorio nuevo"). Si la edición vaciaría el intervalo de un
+  eje pospuesto, la línea ámbar de "Aplazamiento sin su eje" aparece bajo
+  los campos del criterio. **Aviso:** días y distancia, con "Usar el
   ajuste general" si vacíos. **Notas:** nota y referencia del manual.
 - **Diálogos** (Marcar hecho, Posponer, Personalizar): el título es el verbo;
   arriba, una frase gris de contexto (qué entrada se guardará; el
   vencimiento actual; la referencia); los campos; el motivo siempre el
   último; botón principal con el verbo ("Marcar hecho", "Posponer",
   "Personalizar") y "Cancelar". En Personalizar cada eje es una fila con su
-  campo y un interruptor **Sin límite**, y debajo una línea dice qué cambia.
+  campo y un interruptor **Sin límite**, y debajo una línea dice qué cambia
+  y, si el cambio anula un aplazamiento, la línea ámbar de aviso
+  ("Aplazamiento sin su eje").
   Restaurar referencia y Eliminar piden confirmación con el mismo tipo de
   diálogo (desde 0.15.0): "Restaurar referencia" con el botón "Restaurar"
   y "Eliminar recordatorio" con el botón "Eliminar", y el título del

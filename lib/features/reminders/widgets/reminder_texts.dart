@@ -101,14 +101,15 @@ String vehicleLine(Vehicle vehicle, AppLocalizations l10n) =>
     joinParts(l10n, [vehicle.makeAndModel ?? '', vehicle.plate]);
 
 /// Where the postponement of [reminder] goes: "Postponed until 30 Nov
-/// 2026", "… until 98,000 km", or both.
+/// 2026", "… until 98,000 km", or both. Only the snooze of an axis the
+/// criterion in use has counts (`Reminder.activeSnoozeUntilDate`).
 String snoozedUntilText(
   Reminder reminder,
   AppLocalizations l10n,
   UnitFormatter units,
 ) {
-  final date = reminder.snoozeUntilDate?.toLocalDateTime();
-  final km = reminder.snoozeUntilKm;
+  final date = reminder.activeSnoozeUntilDate?.toLocalDateTime();
+  final km = reminder.activeSnoozeUntilKm;
   final distance = km == null ? null : units.distance.format(km);
   return switch ((date, distance)) {
     (final DateTime date, final String distance) =>
@@ -118,6 +119,57 @@ String snoozedUntilText(
       l10n.reminderSnoozedUntilDistance(distance),
     (null, null) => '',
   };
+}
+
+/// The warning of a save that removes an axis of a postponed reminder
+/// (`Docs/08_recordatorios.md`, "Aplazamiento sin su eje"): one sentence
+/// per snooze the save will cancel, the date one ([date]) first, the km one
+/// ([km], SI) after; `null` when nothing is cancelled.
+String? snoozeDropWarningText({
+  CalendarDate? date,
+  double? km,
+  required AppLocalizations l10n,
+  required UnitFormatter units,
+}) {
+  final parts = [
+    if (date != null)
+      l10n.reminderSnoozeDateDropWarning(date.toLocalDateTime()),
+    if (km != null)
+      l10n.reminderSnoozeDistanceDropWarning(
+        units.distance.format(km),
+        units.distance.symbol,
+      ),
+  ];
+  return parts.isEmpty ? null : parts.join(' ');
+}
+
+/// The snoozes a history change cancelled: those [previous] (the change
+/// before it, i.e. the state before) had and [change] no longer has, for an
+/// edit, a customisation or a restore of the reference, the writes that
+/// drop the snooze of a removed axis. Empty for any other change, which
+/// clears a snooze in its own words (unsnooze, close) or never does.
+List<String> snoozeCancelledTexts(
+  ReminderChange change,
+  ReminderChange? previous,
+  AppLocalizations l10n,
+  UnitFormatter units,
+) {
+  if (previous == null) return const [];
+  switch (change.type) {
+    case ReminderChangeType.applyOverride ||
+          ReminderChangeType.edit ||
+          ReminderChangeType.restoreReference:
+      break;
+    default:
+      return const [];
+  }
+  return [
+    if (previous.snoozeUntilDate case final date?
+        when change.snoozeUntilDate == null)
+      l10n.reminderSnoozeDateCancelled(date.toLocalDateTime()),
+    if (previous.snoozeUntilKm case final km? when change.snoozeUntilKm == null)
+      l10n.reminderSnoozeDistanceCancelled(units.distance.format(km)),
+  ];
 }
 
 /// An interval of [months]: whole years when a multiple of 12 ("2 years",

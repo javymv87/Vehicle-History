@@ -286,10 +286,13 @@ class _SnoozeDialog extends ConsumerStatefulWidget {
 
 class _SnoozeDialogState extends ConsumerState<_SnoozeDialog> {
   final _formKey = GlobalKey<FormState>();
-  late CalendarDate? _until = widget.reminder.snoozeUntilDate;
+  // Only a snooze that still counts is offered again: one left on a removed
+  // axis is ignored (`Reminder.activeSnoozeUntilDate`).
+  late CalendarDate? _until = widget.reminder.activeSnoozeUntilDate;
   final _km = TextEditingController();
-  late final _reason =
-      TextEditingController(text: widget.reminder.snoozeReason);
+  late final _reason = TextEditingController(
+    text: widget.reminder.isSnoozed ? widget.reminder.snoozeReason : null,
+  );
   late UnitFormatter _units;
   bool _kmFilled = false;
   String? _dateError;
@@ -299,7 +302,7 @@ class _SnoozeDialogState extends ConsumerState<_SnoozeDialog> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final km = widget.reminder.snoozeUntilKm;
+    final km = widget.reminder.activeSnoozeUntilKm;
     if (!_kmFilled && km != null) {
       _km.text = readUnitFormatter(context, ref).distance.inputText(km);
     }
@@ -317,7 +320,8 @@ class _SnoozeDialogState extends ConsumerState<_SnoozeDialog> {
     final text = _km.text.trim();
     return text.isEmpty
         ? null
-        : _units.distance.parse(text, sameAs: widget.reminder.snoozeUntilKm);
+        : _units.distance
+            .parse(text, sameAs: widget.reminder.activeSnoozeUntilKm);
   }
 
   Future<void> _pickDate() async {
@@ -699,6 +703,13 @@ class _OverrideDialogState extends ConsumerState<_OverrideDialog> {
             (value ?? '').trim().isEmpty ? l10n.validationReasonRequired : null,
       ),
       note: _summary(l10n),
+      // Turning an axis off cancels its snooze: said before saving.
+      warning: snoozeDropWarningText(
+        date: _monthsOff ? reminder.activeSnoozeUntilDate : null,
+        km: _kmOff ? reminder.activeSnoozeUntilKm : null,
+        l10n: l10n,
+        units: _units,
+      ),
       error: _error,
       confirmLabel: l10n.reminderActionCustomise,
       onConfirm: _confirm,

@@ -768,5 +768,9 @@
   "deleteAttachmentsAction": "{count, plural, =1{Elimina allegato} other{Elimina {count} allegati}}",
   "bigJumpTitle": "Salto grande di {unit}",
   "entryKmAboveReadingTitle": "Più {unit} di una lettura successiva",
-  "refuelCheckTitle": "Rifornimento insolito"
+  "refuelCheckTitle": "Rifornimento insolito",
+  "reminderSnoozeDateCancelled": "rinvio al {date} annullato",
+  "reminderSnoozeDistanceCancelled": "rinvio a {distance} annullato",
+  "reminderSnoozeDateDropWarning": "Posticipato al {date}. Togliendo il tempo si annulla il rinvio.",
+  "reminderSnoozeDistanceDropWarning": "Posticipato a {distance}. Togliendo il limite di {unit} si annulla il rinvio."
 }
