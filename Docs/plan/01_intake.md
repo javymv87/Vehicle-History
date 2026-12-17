@@ -461,8 +461,8 @@ El orden de los próximos pasos está en el [planner](02_planner.md).
 - **Fecha:** 17-12-2026
 - **Pedido:** dejar `CLAUDE.md` en unas 300 líneas sin perder ninguna regla: lo que solo importa al tocar ciertos archivos pasa a `.claude/rules/` con ámbito por rutas, lo que repite `Docs/` se enlaza y la historia sale a los PRD.
 - **Estado:** hecho
-- **Enlace:** [PR #PRNUM](https://github.com/javymv87/Vehicle-History/pull/PRNUM) · [prompt](prompts/CHORE_2026-12-17_slim_claude_md.md)
-- **Notas:** chore de solo documentación, sin PRD; sin prueba en el teléfono por excepción declarada por el owner el 17-12-2026. `CLAUDE.md` pasó de 1.228 a ~300 líneas; doce archivos en `.claude/rules/`.
+- **Enlace:** [PR #32](https://github.com/javymv87/Vehicle-History/pull/32) · [prompt](prompts/CHORE_2026-12-17_slim_claude_md.md)
+- **Notas:** chore de solo documentación, sin PRD; sin prueba en el teléfono por excepción declarada por el owner el 17-12-2026. `CLAUDE.md` pasó de 1.228 a 302 líneas; doce archivos en `.claude/rules/`.
 
 ## Anexo — texto mudado desde Docs/ (17-12-2026)
 
