@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vehicle_history/app/router/app_routes.dart';
+import 'package:vehicle_history/data/models/calendar_date.dart';
+import 'package:vehicle_history/data/models/reminder.dart';
+import 'package:vehicle_history/data/models/reminder_kind.dart';
 import 'package:vehicle_history/data/models/setting_key.dart';
 import 'package:vehicle_history/data/models/units.dart';
 
@@ -273,6 +276,207 @@ void main() {
       await tester.pumpAndSettle();
       expect(fakes.settings.values[SettingKey.reminderLeadDays], '15');
       expect(find.text('Warn 15 days before'), findsOneWidget);
+    });
+  });
+
+  group('notifications', () {
+    /// The switch, the time row and the row of the blocked state.
+    final enabledSwitch = find.byKey(const ValueKey('notifications-enabled'));
+    final timeRow = find.byKey(const ValueKey('notification-time'));
+    final blockedRow = find.byKey(const ValueKey('notifications-blocked'));
+    final testRow = find.byKey(const ValueKey('notification-test'));
+
+    /// Pumps Settings on [store] and scrolls to the notification rows.
+    Future<void> pumpNotifications(
+      WidgetTester tester, [
+      FakeStore? store,
+    ]) async {
+      await pumpApp(
+        tester,
+        store ?? FakeStore(),
+        location: AppRoutes.settings,
+        backup: fakes,
+      );
+      await tester.scrollUntilVisible(timeRow, 200);
+      await tester.pumpAndSettle();
+    }
+
+    /// A store with one reminder due by date, far ahead: something to
+    /// schedule.
+    FakeStore storeWithReminder() {
+      final store = FakeStore();
+      final owner = store.addOwner('Mario');
+      final vehicle = store.addVehicle('AB123CD', ownerId: owner.id);
+      store.addReminder(
+        Reminder(
+          id: 'rem-tax',
+          vehicleId: vehicle.id,
+          kind: ReminderKind.roadTax,
+          title: 'Road tax',
+          dueDate: const CalendarDate(2099, 1, 1),
+          createdAt: store.now,
+          updatedAt: store.now,
+        ),
+      );
+      return store;
+    }
+
+    testWidgets('on by default, at 09:00, with the help line', (tester) async {
+      await pumpNotifications(tester);
+      expect(tester.widget<SwitchListTile>(enabledSwitch).value, isTrue);
+      expect(
+        find.text(
+          'Only reminders due by date notify; those due by distance are '
+          'shown in the app.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: timeRow, matching: find.text('09:00')),
+        findsOneWidget,
+      );
+      expect(tester.widget<ListTile>(timeRow).enabled, isTrue);
+      expect(blockedRow, findsNothing);
+    });
+
+    testWidgets('off: stored, the time row disabled, nothing left pending',
+        (tester) async {
+      await pumpNotifications(tester, storeWithReminder());
+      expect(fakes.notifications.pendingPlan, isNotEmpty);
+
+      await tester.tap(enabledSwitch);
+      await tester.pumpAndSettle();
+      expect(fakes.settings.values[SettingKey.notificationsEnabled], 'false');
+      expect(tester.widget<SwitchListTile>(enabledSwitch).value, isFalse);
+      expect(tester.widget<ListTile>(timeRow).enabled, isFalse);
+      expect(fakes.notifications.pendingPlan, isEmpty);
+
+      // A disabled row opens nothing.
+      await tester.tap(timeRow);
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsNothing);
+
+      await tester.tap(enabledSwitch);
+      await tester.pumpAndSettle();
+      expect(fakes.settings.values[SettingKey.notificationsEnabled], 'true');
+      expect(fakes.notifications.pendingPlan, isNotEmpty);
+    });
+
+    testWidgets('the time row shows the stored time and stores a new one',
+        (tester) async {
+      fakes.settings.values[SettingKey.notificationTime] = '07:05';
+      await pumpNotifications(tester, storeWithReminder());
+      expect(
+        find.descendant(of: timeRow, matching: find.text('07:05')),
+        findsOneWidget,
+      );
+
+      await tester.tap(timeRow);
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      // Typed rather than dialled: the keyboard entry of the picker.
+      await tester.tap(find.byIcon(Icons.keyboard_outlined));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(
+        of: find.byType(TimePickerDialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(fields.at(0), '19');
+      await tester.enterText(fields.at(1), '30');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(fakes.settings.values[SettingKey.notificationTime], '19:30');
+      expect(
+        find.descendant(of: timeRow, matching: find.text('19:30')),
+        findsOneWidget,
+      );
+      // The pending notifications moved to the new time.
+      expect(
+        {for (final n in fakes.notifications.pendingPlan) n.time.code},
+        {'19:30'},
+      );
+    });
+
+    testWidgets('Cancel in the time picker keeps the time', (tester) async {
+      await pumpNotifications(tester);
+      await tester.tap(timeRow);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(
+        fakes.settings.values.containsKey(SettingKey.notificationTime),
+        isFalse,
+      );
+    });
+
+    testWidgets(
+        'blocked: said with icon and words, opens the phone\'s settings, '
+        'and goes away once allowed there', (tester) async {
+      fakes.notifications.granted = false;
+      fakes.settings.values[SettingKey.notificationPermissionAsked] = 'true';
+      await pumpNotifications(tester, storeWithReminder());
+
+      expect(blockedRow, findsOneWidget);
+      expect(find.text("Blocked in the phone's settings"), findsOneWidget);
+      expect(
+        find.descendant(
+          of: blockedRow,
+          matching: find.byIcon(Icons.notifications_off_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(fakes.notifications.pendingPlan, isEmpty);
+
+      await tester.tap(blockedRow);
+      await tester.pumpAndSettle();
+      expect(fakes.notifications.settingsOpened, 1);
+      // Never the system prompt again.
+      expect(fakes.notifications.permissionRequests, 0);
+
+      // Allowed in the phone's settings; the app comes back.
+      fakes.notifications.granted = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(blockedRow, findsNothing);
+      expect(fakes.notifications.pendingPlan, isNotEmpty);
+    });
+
+    testWidgets('not blocked while the switch is off or nothing was asked',
+        (tester) async {
+      fakes.notifications.granted = false;
+      await pumpNotifications(tester);
+      expect(blockedRow, findsNothing);
+
+      fakes.settings.values[SettingKey.notificationPermissionAsked] = 'true';
+      fakes.settings.values[SettingKey.notificationsEnabled] = 'false';
+      await pumpNotifications(tester);
+      expect(blockedRow, findsNothing);
+    });
+
+    testWidgets('the debug test notification says what it did', (tester) async {
+      await pumpNotifications(tester);
+      await tester.scrollUntilVisible(testRow, 200);
+      await tester.tap(testRow);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Nothing to test: no notification is pending'),
+        findsOneWidget,
+      );
+      expect(fakes.notifications.tests, isEmpty);
+    });
+
+    testWidgets('the debug test notification schedules the first of the plan',
+        (tester) async {
+      await pumpNotifications(tester, storeWithReminder());
+      await tester.scrollUntilVisible(testRow, 200);
+      await tester.tap(testRow);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Test notification in about one minute'),
+        findsOneWidget,
+      );
+      expect(fakes.notifications.tests.single.title, 'Road tax');
     });
   });
 }

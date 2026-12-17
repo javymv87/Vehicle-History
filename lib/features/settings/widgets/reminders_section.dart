@@ -1,19 +1,29 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import '../../../app/theme/status_colors.dart';
+import '../../../data/models/notification_plan.dart';
 import '../../../data/models/reminder_status.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/utils/action_result.dart';
 import '../../../shared/utils/localized_labels.dart';
 import '../../../shared/widgets/feedback.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../reminders/controllers/reminder_notifications_controller.dart';
 import '../controllers/settings_controller.dart';
 
 /// The "Reminders" section of the Settings page (`Docs/08_recordatorios.md`):
 /// the global lead, "Warn N days before" and "Warn N km before", each
 /// opening a dialog for a whole number. The distance is typed and shown in
 /// the chosen unit and stored in km; a reminder can override either.
+///
+/// Under them, this phone's notifications ("Notificaciones" of `Docs/08`):
+/// the switch, the state "blocked in the phone's settings" with the way to
+/// the system settings when the permission is missing, the time of day, and
+/// in debug builds only a test notification.
 class RemindersSection extends ConsumerWidget {
   /// Creates the section.
   const RemindersSection({super.key});
@@ -27,6 +37,21 @@ class RemindersSection extends ConsumerWidget {
     final lead = ref.watch(reminderLeadProvider).value ?? const ReminderLead();
     final controller = ref.read(settingsControllerProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    // Not read yet, or unreadable: both count as the defaults.
+    final notifications = ref.watch(notificationSettingsProvider).value ??
+        const NotificationSettings();
+    final permissionGranted = ref.watch(
+      reminderNotificationsControllerProvider
+          .select((state) => state.permissionGranted),
+    );
+    final notificationsController =
+        ref.read(reminderNotificationsControllerProvider.notifier);
+    // Blocked only once the user has answered the permission question:
+    // before that the app asks by itself when there is something to notify.
+    final blocked = notifications.enabled &&
+        notifications.permissionAsked &&
+        permissionGranted == false;
+    final blockedColor = theme.extension<StatusColors>()!.dueSoon;
 
     /// Shows the error of a failed write; a success needs no message.
     Future<void> run(Future<ActionResult<void>> action) async {
@@ -85,9 +110,99 @@ class RemindersSection extends ConsumerWidget {
             ),
           ),
         ),
+        SwitchListTile(
+          key: const ValueKey('notifications-enabled'),
+          secondary: const Icon(Icons.notifications_outlined),
+          title: Text(l10n.settingsNotifications),
+          subtitle: Text(l10n.settingsNotificationsHelp),
+          value: notifications.enabled,
+          onChanged: (enabled) =>
+              run(controller.setNotificationsEnabled(enabled)),
+        ),
+        if (blocked)
+          ListTile(
+            key: const ValueKey('notifications-blocked'),
+            // The state is said by the icon and the words, not only by the
+            // colour.
+            leading: Icon(
+              Icons.notifications_off_outlined,
+              color: blockedColor,
+            ),
+            title: Text(
+              l10n.settingsNotificationsBlocked,
+              style: TextStyle(color: blockedColor),
+            ),
+            subtitle: Text(l10n.settingsNotificationsOpenSettings),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: notificationsController.openSystemSettings,
+          ),
+        ListTile(
+          key: const ValueKey('notification-time'),
+          enabled: notifications.enabled,
+          leading: const Icon(Icons.schedule_outlined),
+          title: Text(l10n.settingsNotificationTime),
+          subtitle: Text(_formatTime(l10n, notifications.time)),
+          onTap: () async {
+            final time = await _askTime(
+              context,
+              title: l10n.settingsNotificationTime,
+              initial: notifications.time,
+            );
+            if (time != null && time != notifications.time) {
+              await run(controller.setNotificationTime(time));
+            }
+          },
+        ),
+        // Debug builds only: the whole path, without waiting for a due day.
+        if (kDebugMode)
+          ListTile(
+            key: const ValueKey('notification-test'),
+            enabled: notifications.enabled,
+            leading: const Icon(Icons.bug_report_outlined),
+            title: Text(l10n.settingsNotificationTest),
+            onTap: () async {
+              if (await notificationsController.scheduleTest()) {
+                showSavedSnackBar(
+                  messenger,
+                  l10n.settingsNotificationTestScheduled,
+                );
+              } else {
+                showErrorSnackBar(
+                  messenger,
+                  l10n.settingsNotificationTestUnavailable,
+                );
+              }
+            },
+          ),
       ],
     );
   }
+}
+
+/// [time] as the app shows it: hours and minutes on the 24-hour clock, in
+/// the three languages, like the value that is stored.
+String _formatTime(AppLocalizations l10n, NotificationTime time) =>
+    DateFormat.Hm(l10n.localeName)
+        .format(DateTime(2000, 1, 1, time.hour, time.minute));
+
+/// Asks for a time of day with the Material time picker, on the 24-hour
+/// clock whatever the phone uses, so it reads like the row that opens it.
+/// Resolves to the time, or `null` when cancelled.
+Future<NotificationTime?> _askTime(
+  BuildContext context, {
+  required String title,
+  required NotificationTime initial,
+}) async {
+  final picked = await showTimePicker(
+    context: context,
+    helpText: title,
+    initialTime: TimeOfDay(hour: initial.hour, minute: initial.minute),
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: child!,
+    ),
+  );
+  return picked == null ? null : NotificationTime(picked.hour, picked.minute);
 }
 
 /// Asks for a whole number of at least 0, starting from [initial], with

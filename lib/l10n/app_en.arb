@@ -4114,5 +4114,37 @@
   "notificationPermissionAllow": "Allow",
   "@notificationPermissionAllow": {
     "description": "Primary button of the notification permission dialog: goes on to the system prompt."
+  },
+  "settingsNotifications": "Notifications",
+  "@settingsNotifications": {
+    "description": "Settings: switch that turns the reminder notifications of the phone on or off."
+  },
+  "settingsNotificationsHelp": "Only reminders due by date notify; those due by distance are shown in the app.",
+  "@settingsNotificationsHelp": {
+    "description": "Settings: help line under the notifications switch. No unit symbol here."
+  },
+  "settingsNotificationTime": "Notification time",
+  "@settingsNotificationTime": {
+    "description": "Settings: row with the time of day at which reminder notifications are shown; also the help text of the time picker."
+  },
+  "settingsNotificationsBlocked": "Blocked in the phone's settings",
+  "@settingsNotificationsBlocked": {
+    "description": "Settings: state shown when the phone does not let the app show notifications."
+  },
+  "settingsNotificationsOpenSettings": "Open the phone's settings",
+  "@settingsNotificationsOpenSettings": {
+    "description": "Settings: action under the blocked state, opens the system notification settings of the app."
+  },
+  "settingsNotificationTest": "Test notification",
+  "@settingsNotificationTest": {
+    "description": "Settings, debug builds only: schedules a test notification in one minute."
+  },
+  "settingsNotificationTestScheduled": "Test notification in about one minute",
+  "@settingsNotificationTestScheduled": {
+    "description": "Settings, debug builds only: snackbar after scheduling the test notification."
+  },
+  "settingsNotificationTestUnavailable": "Nothing to test: no notification is pending",
+  "@settingsNotificationTestUnavailable": {
+    "description": "Settings, debug builds only: snackbar when there is no pending notification to test with, or no permission."
   }
 }
