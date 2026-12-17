@@ -126,8 +126,8 @@ De `Docs/06_settings_and_i18n.md`, sección "Unidades de medida":
 >   (repostajes e Informes); temperatura y presión todavía no (paso 14 o
 >   posterior): existen el ajuste, el formateador y sus pruebas.
 
-El resto del texto mudado sobre mediciones (modelo de datos) está en la
-sección "Anexo" de este PRD, si lo hay.
+El resto del texto mudado sobre mediciones (modelo de datos, tipos de
+entrada) está en el anexo al final de este PRD.
 
 ## Enlaces a Docs/
 
@@ -140,3 +140,43 @@ sección "Anexo" de este PRD, si lo hay.
 - [H §8.1] Hechos registrados por el owner el 17-12-2026
   ([`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md), §8.1).
 - Antecedentes: texto literal de `Docs/` en `main` a 17-12-2026 (commit `2b6aebb`).
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 02_data_model.md § Tablas › LogEntry › tipos y sus códigos
+
+Destino: PRD-15
+
+Original:
+
+> - **Tipos y sus códigos:** mantenimiento (`maintenance`), reparación
+>   (`repair`), vencimiento legal (`legalDue`), repostaje (`refuel`), gasto
+>   (`expense`), control con medición (`measuredCheck`), control genérico
+>   (`genericCheck`) y nota (`note`). El control con medición existe en el
+>   esquema pero **el formulario todavía no lo ofrece**: sin su medición sería
+>   un control genérico. Llegará con el paso de las mediciones.
+
+Quitado: "todavía " y la frase "Llegará con el paso de las mediciones."
+
+### 02_data_model.md § Tablas › Measurement (control con medición)
+
+Destino: PRD-15
+
+Sección entera quitada (título incluido):
+
+> ### Measurement (control con medición)
+>
+> *Previsto, no implementado todavía (paso de las mediciones).*
+>
+> Campo extra para las entradas de tipo "control con medición". Registra un valor
+> numérico inspeccionado, alimentando el historial de valores a lo largo del
+> tiempo.
+>
+> - Referencia a la LogEntry
+> - Magnitud medida (p. ej. dibujo del neumático, grosor de las pastillas,
+>   tensión de la batería)
+> - Valor numérico
+> - Unidad de medida (mm, V, ...)
+> - **Umbral de alarma** opcional: si el valor baja del umbral, la app avisa.

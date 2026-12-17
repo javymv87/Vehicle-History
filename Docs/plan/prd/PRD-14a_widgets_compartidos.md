@@ -111,3 +111,21 @@ owner para que confirmara [P Pass 3].
 - [H] §8.2 (paso 14) y §8.3 de
   [`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md).
 - [D] `Docs/07_design_and_theming.md` en el commit `35c9b1b`.
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 07_design_and_theming.md § Arquetipos
+
+Destino: PRD-14a (con las fechas de aplicación de PRD-14b y PRD-14cde)
+
+> Desde la versión 0.13.2 las piezas con las que se construyeron las pantallas
+> de recordatorios viven en `lib/shared/widgets/` y son el canon de **toda
+> pantalla nueva o rehecha**. Hay cuatro tipos de pantalla, y desde la
+> versión 0.15.0 **los cuatro están aplicados en toda la app**: el detalle
+> desde la 0.14.0 y el formulario, la lista y el diálogo desde la 0.15.0
+> (doc 03, "Formularios, listas y diálogos"). Una pantalla nueva no tiene
+> otra forma que elegir:
+
+Queda en Docs/07 así: "Las piezas de las pantallas viven en `lib/shared/widgets/` y son el canon de **toda pantalla nueva o rehecha**. Hay cuatro tipos de pantalla, y **los cuatro están aplicados en toda la app** (doc 03, "Pantallas de detalle" y "Formularios, listas y diálogos"). Una pantalla nueva no tiene otra forma que elegir:" (la remisión a "Pantallas de detalle" de doc 03 sustituye a "el detalle desde la 0.14.0").

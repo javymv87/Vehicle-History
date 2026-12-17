@@ -456,3 +456,281 @@ El orden de los próximos pasos está en el [planner](02_planner.md).
 - **Notas:** comprobado el 17-12-2026: el código lo pinta como texto (`ActionLabel`: icono + palabra en `tertiary`, desde la 0.13.1) y ninguna pastilla usa `tertiaryContainer`; el paso 14 no lo cambió y no consta una decisión, así que sigue abierto.
 
 ## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 01_concept_overview.md § Las secciones de la app
+
+Destino: intake: pendiente
+
+Punto 1 (la foto de perfil del vehículo no se elige en la app):
+
+> 1. **Lista de vehículos** — icono del tipo, nombre/matrícula (la foto de
+>    perfil está pendiente).
+
+Texto quitado: "(la foto de perfil está pendiente)".
+
+### 02_data_model.md § Tablas › OwnerDocument (documento del propietario)
+
+Destino: intake: descartado
+
+Sección entera quitada (título incluido):
+
+> ### OwnerDocument (documento del propietario)
+>
+> *Previsto, no implementado todavía (paso 14 o posterior).* Hoy los documentos
+> del propietario son adjuntos sin datos propios (ver "Attachment").
+>
+> Documentos personales vinculados a un Owner. Cada uno es un archivo
+> (foto/escaneo) con sus datos y su vencimiento, de modo que puede generar
+> recordatorios.
+>
+> - Tipo: permiso de conducir, documento de identidad, permiso de residencia,
+>   otro
+> - Número de documento
+> - Fecha de expedición
+> - Fecha de vencimiento
+> - Categorías (para el permiso de conducir: B, A, C, etc.)
+> - Archivo/foto
+> - Notas
+>
+> Un Owner puede tener varios OwnerDocument.
+
+(El hecho actual "los documentos del propietario se adjuntan (ver "Attachment")" ya está en la sección Owner.)
+
+### 02_data_model.md § Tablas › LogEntry (último punto de la lista)
+
+Destino: intake: pendiente (partidas de gasto) / PRD-15 (mediciones)
+
+Original:
+
+> - Los campos del repostaje existen desde el esquema v10 (abajo); las
+>   partidas de gasto y las mediciones llegarán en pasos posteriores. Las fotos
+>   y los documentos de una entrada son **adjuntos** (ver "Attachment").
+
+Ahora: "Los campos del repostaje están abajo. Las fotos y los documentos de una entrada son **adjuntos** (ver "Attachment")."
+
+### 02_data_model.md § Tablas › Document (documento del vehículo)
+
+Destino: intake: pendiente
+
+> ### Document (documento del vehículo)
+>
+> *Previsto, no implementado todavía (paso 14 o posterior).* Hoy los documentos
+> del vehículo son adjuntos sin datos propios (pestaña Documentos, ver
+> "Attachment").
+>
+> Documentos del vehículo que representan un **estado actual**, distintos de los
+> eventos del historial.
+>
+> - Referencia al Vehicle
+> - Tipo: permiso de circulación, seguro en vigor, otro
+> - Archivo/foto
+> - Fecha de vencimiento (opcional, para los recordatorios)
+> - Notas
+
+### 02_data_model.md § Tablas › MaintenanceType (catálogo de tipos de mantenimiento)
+
+Destino: intake: descartado
+
+Se conserva el título. El cuerpo original era:
+
+> *Por ahora una lista fija en el código (`ReminderKind`, 85 tipos en 12
+> grupos, ver doc 08); el catálogo modificable sigue previsto (paso 14 o
+> posterior).*
+>
+> Catálogo **común** y modificable de los tipos de mantenimiento disponibles,
+> agrupados por familia. Se comparte entre todos los vehículos.
+>
+> - Nombre (p. ej. "Aceite de motor", "Frenos delanteros", "Rotación de
+>   neumáticos")
+> - Grupo/familia: Fluidos, Filtros, Neumáticos, Batería, Motor, Frenos, Otro
+> - Naturaleza de la intervención: control / sustitución (puede valer ambas)
+> - Precargado por el sistema o creado por el usuario
+
+Ahora: "*Una lista fija en el código (`ReminderKind`, 85 tipos en 12 grupos, ver doc 08), común a todos los vehículos.*" (85 tipos y 12 grupos comprobados en `lib/data/models/reminder_kind.dart:5-41` y la enumeración).
+
+### 02_data_model.md § Tablas › MaintenanceRule › Caso frenos
+
+Destino: intake: pendiente
+
+Original del párrafo:
+
+> **Caso frenos** (ver detalle en `04_maintenance_logic.md`): para los tipos
+> "Frenos delanteros" / "Frenos traseros" la regla lleva consigo el tipo de
+> sistema (disco+pastillas o tambor+zapatas) y **dos subvencimientos
+> independientes**: el elemento que se desgasta (pastilla/zapata) y el elemento
+> que lo contiene (disco/tambor), cada uno con su propio vencimiento en km y/o
+> tiempo. En el paso 13a se modela con **tipos separados por componente y eje**
+> (`brake_pads_front`, `brake_discs_rear`…), cada uno su propio recordatorio;
+> la regla "el contenedor solo si existe el que se desgasta" queda pendiente
+> para el paso del catálogo.
+
+### 02_data_model.md § Resumen de relaciones
+
+Destino: intake: descartado (OwnerDocument, MaintenanceType modificable) / intake: pendiente (Document) / PRD-15 (Measurement)
+
+Quitado el bloque entero y la etiqueta "Implementadas:" que lo precedía:
+
+> Implementadas:
+
+> Previstas (no implementadas todavía):
+>
+> - Owner 1 — N OwnerDocument
+> - Vehicle 1 — N Document
+> - LogEntry 1 — 1 Measurement (solo para el tipo "control con medición")
+> - MaintenanceType 1 — N Reminder (el catálogo modificable sustituirá la
+>   lista fija `ReminderKind`)
+
+### 03_features.md § Gastos dentro del mantenimiento
+
+Destino: intake: pendiente (no está en el mapa de pasos; el informe PDF de gastos de PRD-16 lo cita: "Incluye los gastos de los mantenimientos (ver abajo)")
+
+> ## Gastos dentro del mantenimiento
+>
+> *Previsto, no implementado todavía.*
+>
+> El coste ya es un campo de la entrada base (`LogEntry`). Además, dentro de una
+> entrada de mantenimiento se pueden enumerar las **partidas de gasto
+> individuales** (p. ej. "pastillas — 45 €", "mano de obra — 60 €"), cuya suma da
+> el coste total del mantenimiento. Se introducen en una **sección desplegable**
+> dentro de la entrada, no en una pantalla separada, y son opcionales (coherente
+> con el principio "la rapidez de uso ante todo").
+
+### 03_features.md § Adjuntos (final)
+
+Destino: intake: pendiente (foto de perfil del vehículo y del propietario) / intake: descartado (datos propios de los documentos para recordatorios: `OwnerDocument` cerrado por el owner)
+
+> Pendiente: foto de perfil del vehículo y del propietario, y los datos propios
+> de los documentos (tipo, número, vencimiento) para los recordatorios.
+
+### 04_maintenance_logic.md § Catálogo de tipos de mantenimiento (MaintenanceType)
+
+Destino: intake: descartado (catálogo editable `MaintenanceType`, cubierto por `ReminderKind` + "Otro")
+
+La nota en cursiva de cabecera era (la primera frase se queda, sin "Desde el paso 13a", como párrafo normal):
+
+> *Desde el paso 13a, una lista fija en el código (`ReminderKind`: 85 tipos en
+> 12 grupos, ver `08_recordatorios.md`). El catálogo común **modificable** que
+> describe esta sección sigue previsto (paso 14 o posterior).*
+
+Y la frase de introducción de la lista (la lista de familias se queda, introducida ahora por "Entre sus tipos, por familia:"):
+
+> Lista común, agrupada por familia para encontrarla fácilmente cuando crece.
+> Precargada con las entradas más comunes, y modificable por el usuario.
+
+### 04_maintenance_logic.md § Catálogo de tipos de mantenimiento (párrafo "Motos y ciclomotores")
+
+Destino: intake: descartado (la parte del "futuro catálogo"); PRD-13a (la marca de cuándo llegó la aplicabilidad)
+
+Texto original completo del párrafo (ahora dice que la lista fija marca cada tipo con los tipos de vehículo y de combustible, y que la marca es solo un filtro del selector):
+
+> **Motos y ciclomotores tienen su propio camino.** El vehículo tiene un tipo
+> (coche, furgoneta, moto, ciclomotor; ver `02_data_model.md`), y el futuro
+> catálogo de mantenimiento marcará cada tipo de mantenimiento con los tipos de
+> vehículo a los que se aplica: por ejemplo la cadena de transmisión para las
+> motos, y no para los coches. La lógica de frenos por eje sigue valiendo en
+> las motos como delantero / trasero. Desde el paso 13a la lista fija de tipos
+> de recordatorio ya lo hace (por tipo de vehículo y de combustible), como un
+> filtro del selector con "Mostrar todos": la lista ayuda, nunca bloquea.
+
+### 04_maintenance_logic.md § Frenos (lógica por eje)
+
+Destino: intake: pendiente (la regla dependía del "paso del catálogo", y el catálogo editable está descartado: el owner debe decidir si la regla del contenedor pasa a descartada o se replantea sobre `ReminderKind`)
+
+Frase quitada de la nota en cursiva:
+
+> La regla del componente contenedor (abajo) todavía no
+> se aplica: queda para el paso del catálogo (14 o posterior).
+
+Viñeta quitada (regla prevista, no implementada):
+
+> - El componente "contenedor" (disco/tambor) solo existe si existe el que se
+>   desgasta (no tiene sentido un disco sin pastilla).
+
+Final de la frase sobre los manuales (la primera parte se queda):
+
+> : por eso la
+> distinción control frente a sustitución (abajo) se aplica también aquí.
+
+### 04_maintenance_logic.md § Control frente a sustitución
+
+Destino: intake: pendiente
+
+> ## Control frente a sustitución
+>
+> *Previsto, no implementado todavía (paso 14 o posterior).*
+>
+> Son dos cosas distintas y complementarias, ambas registrables:
+>
+> - **Sustitución** — he cambiado un componente. Pone a cero el contador del
+>   criterio y reinicia el vencimiento.
+> - **Control** — he inspeccionado. No pone nada a cero. Puede ser:
+>   - **con medición** (ver abajo)
+>   - **genérico no clasificado** (solo nota libre)
+
+### 05_sync_and_storage.md § Preparación para el futuro (sin implementarla ahora)
+
+Destino: intake: aplazado (ojo: CLAUDE.md §5 dice "No automatic merging, ever"; puede que el owner lo quiera como intake: descartado)
+
+> ## Preparación para el futuro (sin implementarla ahora)
+>
+> El modelo de datos ya está preparado para una futura sincronización con fusión
+> (merge por entrada individual), **aunque ahora NO la implementamos**:
+>
+> - cada registro tiene un `id` único (UUID) y `updated_at`;
+> - el borrado es **lógico** (indicador `deleted`), no físico inmediato — así
+>   una futura sincronización sabría distinguir "borrado a propósito" de "nunca
+>   existió".
+>
+> Esto cuesta muy poco ahora y no cierra la puerta a una evolución, pero el
+> comportamiento de la versión 1 sigue siendo la Strada A.
+
+(Los hechos actuales de esta sección, UUID + `updated_at` y borrado lógico, siguen descritos en `02_data_model.md` y en la propia § Papelera y limpieza de 05.)
+
+### 06_settings_and_i18n.md § Pantalla de Ajustes
+
+Destino: intake: pendiente
+
+> - Posibles preferencias futuras (formato de fecha, etc.)
+
+(Era el último punto de la lista de lo que contiene la pantalla de Ajustes, justo después del punto **Recordatorios**.)
+
+### 07_design_and_theming.md § Coherencia claro/oscuro en las imágenes
+
+Destino: intake: pendiente
+
+> ; las fotos de perfil de los
+> vehículos y propietarios están pendientes
+
+(Iba dentro del paréntesis: "La app muestra fotos (documentos y entradas; las fotos de perfil de los vehículos y propietarios están pendientes)". Queda "La app muestra fotos (documentos y entradas).")
+
+### 08_recordatorios.md § Qué es un recordatorio
+
+Destino: intake: descartado (catálogo editable `MaintenanceType`, cubierto por `ReminderKind` + "Otro"); el "describían" registra PRD-13a
+
+> Implementa lo que el doc 02
+> y el doc 04 describían como `MaintenanceRule` ("criterio configurado por
+> vehículo"), con una simplificación consciente: el catálogo de tipos es una
+> **lista fija** en el código (`ReminderKind`, abajo) en lugar de la tabla
+> `MaintenanceType` modificable, que sigue prevista para un paso posterior.
+
+Queda en Docs/08: "Implementa el "criterio configurado por vehículo" (`MaintenanceRule` en los docs 02 y 04); el catálogo de tipos es una **lista fija** en el código (`ReminderKind`, abajo)."
+
+### 08_recordatorios.md § El catálogo de tipos (`ReminderKind`)
+
+Destino: intake: descartado (el "paso del catálogo" era el catálogo editable, descartado; si el propietario quiere la regla del contenedor sin ese paso, pasaría a intake: pendiente)
+
+> **no** se aplica todavía:
+>   queda para el paso del catálogo.
+
+Queda en Docs/08: "La regla "el contenedor (disco / tambor) solo existe si existe el que se desgasta" del doc 04 **no** se aplica."
+
+### 08_recordatorios.md § El catálogo de tipos (`ReminderKind`)
+
+Destino: intake: descartado (`OwnerDocument` y recordatorios de carné / DNI: los documentos del propietario son sus adjuntos)
+
+> - Los **documentos del propietario** (permiso de conducir, DNI) **no** son
+>   recordatorios en el 13a: llegarán con `OwnerDocument`.
+
+Queda en Docs/08: "- Los **documentos del propietario** (permiso de conducir, DNI) **no** son recordatorios."

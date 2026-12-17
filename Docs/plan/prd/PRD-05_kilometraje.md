@@ -118,3 +118,35 @@ oscuro, IT / EN y texto grande [P]. Resultado: no registrado.
 - [C] `3ff7334:lib/data/models/odometer_checks.dart`, `…/log_entry_type.dart`;
   `main:lib/data/models/odometer_checks.dart` (`bigOdometerJumpKm = 50000`).
 - [D] `CLAUDE.md` en `main`, §2 y §5.
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 03_features.md § Historial de entradas — E1
+
+Destino: PRD-05
+
+> Las entradas que ya existían no se tocan.
+
+### 03_features.md § Kilometraje — U11
+
+Destino: PRD-05 (y menciones en PRD-08, PRD-12, PRD-13a)
+
+Original (ahora: "son seis: **Historial** (la que se ve al abrir), **Recordatorios**, **Kilometraje**, **Informes**, **Documentos** (U25) y **Ficha**. La cabecera compacta muestra el km actual."):
+
+> - **U11 — Pestañas** de la página del vehículo: en el paso 5 eran tres
+>   (**Historial**, la que se ve al abrir, **Kilometraje** y **Ficha**); el paso
+>   8 añadió **Documentos** (U25), el paso 12 **Informes** y el paso 13a
+>   **Recordatorios**. Hoy son seis: Historial, Recordatorios, Kilometraje,
+>   Informes, Documentos y Ficha. La cabecera compacta sigue mostrando el km
+>   actual.
+
+### 04_maintenance_logic.md § Kilometraje › Cómo funciona hoy (paso 5)
+
+Destino: PRD-05 (migración v3 → v4, `AppDatabase.insertInitialReadings`)
+
+Paréntesis quitado de la viñeta "Lectura inicial":
+
+> (los vehículos anteriores al
+> paso 5 la recibieron en la migración)

@@ -122,3 +122,14 @@ Resultado de cada comprobación: no registrado.
 - [C] `edecf9e:lib/data/backup/backup_service.dart`, `…/shared/constants/app_version.dart`,
   `…/features/backup/pages/backup_page.dart`, `…/pubspec.yaml`.
 - [D] `CLAUDE.md` en `main`, §2 y §5.
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 05_sync_and_storage.md § Exportar / importar: el paquete de copia
+
+Destino: PRD-06 / PRD-09
+
+> Sirve antes de que exista la
+> copia en Google Drive y seguirá sirviendo después, como copia manual.

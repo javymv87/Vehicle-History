@@ -906,7 +906,8 @@ decision, not a refactor.
 ### Maintenance
 - A shared catalogue of maintenance types; each vehicle has its own rules drawn
   from it. Since step 13a that catalogue is the fixed `ReminderKind` list
-  (`Docs/08_recordatorios.md`); an editable catalogue is planned.
+  (`Docs/08_recordatorios.md`); the editable catalogue was discarded
+  (`Docs/plan/01_intake.md`, IN-33).
 - A maintenance type already assigned to a vehicle disappears from that
   vehicle's picker.
 - Intervals may be km-based, time-based, or both. When both are set, **the
@@ -1080,6 +1081,8 @@ Coverage percentage is not a target and must not be used as one.
 - Never proceed to the next step on your own initiative.
 - Prefer editing existing files over creating parallel ones.
 - Keep this file up to date when a technical convention changes.
+- The roadmap (next steps, delivery history, versions) lives only in the
+  planner, `Docs/plan/02_planner.md` (see §12).
 - **Phone test session before the merge** for every step with visible UI:
   the assistant installs the debug build on the owner's phone
   (`fvm flutter run` / `adb`), keeps the logs open, and takes screenshots
@@ -1197,3 +1200,29 @@ package, stored as a `TEXT` primary key.
 - **Enums** are stored as text through a `TypeConverter` with explicit codes,
   never through `Enum.name` or the index, so renaming a Dart value cannot
   change what is on disk.
+
+---
+
+## 12. Planning
+
+`Docs/plan/` holds the planning, in Spanish; `Docs/01–08` (the "base
+document") describe only how the app is **today**, with no step history.
+
+- **Flow: intake → PRD → prompt → PR.** Every request is an `IN-NN` entry
+  in `Docs/plan/01_intake.md`. When it becomes the next step, or has closed
+  decisions, it gets a PRD in `Docs/plan/prd/` (`borrador` → `aprobado`).
+  The Claude Code prompt is written from the approved PRD, archived as is in
+  `Docs/plan/prompts/` and linked from the PRD. One step = one PRD = one
+  prompt = one PR. Templates: `Docs/plan/plantillas/`.
+- **On merge** the PRD becomes `fusionado`, its intake entry `hecho`, and
+  `Docs/plan/02_planner.md` records the PR, version, schema and real hours;
+  `Docs/01–08` are updated in the same PR to describe the app as it now is.
+- **Frozen PRDs.** A merged PRD is never edited. The only additions allowed,
+  at its top, are `> Superado en parte por PRD-YY (reason).` when a later
+  step changes it on purpose, and `> Corregido después por PR #NN (reason).`
+  when a fix corrects it. A fix has no PRD of its own: it is an intake entry
+  linked to its PR and to the PRD it corrects.
+- **Possible defects.** When the code contradicts a recorded decision of
+  the owner (a PRD, the intake), report it and open an intake entry
+  "posible defecto"; it is fixed first and apart, in its own `fix` PR,
+  before the next step.

@@ -127,3 +127,13 @@ corregido en el PR #10 [PR #10]. Otros resultados: no registrado.
 - [PR]: cuerpo del [PR #9](https://github.com/javymv87/Vehicle-History/pull/9); [PR #10]: cuerpo del [PR #10](https://github.com/javymv87/Vehicle-History/pull/10).
 - [G]: commit b3582e3 (diff de `Docs/03` y `Docs/05`).
 - [H]: hechos del owner del 17-12-2026, §8.2 "Octubre de 2026".
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 03_features.md § Pantallas de vehículos y propietarios
+
+Destino: PRD-03
+
+> Primera parte usable de la app (paso 3 de la hoja de ruta).

@@ -1,20 +1,18 @@
 # 08 — Recordatorios
 
-Desde el paso 13a (esquema v11). Este documento es la fuente de verdad de los
-recordatorios: qué son, cómo se guardan, cómo se calcula su estado, qué
-reglas aplica la app y cómo se cargan desde el manual del fabricante. Las
-notificaciones del teléfono son el paso 13b y **no** están aquí.
+Este documento es la fuente de verdad de los recordatorios: qué son, cómo se
+guardan, cómo se calcula su estado, qué reglas aplica la app y cómo se cargan
+desde el manual del fabricante. La app no envía notificaciones del teléfono.
 
 ## Qué es un recordatorio
 
 Un recordatorio es el **criterio de un vehículo** sobre el que el usuario
 quiere que se le avise: un mantenimiento periódico (aceite cada 15.000 km o
 12 meses), un vencimiento legal periódico (revisión cada 24 meses) o una
-**fecha única** (el seguro vence el 31 de marzo). Implementa lo que el doc 02
-y el doc 04 describían como `MaintenanceRule` ("criterio configurado por
-vehículo"), con una simplificación consciente: el catálogo de tipos es una
-**lista fija** en el código (`ReminderKind`, abajo) en lugar de la tabla
-`MaintenanceType` modificable, que sigue prevista para un paso posterior.
+**fecha única** (el seguro vence el 31 de marzo). Implementa el "criterio
+configurado por vehículo" (`MaintenanceRule` en los docs 02 y 04); el
+catálogo de tipos es una **lista fija** en el código (`ReminderKind`,
+abajo).
 
 El recordatorio es **su propia fila**: no son campos de la entrada del
 historial. Una entrada puede **cerrar** un recordatorio (ver "Cerrar"), y el
@@ -37,10 +35,7 @@ El **estado** (vencido, próximo, al día) **nunca se guarda**: se calcula en
 cada lectura con el ancla, el criterio aplicado, el aplazamiento, el aviso
 anticipado y el km actual del vehículo.
 
-## Tablas (esquema v11)
-
-La migración v10 → v11 solo **crea** las dos tablas y sus índices: no toca
-nada más ni escribe en el historial de operaciones.
+## Tablas
 
 ### `reminders`
 
@@ -117,8 +112,7 @@ nombres en los tres idiomas) está en el código y la comprueba un test.
 - Los **frenos por eje** (CLAUDE.md §5) son tipos separados por componente y
   eje (pastillas, discos, zapatas y tambores, delanteros y traseros), cada
   uno con su vencimiento. La regla "el contenedor (disco / tambor) solo
-  existe si existe el que se desgasta" del doc 04 **no** se aplica todavía:
-  queda para el paso del catálogo.
+  existe si existe el que se desgasta" **no** se aplica.
 - **Aplicabilidad:** cada tipo dice a qué tipos de vehículo y de combustible
   se aplica (p. ej. bujías: no diésel ni eléctrico; cadena: motos). Es **solo
   un filtro del selector**, con el interruptor "Mostrar todos": la lista
@@ -130,7 +124,7 @@ nombres en los tres idiomas) está en el código y la comprueba un test.
   no es legal; vencimiento legal o gasto para el grupo legal.
 - **Únicos:** todos menos `other` y `other_document`.
 - Los **documentos del propietario** (permiso de conducir, DNI) **no** son
-  recordatorios en el 13a: llegarán con `OwnerDocument`.
+  recordatorios.
 
 ## El estado
 
@@ -190,7 +184,7 @@ solo lectura), escribe su fila del historial de operaciones y su fila de
   **posterior al vencimiento aplicado** de su eje (nunca al de referencia ni
   a un aplazamiento anterior) y ese eje debe tener vencimiento. Un nuevo
   aplazamiento sustituye al anterior. **Quitar aplazamiento** lo borra.
-- **Aplazamiento sin su eje** (desde la 0.15.1). Un aplazamiento solo tiene
+- **Aplazamiento sin su eje.** Un aplazamiento solo tiene
   sentido mientras su eje tiene vencimiento: el de fecha con un eje de
   tiempo, el de km con un eje de km. "Eje" es siempre el del **criterio en
   uso** (el aplicado con override, la referencia sin él); un recordatorio
@@ -206,12 +200,12 @@ solo lectura), escribe su fila del historial de operaciones y su fila de
     se ve en el historial en la línea de ese mismo cambio ("Criterio
     personalizado · … · «motivo» · aplazamiento hasta el 30 nov 2026
     anulado", o "… hasta 98.000 km anulado"): sale de comparar su foto con
-    la del cambio anterior, sin columnas ni códigos nuevos (esquema v11).
+    la del cambio anterior, sin columnas ni códigos propios.
     La fila `snooze` de antes no se toca: el historial es de solo añadir.
   - **Al calcular:** el estado, la etiqueta **Pospuesto**, la línea
     "Pospuesto hasta…", el menú **Quitar aplazamiento** y el diálogo
     Posponer solo usan el aplazamiento de un eje que existe. Así una fila
-    que quedó incoherente (escrita por la 0.15.0 o anterior, o llegada en
+    que quedó incoherente (escrita por una versión anterior, o llegada en
     un paquete o desde Drive) se lee bien sin migración y sin tocarla; se
     limpia en su próxima escritura de las de arriba.
   - **Aviso antes de guardar:** el diálogo Personalizar y el formulario de
@@ -247,9 +241,8 @@ solo lectura), escribe su fila del historial de operaciones y su fila de
 
 ## Pantallas
 
-Revisadas en la versión 0.13.1 con la regla del doc 07: una tarjeta por
-pregunta, la más importante arriba, sin etiquetas que repitan lo que el valor
-ya dice.
+Siguen la regla del doc 07: una tarjeta por pregunta, la más importante
+arriba, sin etiquetas que repitan lo que el valor ya dice.
 
 - **Inicio → Recordatorios (agenda):** tercer destino, entre Vehículos y
   Propietarios. Lista **solo lo que pide atención**: los vencidos y los
@@ -332,7 +325,7 @@ ya dice.
   y, si el cambio anula un aplazamiento, la línea ámbar de aviso
   ("Aplazamiento sin su eje").
   Restaurar referencia y Eliminar piden confirmación con el mismo tipo de
-  diálogo (desde 0.15.0): "Restaurar referencia" con el botón "Restaurar"
+  diálogo: "Restaurar referencia" con el botón "Restaurar"
   y "Eliminar recordatorio" con el botón "Eliminar", y el título del
   recordatorio en la línea gris. Los campos de estos diálogos llevan borde,
   como los de los formularios.
@@ -345,7 +338,7 @@ ya dice.
   de guardar: el campo es la vía explícita (CLAUDE.md, "keep it manual").
 - **Historial de entradas:** un pequeño icono en la fila de la entrada que
   cerró por última vez un recordatorio vivo.
-- **Detalle de la entrada** (desde 0.14.0): la cabecera muestra, en gris,
+- **Detalle de la entrada:** la cabecera muestra, en gris,
   "Cerró: …" con el recordatorio vivo que la entrada cerró por última vez; al
   tocarlo se abre ese recordatorio.
 

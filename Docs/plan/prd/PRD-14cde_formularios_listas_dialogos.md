@@ -129,3 +129,30 @@ datos en el teléfono) [PR].
   [`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md).
 - [D] `Docs/03_features.md` en el commit `33cbcb3`.
 - [G] `.gitignore` en `main`.
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 03_features.md § Formularios, listas y diálogos (pasos 14c, 14d y 14e)
+
+Destino: PRD-14cde
+
+Introducción original (se queda "**Todos** los formularios, las listas de registros y los diálogos de confirmación siguen los arquetipos de `07_design_and_theming.md` ("Arquetipos"), con el mismo aspecto en toda la app."):
+
+> Desde la versión 0.15.0 **todos** los formularios, las listas de registros y
+> los diálogos de confirmación siguen los arquetipos de
+> `07_design_and_theming.md` ("Arquetipos"), como ya hacían las pantallas de
+> recordatorios. No cambia lo que hace cada pantalla: mismos campos, mismas
+> validaciones, mismos textos y mismas acciones, agrupados y con el mismo
+> aspecto en toda la app.
+
+### 03_features.md § Formularios, listas y diálogos — Listas
+
+Destino: PRD-14cde
+
+Original (ahora: "los datos de una misma línea se unen con " · ". Las listas agrupadas llevan cabeceras de sección."):
+
+> lo que
+> antes ocupaba varias líneas se une con " · ". Las listas agrupadas llevan las
+> cabeceras de sección que ya tenían.

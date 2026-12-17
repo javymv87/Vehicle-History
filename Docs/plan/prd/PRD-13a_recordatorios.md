@@ -151,3 +151,47 @@ ejecutaron: no registrado [P][PR][H §8.2].
   [`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md).
 - [D] `Docs/08_recordatorios.md` en el commit `8dc38b5`.
 - [C] `lib/data/models/reminder_status.dart`, `reminder_kind.dart`, `lib/data/db/reminders_table.dart`.
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 02_data_model.md § Tablas › LogEntry › Recordatorios
+
+Destino: PRD-13a
+
+Original:
+
+> - **Recordatorios:** los campos de recordatorio que se habían previsto en la
+>   entrada se sustituyeron, en el paso 13a, por la tabla `reminders` (doc 08):
+>   `log_entries` no tiene ningún campo de recordatorio. Al guardar una entrada
+>   se puede elegir el recordatorio que cierra; el recordatorio guarda una
+>   copia de su fecha y sus km como ancla y el id de la entrada
+>   (`last_entry_id`, informativo).
+
+Ahora: "**Recordatorios:** `log_entries` no tiene ningún campo de recordatorio; están en la tabla `reminders` (doc 08). Al guardar una entrada…" (resto igual).
+
+### 03_features.md § Recordatorios y notificaciones (introducción)
+
+Destino: PRD-13a / PRD-13b
+
+> Los recordatorios dentro de la app están hechos (paso 13a); las
+> notificaciones del teléfono son el paso 13b.
+
+### 07_design_and_theming.md § Una tarjeta por pregunta
+
+Destino: PRD-13a (rediseño de pantallas 0.13.1)
+
+> Primer uso: el detalle y el
+> formulario de los recordatorios (versión 0.13.1).
+
+(Era la última frase del párrafo, tras "lo secundario (como un historial) va plegado.". Hoy la regla se aplica en toda la app: ficha del vehículo, detalle de entrada, propietario.)
+
+### 08_recordatorios.md § Tablas (esquema v11)
+
+Destino: PRD-13a
+
+> La migración v10 → v11 solo **crea** las dos tablas y sus índices: no toca
+> nada más ni escribe en el historial de operaciones.
+
+(Era el único párrafo bajo el título, antes de "### `reminders`". El título queda como "## Tablas".)

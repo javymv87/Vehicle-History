@@ -126,3 +126,31 @@ entrada del [intake](../01_intake.md).)
   ([`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md), §8.1).
 - Antecedentes: texto literal de `Docs/03_features.md` en `main` a
   17-12-2026 (commit `2b6aebb`).
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 01_concept_overview.md § Qué problema resuelve
+
+Destino: PRD-16
+
+Final del punto "Poder demostrar el historial…" (el informe exportable no existe; queda "Poder **demostrar** el historial de mantenimiento del vehículo — útil para la reventa o el cambio de titularidad."):
+
+> - Poder **demostrar** el historial de mantenimiento del vehículo — útil para la
+>   reventa o el cambio de titularidad — mediante un informe completo
+>   exportable.
+
+Texto quitado: "— mediante un informe completo exportable".
+
+### 01_concept_overview.md § Las secciones de la app
+
+Destino: PRD-16
+
+Punto 6, segunda mitad:
+
+> 6. **Informes** — desde el paso 12, en la ficha de cada vehículo: consumo,
+>    gasto en carburante y distancia frente al tiempo; los informes en PDF
+>    (gastos, por tipo, consumos, general) llegarán después.
+
+Texto quitado: "desde el paso 12, " (va a la tabla) y "; los informes en PDF (gastos, por tipo, consumos, general) llegarán después".

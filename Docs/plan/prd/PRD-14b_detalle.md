@@ -124,3 +124,27 @@ propietario; revisión del owner por número en `review/14b.html` [P][PR][H §8.
 - [H] §8.2 (paso 14) de
   [`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md).
 - [D] `Docs/03_features.md` en el commit `54ba1e9`.
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 03_features.md § Pantallas de detalle (paso 14b)
+
+Destino: PRD-14b
+
+Texto original de la introducción (la parte vigente se queda reescrita sin las marcas; lo quitado es "Desde la versión 0.14.0", "Muestran lo mismo que antes, reordenado;" y "siguen"):
+
+> Desde la versión 0.14.0 la pestaña Ficha del vehículo, el detalle de una
+> entrada y la ficha del propietario siguen el arquetipo de detalle
+> (`07_design_and_theming.md`, "Una tarjeta por pregunta" y "Arquetipos"):
+> una tarjeta por pregunta, la más importante arriba, 20 dp a los lados y
+> entre bloques, y solo los campos rellenos. Muestran lo mismo que antes,
+> reordenado; las acciones siguen en la barra y en su menú ⋮.
+
+### 03_features.md § Pantallas de detalle (paso 14b) — Ficha del vehículo, tarjeta del cuentakilómetros
+
+Destino: PRD-14b
+
+> desde 0.14.0 sin la nota "Solo se cambia desde la pestaña
+> Kilometraje" (decisión del owner en la revisión).

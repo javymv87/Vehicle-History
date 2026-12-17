@@ -116,3 +116,24 @@ ofertas y diálogos, exportar / importar, subida a Drive) superada [PR].
   [`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md).
 - [C] `lib/data/models/units.dart`, `lib/data/models/setting_key.dart`,
   `lib/data/repositories/settings_repository.dart`, `lib/features/settings/widgets/units_section.dart`.
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 02_data_model.md § Tablas › MileageReading › Esquema v9: distancias con decimales
+
+Destino: PRD-11
+
+Original:
+
+> **Esquema v9: distancias con decimales.** Las cuatro columnas de distancia
+> (`mileage_readings.km`, `log_entries.km`, `vehicles.current_odometer_km` y
+> `vehicles.archived_km`) pasaron de `INTEGER` a `REAL` en el paso 11
+> (unidades de medida), para guardar como km exactos un valor escrito en
+> millas (100 mi = 160,9344 km) y devolverlo tal cual. La migración v8 → v9
+> recrea las tres tablas copiando cada fila como está: 85000 pasa a 85000.0 y
+> sigue siendo km; ningún valor cambia. La base de datos sigue sin conocer
+> unidades: siempre km (ver `06_settings_and_i18n.md`).
+
+Ahora: "**Distancias con decimales.** Las cuatro columnas … son `REAL`, para guardar … La base de datos no conoce unidades: siempre km …". La migración v8 → v9 se queda.

@@ -146,3 +146,48 @@ Ninguna registrada.
 - [P] Prompt del paso 13b (10-12-2026), archivado en `../prompts/`.
 - [H §8.1] [H §8.5] Hechos registrados por el owner el 17-12-2026
   ([`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md), §8.1 y §8.5).
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 01_concept_overview.md § Las secciones de la app
+
+Destino: PRD-13b
+
+Punto 5, segunda mitad:
+
+> 5. **Vencimientos / recordatorios** — desde el paso 13a, recordatorios por
+>    vehículo, creados a mano o cargados desde el manual del fabricante (ver
+>    [08](08_recordatorios.md)); las notificaciones llegarán en el paso 13b.
+
+Texto quitado: "desde el paso 13a, " (va a la tabla) y "; las notificaciones llegarán en el paso 13b".
+
+### 03_features.md § Recordatorios y notificaciones — Previsto (13b)
+
+Destino: PRD-13b
+
+> - **Previsto (13b):** los vencimientos **por tiempo** generarán una
+>   **notificación** del teléfono en la fecha prevista (incluso con la app
+>   cerrada), con un enlace directo al recordatorio. Los vencimientos **por km**
+>   no pueden "saltar" solos (la app no conoce los km en tiempo real): se
+>   señalan en la app, con el distintivo y los colores, al abrirla y al
+>   actualizar el cuentakilómetros.
+
+### 04_maintenance_logic.md § Cómo saltan los vencimientos
+
+Destino: PRD-13b
+
+Texto original de la viñeta (ahora: "**Por tiempo**: calculable en el tiempo; la app no genera notificaciones."):
+
+> - **Por tiempo**: calculable en el tiempo → generará una notificación en la
+>   fecha prevista (paso 13b, todavía no).
+
+### 08_recordatorios.md § (introducción, bajo "08 — Recordatorios")
+
+Destino: PRD-13b
+
+> Las
+> notificaciones del teléfono son el paso 13b y **no** están aquí.
+
+Queda en Docs/08: "La app no envía notificaciones del teléfono." (Comprobado: `flutter_local_notifications` no está en `pubspec.yaml`.) El "Desde el paso 13a (esquema v11)." del principio va en la tabla de marcas triviales.

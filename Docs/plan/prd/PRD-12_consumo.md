@@ -143,3 +143,22 @@ unidades imperiales, filtros de Informes, export / import y subida a Drive
   [`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md).
 - [D] `Docs/02`, `03`, `04` y `CLAUDE.md` en el commit `0788128`.
 - [C] `lib/data/models/fuel_consumption.dart`, `report_filter.dart`, `refuel.dart`.
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 03_features.md § Repostajes
+
+Destino: PRD-12
+
+> - Los repostajes anteriores al paso 12 se abren con la cantidad vacía y los
+>   valores por defecto, y se pueden completar.
+
+### 04_maintenance_logic.md § Repostajes y consumos › La cadena de llenos
+
+Destino: PRD-12 (migración v9 → v10, `AppDatabase.fillExistingRefuels`)
+
+> - Los repostajes registrados antes del paso 12 recibieron el carburante
+>   principal del vehículo y "depósito lleno", pero no tienen cantidad: no
+>   forman tramos hasta que el usuario los completa.

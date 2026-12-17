@@ -115,3 +115,25 @@ grande [P]. Resultado: no registrado.
   `main:lib/data/repositories/drift_owner_repository.dart` (`OwnerHasTrashedVehiclesException`).
 - [D] `3ff7334:Docs/05_sync_and_storage.md` ("Borrado físico / limpieza": antes de este paso,
   "para la versión 1 basta con conservarlos").
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 03_features.md § Papelera — U16
+
+Destino: PRD-05b (texto inicial) / PRD-08 (adjuntos) / PRD-13a (recordatorios) / PRD-14cde (cambio de texto en la revisión de la 0.15.0)
+
+Original completo de la parte reescrita (ahora el texto vigente literal del ARB, sin marcas de paso):
+
+>   va con él (desde la revisión de la 0.15.0, "Se moverán a la papelera el
+>   vehículo, … Podrás recuperarlo durante 30 días."; antes): "Se
+>   borrarán el vehículo, sus N entradas y sus M lecturas de km. Podrás
+>   recuperarlo desde la papelera durante 30 días." (cuenta las entradas y
+>   lecturas **no borradas**, con singular y plural). Desde el paso 8, si el
+>   vehículo tiene adjuntos (los suyos más los de sus entradas no borradas),
+>   dice "…, sus M lecturas de km y K adjuntos"; lo mismo la fila de la
+>   papelera y la confirmación de eliminar definitivamente. Desde el paso 13a,
+>   si tiene recordatorios, los tres textos los nombran también ("…, sus M
+>   lecturas de km, K adjuntos y R recordatorios"). Al confirmar, el toast
+>   con Deshacer de siempre.

@@ -129,3 +129,15 @@ escribió con la prueba pendiente; el resultado: no registrado.
   [`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md).
 - [C] `lib/data/drive/drive_config.dart` (`driveKeptCopies = 3`),
   `lib/data/drive/drive_auto_backup.dart`, `lib/data/models/setting_key.dart`.
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 05_sync_and_storage.md § Versión: sello local, propiedades de la copia y último punto en común
+
+Destino: PRD-09
+
+Final de frase quitado (ahora: "No hay un contador de versiones."); registra que el control de versión del paso 9 no cambió el esquema:
+
+> ni cambio de esquema.

@@ -128,3 +128,40 @@ run-as`, modo oscuro, idiomas y texto grande) [P]. El PR lista lo cambiado tras 
   `lib/features/vehicles/controllers/vehicle_tab_controller.dart` en `6c5c409`.
 - Fix posterior: [`../prompts/FIX_0.8.1_last_modified_at.md`](../prompts/FIX_0.8.1_last_modified_at.md),
   PR [#18](https://github.com/javymv87/Vehicle-History/pull/18).
+
+## Anexo — texto mudado desde Docs/ (17-12-2026)
+
+Texto que estaba en `Docs/` y salió de allí el 17-12-2026, al dejar `Docs/` como estado actual puro. Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### 03_features.md § Adjuntos — U25
+
+Destino: PRD-08 / PRD-12
+
+Original (ahora: "pestaña **Documentos**, entre Informes y Ficha (`?tab=documents`; orden de las pestañas en U11)."):
+
+> - **U25 — Página del vehículo:** pestaña nueva **Documentos** después de
+>   Kilometraje (Historial, Kilometraje, Documentos, Ficha; `?tab=documents`;
+>   desde el paso 12, Informes va entre Kilometraje y Documentos).
+
+### 05_sync_and_storage.md § Exportar / importar: el paquete de copia › Formato del paquete (carpeta `attachments/`)
+
+Destino: PRD-08
+
+Texto original (ahora: "Un paquete con `attachments/` vacía también se importa."):
+
+> El formato sigue siendo el 1:
+>   un paquete del paso 6 (con `attachments/` vacía) se sigue importando.
+
+### 05_sync_and_storage.md § Exportar / importar: el paquete de copia › Formato del paquete (`last_modified_at` y compatibilidad)
+
+Destino: PRD-08 (fix 8b, 0.8.1: el sello pasa a incluir adjuntos y filas `purge`); PRD-08 y PRD-13a (recuentos opcionales); PRD-09 (control de versión)
+
+Texto original (ahora: "Es la base del control de versión. Si faltan `counts.attachments` y `attachments_bytes`, se leen como 0; si falta `counts.reminders`, se lee como 0. Un paquete de esquema 11 debe tener las tablas `reminders` y `reminder_changes`."):
+
+> Es la base del control de versión del paso 9; un paquete
+>   anterior a la 0.8.1 lleva el valor antiguo, solo de las cuatro tablas
+>   principales, y se sigue leyendo igual. En un paquete anterior al
+>   paso 8 faltan `counts.attachments` y `attachments_bytes`: se leen como 0;
+>   en uno anterior al paso 13a falta `counts.reminders`: se lee como 0. El
+>   formato sigue siendo el 1, y un paquete de esquema 11 debe tener las tablas
+>   `reminders` y `reminder_changes`.
