@@ -419,7 +419,9 @@ app en el teléfono. Solo Android; en otras plataformas no se programa nada.
 - **Texto**, en el idioma de la app y **fijado al programar**: el título es
   el del recordatorio; el cuerpo, el vehículo y el estado ("Fiat Punto ·
   FS548KS · Vence el 3 ene 2027" o "… · Vence hoy"). Un solo canal,
-  **Recordatorios**, con la importancia por defecto. El icono es el coche.
+  **Recordatorios**, con la importancia por defecto. El icono pequeño de
+  la notificación es el coche; los teléfonos que dibujan el icono de la app
+  en la barra de estado y en el panel (MIUI) muestran ese en su lugar.
 - **Al tocarla** se abre el detalle de su recordatorio, también si la app
   estaba cerrada; si el recordatorio ya no existe o su vehículo está en la
   papelera, se abre la agenda Recordatorios.
@@ -433,10 +435,11 @@ app en el teléfono. Solo Android; en otras plataformas no se programa nada.
   una importación o una restauración de Drive, y al cambiar el aviso
   general, el idioma, el interruptor o la hora. Si nada de lo programado ha
   cambiado, no se toca nada. Al arrancar espera a conocer el idioma
-  guardado, para no programar ni un instante en el idioma del teléfono. Un fallo al resincronizar **nunca rompe la
-  escritura** que lo causó: se registra y se reintenta en la siguiente
-  resincronización. Al reiniciar el teléfono, las pendientes se vuelven a
-  programar solas (receptor de arranque), sin abrir la app.
+  guardado, para no programar ni un instante en el idioma del teléfono. Un
+  fallo al resincronizar **nunca rompe la escritura** que lo causó: se
+  registra y se reintenta en la siguiente resincronización. Al reiniciar el
+  teléfono, las pendientes se vuelven a programar solas (receptor de
+  arranque), sin abrir la app, después del primer desbloqueo.
 - **Permiso:** se pide **una sola vez** por teléfono y solo cuando hace
   falta (interruptor activo y al menos una notificación que programar):
   primero un diálogo que lo explica ("Permitir notificaciones") y después el
@@ -454,11 +457,18 @@ app en el teléfono. Solo Android; en otras plataformas no se programa nada.
     notificaciones cuando la app lleva mucho tiempo cerrada (en MIUI: sin
     "Inicio automático", o con el ahorro de batería restringido para la
     app). Al abrir la app todo se recalcula y la agenda muestra lo vencido.
+  - **Suspensión por inactividad de Android:** tras meses sin abrir la app,
+    el sistema puede retirarle el permiso de notificaciones y dejar de
+    entregar los avisos. En MIUI se evita desmarcando "Sospendi l'attività
+    dell'app se inutilizzata" en la ficha de la app, en los ajustes del
+    teléfono.
   - No hay servicio en primer plano ni trabajo en segundo plano: la app
     solo programa mientras está abierta.
 - **Solo en versiones de depuración:** la fila "Probar notificación" de
   Ajustes programa otra vez la primera del plan a un minuto, por el mismo
-  canal, para comprobar el camino completo sin esperar al día.
+  canal y con su mismo texto, para comprobar el camino completo sin esperar
+  al día. Como la primera del plan suele ser la del día del vencimiento, la
+  prueba dice "Vence hoy" aunque el recordatorio venza otro día.
 
 ## Carga desde el manual (procedimiento)
 
