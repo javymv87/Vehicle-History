@@ -51,9 +51,11 @@ void main() {
   late FakeDeviceTimeZone timeZone;
   late LocalNotificationScheduler scheduler;
 
-  /// The phone's clock: 17 Dec 2030, 08:00 (the plugin itself refuses a date
-  /// that is not ahead of the real clock, so the tests live in the future).
-  final now = DateTime(2030, 12, 17, 8);
+  /// The phone's clock: 17 Dec 2030, 08:00 in Rome, the phone's zone here
+  /// (the plugin itself refuses a date that is not ahead of the real clock,
+  /// so the tests live in the future). An instant in UTC, so the tests do
+  /// not depend on the zone of the machine that runs them.
+  final now = DateTime.utc(2030, 12, 17, 7);
 
   setUp(() {
     AndroidFlutterLocalNotificationsPlugin.registerWith();
