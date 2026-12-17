@@ -33,6 +33,33 @@ final notificationRemindersProvider =
   return ref.watch(reminderRepositoryProvider).watchActiveAcrossVehicles();
 });
 
+/// The language the app is set to, for the notification texts: its code, or
+/// `null` for the device language.
+///
+/// The resync waits for it: at start the app shows the device language for
+/// an instant, until the stored one is read, and notifications scheduled
+/// then would carry texts in the wrong language. Unlike
+/// `languageSettingProvider` it also has a value after a read failure (the
+/// device language, which is what the app then shows), so "not read yet"
+/// never lasts.
+final notificationLanguageProvider = StreamProvider<String?>((ref) {
+  if (ref.watch(databaseReadyProvider) is! AsyncData) {
+    return const Stream.empty();
+  }
+  return ref
+      .watch(settingsRepositoryProvider)
+      .watchLanguage()
+      .map<String?>((language) => language.languageCode)
+      .transform(
+    StreamTransformer.fromHandlers(
+      handleError: (error, stackTrace, sink) {
+        debugPrint('Reading the language failed, using the device one: $error');
+        sink.add(null);
+      },
+    ),
+  );
+});
+
 /// What the app shows about the reminder notifications.
 class ReminderNotificationsState {
   /// Creates the state; the default is "nothing known yet".
@@ -126,7 +153,8 @@ class ReminderNotificationsController
     ref
       ..listen(notificationRemindersProvider, (_, __) => _requestSync())
       ..listen(reminderLeadProvider, (_, __) => _requestSync())
-      ..listen(notificationSettingsProvider, (_, __) => _requestSync());
+      ..listen(notificationSettingsProvider, (_, __) => _requestSync())
+      ..listen(notificationLanguageProvider, (_, __) => _requestSync());
     return const ReminderNotificationsState();
   }
 
@@ -267,13 +295,24 @@ class ReminderNotificationsController
   }
 
   /// One resync: derives the plan and makes the pending notifications
-  /// equal to it. Waits until the texts, the reminders and the settings
-  /// are known.
+  /// equal to it. Waits until the texts, the reminders, the settings and
+  /// the stored language are known, and the texts are in that language.
   Future<void> _sync() async {
     final texts = _texts;
     final reminders = ref.read(notificationRemindersProvider).value;
     final settings = ref.read(notificationSettingsProvider).value;
-    if (texts == null || reminders == null || settings == null) return;
+    final language = ref.read(notificationLanguageProvider);
+    if (texts == null ||
+        reminders == null ||
+        settings == null ||
+        !language.hasValue) {
+      return;
+    }
+    // The texts in hand are still in the device language while the app is
+    // switching to the stored one: the host gives the right ones in the
+    // next frame, and that call resyncs.
+    final wanted = language.value;
+    if (wanted != null && wanted != _language) return;
     final lead = ref.read(reminderLeadProvider).value ?? const ReminderLead();
     final now = ref.read(notificationClockProvider)();
     final plan = settings.enabled

@@ -432,7 +432,8 @@ app en el teléfono. Solo Android; en otras plataformas no se programa nada.
   reactivar, mover a la papelera, restaurar o eliminar un vehículo, tras
   una importación o una restauración de Drive, y al cambiar el aviso
   general, el idioma, el interruptor o la hora. Si nada de lo programado ha
-  cambiado, no se toca nada. Un fallo al resincronizar **nunca rompe la
+  cambiado, no se toca nada. Al arrancar espera a conocer el idioma
+  guardado, para no programar ni un instante en el idioma del teléfono. Un fallo al resincronizar **nunca rompe la
   escritura** que lo causó: se registra y se reintenta en la siguiente
   resincronización. Al reiniciar el teléfono, las pendientes se vuelven a
   programar solas (receptor de arranque), sin abrir la app.
@@ -446,8 +447,9 @@ app en el teléfono. Solo Android; en otras plataformas no se programa nada.
 - **Límites:**
   - Los vencimientos por km no notifican.
   - La hora **no es exacta**: la app no pide el permiso de alarma exacta,
-    así que el sistema puede retrasar la notificación (minutos; más con el
-    teléfono en reposo). Basta la precisión de un día.
+    así que el sistema la entrega dentro de una ventana que empieza a la
+    hora elegida y dura hasta una hora (más con el teléfono en reposo).
+    Basta la precisión de un día.
   - El ahorro de batería del fabricante puede retrasar o impedir las
     notificaciones cuando la app lleva mucho tiempo cerrada (en MIUI: sin
     "Inicio automático", o con el ahorro de batería restringido para la

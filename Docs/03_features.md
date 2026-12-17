@@ -594,8 +594,9 @@ procedimiento de carga desde el manual: `08_recordatorios.md`.
   como mucho dos veces por recordatorio (el día del aviso anticipado y el
   día del vencimiento), a la hora elegida en Ajustes (09:00 por defecto).
   Los vencimientos por km no notifican: se resaltan en la app. Al tocar la
-  notificación se abre el recordatorio. La hora no es exacta y el ahorro de
-  batería del teléfono puede retrasarla.
+  notificación se abre el recordatorio. La hora no es exacta (puede llegar
+  hasta una hora después) y el ahorro de batería del teléfono puede
+  retrasarla más.
 - **Permiso:** la app lo pide una sola vez, con un diálogo que lo explica
   antes del del sistema, y solo cuando hay algo que notificar. Sin permiso
   nada falla: Ajustes dice "Bloqueadas en los ajustes del teléfono" y lleva

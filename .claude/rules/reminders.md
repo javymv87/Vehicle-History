@@ -74,7 +74,9 @@ moved from the old `CLAUDE.md` §2 ("Drift and schema migrations",
   (kept alive) is the **only** resync point: it listens to the reminders,
   the lead and the settings, the `ReminderNotificationsHost` widget
   (`app.dart`) gives it the language, the start and the resume, and a
-  resync replaces only the pending notifications through the
+  resync (which waits for the stored language, `notificationLanguageProvider`,
+  so nothing is scheduled in the device language at start) replaces only
+  the pending notifications through the
   `NotificationScheduler` interface (`lib/data/notifications/`:
   `LocalNotificationScheduler` on Android, `NoopNotificationScheduler`
   elsewhere, `FakeNotificationScheduler` in tests). No screen or repository

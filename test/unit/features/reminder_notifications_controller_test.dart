@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:vehicle_history/data/data_providers.dart';
 import 'package:vehicle_history/data/db/app_database.dart';
+import 'package:vehicle_history/data/models/app_preferences.dart';
 import 'package:vehicle_history/data/models/archive_reason.dart';
 import 'package:vehicle_history/data/models/calendar_date.dart';
 import 'package:vehicle_history/data/models/fuel_type.dart';
@@ -13,6 +14,7 @@ import 'package:vehicle_history/data/models/reminder_kind.dart';
 import 'package:vehicle_history/data/models/setting_key.dart';
 import 'package:vehicle_history/data/models/vehicle.dart';
 import 'package:vehicle_history/data/models/vehicle_kind.dart';
+import 'package:vehicle_history/data/repositories/settings_repository.dart';
 import 'package:vehicle_history/features/reminders/controllers/reminder_notifications_controller.dart';
 import 'package:vehicle_history/features/reminders/widgets/reminder_notification_texts.dart';
 import 'package:vehicle_history/features/settings/controllers/settings_controller.dart';
@@ -149,6 +151,28 @@ void main() {
       useLanguage('en');
       await settle();
       expect(pending(), ['due@2027-03-31 09:00']);
+    });
+
+    test(
+        'waits for the texts of the stored language: never an instant in '
+        'the device language', () async {
+      await container
+          .read(settingsRepositoryProvider)
+          .writeLanguage(AppLanguage.spanish);
+      await addOneShot(const CalendarDate(2027, 3, 31));
+      // At start the app still shows the device language (English here).
+      await start();
+      expect(scheduler.replacements, isEmpty);
+
+      // The app has switched to the stored language.
+      useLanguage('es');
+      await settle();
+      expect(scheduler.replacements, hasLength(1));
+      expect(scheduler.channelName, 'Recordatorios');
+      expect(
+        scheduler.pendingPlan.single.body,
+        'Fiat Punto · FS548KS · Vence hoy',
+      );
     });
 
     test('after every reminder write', () async {
