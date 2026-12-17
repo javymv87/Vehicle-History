@@ -2,15 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | `aprobado (Pass 0 hecho)` |
-| Fecha | 10-12-2026 (Pass 0 aprobado) |
+| Estado | `fusionado` |
+| Fecha | 10-12-2026 (Pass 0 aprobado) · 17-12-2026 (fusionado) |
 | Paso | 13b |
 | Versión | `0.16.0+22` |
 | Esquema | v11, sin cambios (sin migración, sin tabla ni columna nueva) |
-| PR | — (pendiente) |
+| PR | [#33](https://github.com/javymv87/Vehicle-History/pull/33) |
 | Rama | `feature/local-notifications` |
-| Fuente original | [`../prompts/P13b_FEAT_local_notifications.md`](../prompts/P13b_FEAT_local_notifications.md) (prompt con el que se hizo el Pass 0) |
-| Horas | est. no registrado / real — |
+| Fuente original | [`../prompts/P13b_FEAT_local_notifications.md`](../prompts/P13b_FEAT_local_notifications.md) (prompt con el que se hizo el Pass 0) · [`../prompts/P13b_FEAT_local_notifications_impl.md`](../prompts/P13b_FEAT_local_notifications_impl.md) (prompt de implementación) |
+| Horas | est. no registrado / real ≈ 6 h (duración de la ejecución de Claude Code el 17-12-2026, del primer commit a la fusión; no son horas del owner) |
 
 ## Problema / objetivo
 
@@ -118,9 +118,98 @@ el teléfono limpio.
 En MIUI hacen falta **Inicio automático** y **batería sin restricciones**
 para que las notificaciones lleguen con la app cerrada. [H §8.5]
 
+### Resultado (17-12-2026)
+
+Xiaomi 22101316G (Android 14, HyperOS 2), `0.16.0+22` instalada sobre la
+`0.15.1+21` sin desinstalar, datos intactos. Antes de probar con la app
+cerrada se activaron Inicio automático, batería "Nessuna restrizione" y la
+lista blanca de Doze; por decisión del owner se quedan activados. [I]
+
+| Comprobación | Resultado |
+| --- | --- |
+| Recordatorio solo de km y recordatorio ya vencido | No piden permiso ni programan nada |
+| Diálogo de permiso | Sale una sola vez (al guardar el primer recordatorio programable), en claro y en oscuro, y después el del sistema |
+| Ajustes: activadas, apagadas, bloqueadas | Las tres variantes, en claro y en oscuro; al volver de los ajustes del sistema con el permiso dado desaparece "Bloqueadas" y se programa todo |
+| Pendientes contra el plan | 3 planificadas, 3 pendientes y 3 alarmas en `dumpsys alarm` (18, 19 y 22 de diciembre, 09:00) |
+| "Probar notificación" con la app cerrada (deslizada, proceso muerto) | Llega y abre el detalle del recordatorio |
+| "Probar notificación" con la app en segundo plano | Llega y abre el detalle sobre la pantalla en que estaba; Atrás vuelve a ella |
+| Cambio de hora | Las alarmas pasan a las 18:00 y vuelven a las 09:00 |
+| Cambio de idioma | Los textos pendientes pasan a italiano y vuelven a español |
+| Borrado de un recordatorio | Desaparecen sus dos notificaciones |
+| Reinicio del teléfono | La alarma pendiente se restaura sola tras el primer desbloqueo, sin abrir la app |
+
+- **Prueba del owner, con el dedo (17-12-2026):** la notificación de prueba
+  llegó con la app cerrada y al tocarla abrió el detalle de su recordatorio
+  al primer toque. (Por `adb`, el primer toque simulado sobre la
+  notificación no entraba y el segundo sí.) [I]
+- **Icono (D12):** la notificación entregada lleva como icono pequeño el
+  recurso `ic_stat_directions_car` (`dumpsys notification`), pero en este
+  teléfono no se ve: MIUI dibuja el icono de la app, hoy el de Flutter por
+  defecto, en la barra de estado y en el panel. Ver
+  [IN-54](../01_intake.md#in-54). [I]
+- El teléfono quedó sin recordatorios de prueba, sin alarmas y con sus
+  ajustes como estaban. [I]
+
 ## Desviaciones durante la implementación
 
-Pendiente: el paso no se ha implementado.
+Todas de la implementación del 17-12-2026. [I]
+
+- **Dependencia `timezone` 0.11.2** añadida como dependencia directa: es la
+  base de datos de zonas que necesita el plugin; la zona del teléfono sale
+  del canal nativo, como dice D19.
+- **Hora en 24 h** en los tres idiomas, en la fila de Ajustes y en el
+  selector (con el formato del idioma: "9:00" en español, "09:00" en
+  italiano e inglés).
+- **"Bloqueadas en los ajustes del teléfono"** solo aparece después de
+  haber respondido a la pregunta del permiso (D16 no lo precisaba).
+- **Estado bloqueado en ámbar**, con icono y texto, y al tocarlo abre los
+  ajustes de notificaciones de la app en el sistema.
+- **"Probar notificación" responde con un mensaje**: "en un minuto
+  aproximadamente" o "nada que probar" (sin pendientes o sin permiso).
+- **"Probar notificación" (solo debug, D17) no tiene texto propio:** repite
+  la primera notificación pendiente del plan tal cual. Como esa suele ser
+  la del día del vencimiento, la prueba dice "Vence hoy" aunque el
+  recordatorio venza otro día (y diría "Vence el …" si la primera pendiente
+  fuese el aviso de "próximo").
+- **Defecto encontrado y corregido en el Pass 5:** en el arranque en frío
+  la app programaba las notificaciones un instante con los textos en el
+  idioma del teléfono (italiano) antes de reprogramarlas en el idioma de la
+  app (español). La resincronización espera ahora a leer el idioma guardado
+  (`notificationLanguageProvider`), con su prueba.
+- D9: un fallo de resincronización se reintenta en la **siguiente
+  resincronización**, no solo en el siguiente arranque.
+- D14: los ids son la posición en el plan **saltando los que están visibles
+  en la bandeja** (consecuencia de D3); la notificación de prueba usa un id
+  aparte.
+- Los km tampoco **quitan** un aviso: un recordatorio ya vencido por km con
+  fecha futura sigue avisando de su fecha (D1 solo decía que no añaden).
+- Cancelar el diálogo explicativo también cuenta como "ya preguntado"
+  (D16).
+- El aviso de "vence hoy" se omite si la hora del aviso ya pasó (D7), y el
+  programador descarta además cualquier instante que no sea futuro.
+- La resincronización no toca nada cuando el plan, la zona horaria y el
+  nombre del canal son iguales a los de la última vez.
+- El planificador es puro y vive en `data/models` con una interfaz de
+  textos; la implementación con l10n está en `features/reminders/widgets`.
+  Fuera de Android se usa un programador vacío.
+
+### Limitaciones conocidas
+
+- **Suspensión por inactividad de Android:** tras meses sin abrir la app,
+  el sistema puede retirarle el permiso de notificaciones y dejar de
+  entregar los avisos. En MIUI se evita desmarcando "Sospendi l'attività
+  dell'app se inutilizzata" en la ficha de la app (el owner lo desmarcó a
+  mano el 17-12-2026). Está en `Docs/08`, "Notificaciones", límites.
+- **La hora no es exacta (D8):** medido en el teléfono, Android da a cada
+  alarma una ventana de hasta una hora (el aviso de las 09:00 puede llegar
+  entre las 09:00 y las 10:00); `Docs/08` y `Docs/03` lo dicen así.
+- **Reinicio:** las pendientes se restauran tras el primer desbloqueo del
+  teléfono, no antes.
+- **No verificado:** el comportamiento tras días con la app cerrada (solo
+  se probaron minutos) y la política real del ahorro de batería de MIUI,
+  que no se puede leer por `adb`.
+- **Icono:** en MIUI las notificaciones muestran el icono de la app, que es
+  el de Flutter por defecto ([IN-54](../01_intake.md#in-54)).
 
 ## Preguntas abiertas
 
@@ -144,6 +233,10 @@ Ninguna registrada.
 ## Fuentes
 
 - [P] Prompt del paso 13b (10-12-2026), archivado en `../prompts/`.
+- [I] Implementación del 17-12-2026: el
+  [prompt de implementación](../prompts/P13b_FEAT_local_notifications_impl.md),
+  el informe final de su Pass 5 y los mensajes del owner durante la prueba
+  en el teléfono.
 - [H §8.1] [H §8.5] Hechos registrados por el owner el 17-12-2026
   ([`../prompts/DOCS_2026-12-17_planning_structure.md`](../prompts/DOCS_2026-12-17_planning_structure.md), §8.1 y §8.5).
 

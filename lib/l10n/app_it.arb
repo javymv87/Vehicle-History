@@ -772,5 +772,20 @@
   "reminderSnoozeDateCancelled": "rinvio al {date} annullato",
   "reminderSnoozeDistanceCancelled": "rinvio a {distance} annullato",
   "reminderSnoozeDateDropWarning": "Posticipato al {date}. Togliendo il tempo si annulla il rinvio.",
-  "reminderSnoozeDistanceDropWarning": "Posticipato a {distance}. Togliendo il limite di {unit} si annulla il rinvio."
+  "reminderSnoozeDistanceDropWarning": "Posticipato a {distance}. Togliendo il limite di {unit} si annulla il rinvio.",
+  "notificationChannelName": "Promemoria",
+  "notificationChannelDescription": "Promemoria che arrivano alla loro data",
+  "notificationDueToday": "Scade oggi",
+  "notificationDueOn": "Scade il {date}",
+  "notificationPermissionTitle": "Consenti notifiche",
+  "notificationPermissionMessage": "L'app ti avviserà quando un promemoria arriva alla sua data, anche se è chiusa. Il telefono ti chiederà ora il permesso.",
+  "notificationPermissionAllow": "Consenti",
+  "settingsNotifications": "Notifiche",
+  "settingsNotificationsHelp": "Avvisano solo i promemoria che scadono per data; quelli che scadono per distanza si vedono nell'app.",
+  "settingsNotificationTime": "Ora dell'avviso",
+  "settingsNotificationsBlocked": "Bloccate nelle impostazioni del telefono",
+  "settingsNotificationsOpenSettings": "Apri le impostazioni del telefono",
+  "settingsNotificationTest": "Prova notifica",
+  "settingsNotificationTestScheduled": "Notifica di prova tra circa un minuto",
+  "settingsNotificationTestUnavailable": "Niente da provare: nessuna notifica in attesa"
 }

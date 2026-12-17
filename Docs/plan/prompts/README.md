@@ -47,6 +47,7 @@ es un identificador público de la app y se deja.
 | [FIX_0.15.1_snooze_without_axis.md](FIX_0.15.1_snooze_without_axis.md) | Fix aplazamiento sin eje (PR #30) | 10-12-2026 | [IN-44](../01_intake.md#in-44) |
 | [DOCS_2026-12-17_planning_structure.md](DOCS_2026-12-17_planning_structure.md) | Esta estructura de planificación | 17-12-2026 | [IN-46](../01_intake.md#in-46) |
 | [CHORE_2026-12-17_slim_claude_md.md](CHORE_2026-12-17_slim_claude_md.md) | Chore: adelgazar `CLAUDE.md` en reglas por rutas | 17-12-2026 | [IN-53](../01_intake.md#in-53) |
+| [P13b_FEAT_local_notifications_impl.md](P13b_FEAT_local_notifications_impl.md) | Paso 13b: notificaciones (prompt de implementación) | 17-12-2026 | [PRD-13b](../prd/PRD-13b_notificaciones.md) |
 
 Sin prompt original: la fundación de julio de 2026 (commits iniciales y PR
 #1–#5), el fix de la lista vacía (PR #10) y el fix 0.14.1 (PR #28), que se

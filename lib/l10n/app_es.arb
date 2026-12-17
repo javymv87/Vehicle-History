@@ -772,5 +772,20 @@
   "reminderSnoozeDateCancelled": "aplazamiento hasta el {date} anulado",
   "reminderSnoozeDistanceCancelled": "aplazamiento hasta {distance} anulado",
   "reminderSnoozeDateDropWarning": "Pospuesto hasta el {date}. Al quitar el tiempo se anula el aplazamiento.",
-  "reminderSnoozeDistanceDropWarning": "Pospuesto hasta {distance}. Al quitar el límite de {unit} se anula el aplazamiento."
+  "reminderSnoozeDistanceDropWarning": "Pospuesto hasta {distance}. Al quitar el límite de {unit} se anula el aplazamiento.",
+  "notificationChannelName": "Recordatorios",
+  "notificationChannelDescription": "Recordatorios que llegan a su fecha",
+  "notificationDueToday": "Vence hoy",
+  "notificationDueOn": "Vence el {date}",
+  "notificationPermissionTitle": "Permitir notificaciones",
+  "notificationPermissionMessage": "La app te avisará cuando un recordatorio llegue a su fecha, aunque esté cerrada. El teléfono te pedirá permiso ahora.",
+  "notificationPermissionAllow": "Permitir",
+  "settingsNotifications": "Notificaciones",
+  "settingsNotificationsHelp": "Solo avisan los recordatorios que vencen por fecha; los que vencen por distancia se ven en la app.",
+  "settingsNotificationTime": "Hora del aviso",
+  "settingsNotificationsBlocked": "Bloqueadas en los ajustes del teléfono",
+  "settingsNotificationsOpenSettings": "Abrir los ajustes del teléfono",
+  "settingsNotificationTest": "Probar notificación",
+  "settingsNotificationTestScheduled": "Notificación de prueba en un minuto aproximadamente",
+  "settingsNotificationTestUnavailable": "Nada que probar: no hay ninguna notificación pendiente"
 }

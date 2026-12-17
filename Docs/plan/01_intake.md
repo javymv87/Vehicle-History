@@ -376,8 +376,8 @@ El orden de los próximos pasos está en el [planner](02_planner.md).
 
 - **Fecha:** 10-12-2026
 - **Pedido:** una notificación del teléfono cuando un recordatorio llega a su fecha, con la app cerrada, que abre el recordatorio.
-- **Estado:** PRD aprobado (Pass 0 hecho)
-- **Enlace:** [PRD-13b](prd/PRD-13b_notificaciones.md) · [prompt](prompts/P13b_FEAT_local_notifications.md)
+- **Estado:** hecho
+- **Enlace:** [PRD-13b](prd/PRD-13b_notificaciones.md) · [PR #33](https://github.com/javymv87/Vehicle-History/pull/33) (`0.16.0+22`) · [prompt del Pass 0](prompts/P13b_FEAT_local_notifications.md) · [prompt de implementación](prompts/P13b_FEAT_local_notifications_impl.md)
 
 <a id="in-44"></a>
 ### IN-44 — Fix: aplazamiento sin su eje (0.15.1)
@@ -463,6 +463,15 @@ El orden de los próximos pasos está en el [planner](02_planner.md).
 - **Estado:** hecho
 - **Enlace:** [PR #32](https://github.com/javymv87/Vehicle-History/pull/32) · [prompt](prompts/CHORE_2026-12-17_slim_claude_md.md)
 - **Notas:** chore de solo documentación, sin PRD; sin prueba en el teléfono por excepción declarada por el owner el 17-12-2026. `CLAUDE.md` pasó de 1.228 a 302 líneas; doce archivos en `.claude/rules/`.
+
+<a id="in-54"></a>
+### IN-54 — Icono propio de la app
+
+- **Fecha:** 17-12-2026
+- **Pedido:** icono propio de la app (hoy usa el de Flutter por defecto).
+- **Estado:** pendiente sin PRD
+- **Enlace:** [PRD-13b](prd/PRD-13b_notificaciones.md) ("Limitaciones conocidas")
+- **Notas:** pedido por el owner al cerrar el 13b. En MIUI las notificaciones muestran el icono de la app, no el icono pequeño del coche, en la barra de estado y en el panel.
 
 ## Anexo — texto mudado desde Docs/ (17-12-2026)
 

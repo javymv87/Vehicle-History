@@ -82,6 +82,23 @@ enum SettingKey {
   /// data): `true` or `false`; absent means `false`.
   driveMobileData('drive_mobile_data', SettingScope.device),
 
+  /// Whether the app schedules the reminder notifications: `true` or
+  /// `false`; absent or unknown means `true`. Belongs to this phone, like
+  /// [driveMobileData]: an import keeps the phone's value
+  /// (`Docs/08_recordatorios.md`, "Notificaciones").
+  notificationsEnabled('notifications_enabled', SettingScope.device),
+
+  /// The time of day of the reminder notifications: `HH:mm` on a 24-hour
+  /// clock (`NotificationTime`); absent or unknown means `09:00`.
+  notificationTime('notification_time', SettingScope.device),
+
+  /// Whether the notification permission was already asked on this phone
+  /// (`true`; absent means not yet): it is asked once.
+  notificationPermissionAsked(
+    'notification_permission_asked',
+    SettingScope.device,
+  ),
+
   /// The local version stamp (`BackupDao.lastModifiedAt`, ISO-8601 UTC, or
   /// `none` for an empty database) at the last common point; absent when
   /// there is none.
@@ -115,5 +132,12 @@ enum SettingKey {
     unitTemperature,
     unitPressure,
     unitConsumption,
+  ];
+
+  /// The three notification keys, read together as `NotificationSettings`.
+  static const List<SettingKey> notificationKeys = [
+    notificationsEnabled,
+    notificationTime,
+    notificationPermissionAsked,
   ];
 }

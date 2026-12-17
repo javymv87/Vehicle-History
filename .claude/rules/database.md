@@ -112,11 +112,13 @@ Settled for the database (schema v11: `owners`, `vehicles`, `audit_log`,
   `value` nullable text, `updated_at` UTC), with no `deleted` flag and no
   audit rows. Keys are `SettingKey` values with explicit codes
   (`last_export_at`, `language`, `theme`, the `drive_…` keys, the five
-  `unit_…` keys and `reminder_lead_days` / `reminder_lead_km` of
-  `Docs/06_settings_and_i18n.md`). Each key has a `SettingScope`
+  `unit_…` keys, `reminder_lead_days` / `reminder_lead_km` and the three
+  notification keys of `Docs/06_settings_and_i18n.md`). Each key has a `SettingScope`
   that decides what **every import** does with it: `shared` comes from the
   package, `device` (`drive_account`, `drive_auth_mode`,
-  `drive_device_id`, `drive_mobile_data`) keeps the phone's value,
+  `drive_device_id`, `drive_mobile_data`, `notifications_enabled`,
+  `notification_time`, `notification_permission_asked`) keeps the phone's
+  value,
   `syncPoint`
   (`drive_sync_*`) is cleared (`BackupService._openImported`); the
   `unit_…` and `reminder_lead_…` keys are `shared` like `language` and
@@ -126,7 +128,9 @@ Settled for the database (schema v11: `owners`, `vehicles`, `audit_log`,
   `writeLanguage`, `watchThemeMode` / `writeThemeMode`,
   `watchUnitPreferences` / `writeUnitPreferences`, one `write…Unit` per
   quantity, and `watchReminderLead` / `writeReminderLeadDays` /
-  `writeReminderLeadKm`). `language` and `theme` hold the
+  `writeReminderLeadKm`, `watchNotificationSettings` /
+  `writeNotificationsEnabled` / `writeNotificationTime` /
+  `writeNotificationPermissionAsked`). `language` and `theme` hold the
   stable codes of `AppLanguage` (`system`, `it`, `es`, `en`) and
   `AppThemeMode` (`system`, `light`, `dark`, named so because `AppTheme`
   holds the themes), `lib/data/models/app_preferences.dart`; absent or

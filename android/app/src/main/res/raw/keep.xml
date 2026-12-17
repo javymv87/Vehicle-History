@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification icon is only named from Dart, so the resource shrinker
+     of a release build would drop it and the notifications would fail to
+     show (flutter_local_notifications README, "Release build
+     configuration"). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_directions_car" />

@@ -542,6 +542,8 @@ la tabla clave / valor `settings`, descrita en `06_settings_and_i18n.md`.
 - Idioma (IT / ES / EN) y tema (Sistema / Claro / Oscuro)
 - Las cinco unidades de medida
 - El aviso anticipado de los recordatorios, en días y en km
+- Las notificaciones de los recordatorios, propias de cada teléfono:
+  activadas o no, la hora del aviso y si el permiso ya se pidió
 - La fecha de la última exportación del paquete
 - Google Drive: la cuenta vinculada, la modalidad, el identificador del
   teléfono, el uso de datos móviles y el último punto en común con la copia

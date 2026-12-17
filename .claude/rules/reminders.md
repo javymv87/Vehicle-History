@@ -7,7 +7,8 @@ paths:
   - "test/**"
 ---
 
-Covers how reminders are implemented (tables, status, closing, loading);
+Covers how reminders are implemented (tables, status, closing, loading,
+notifications);
 moved from the old `CLAUDE.md` §2 ("Drift and schema migrations",
 "Reminders").
 
@@ -61,6 +62,28 @@ moved from the old `CLAUDE.md` §2 ("Drift and schema migrations",
   (`ReminderRepository.hasBeenClosed`), `update` refuses a change of kind
   or of recurring / one-shot (`ReminderRule.alreadyClosed`) and the form
   disables both (`ReminderFormData.kindLocked`).
+- **Notifications** (`Docs/08`, "Notificaciones") are **derived, never
+  stored**: no table, no column, no audit row. `planNotifications`
+  (`lib/data/models/notification_plan.dart`, pure) derives the plan from
+  `watchActiveAcrossVehicles`, the lead and the phone's
+  `NotificationSettings`: date axis only (`evaluateReminder(...)
+  .effectiveDate`; the km never add nor remove one), at most a due-soon and
+  a due notification per reminder, texts through the `NotificationTexts`
+  interface (`L10nNotificationTexts` in `features/reminders/widgets/`, so
+  the data layer imports no l10n). `ReminderNotificationsController`
+  (kept alive) is the **only** resync point: it listens to the reminders,
+  the lead and the settings, the `ReminderNotificationsHost` widget
+  (`app.dart`) gives it the language, the start and the resume, and a
+  resync (which waits for the stored language, `notificationLanguageProvider`,
+  so nothing is scheduled in the device language at start) replaces only
+  the pending notifications through the
+  `NotificationScheduler` interface (`lib/data/notifications/`:
+  `LocalNotificationScheduler` on Android, `NoopNotificationScheduler`
+  elsewhere, `FakeNotificationScheduler` in tests). No screen or repository
+  calls the scheduler; a resync error is logged, never thrown. Ids are the
+  position in the plan, skipping the ones shown in the tray; the payload is
+  the reminder id only. The three settings keys are `device` scope. Never
+  an exact-alarm permission, a foreground service or a background worker.
 - **Loading from a manual.** Reminders are loaded from a manual only by the
   procedure of `Docs/08` on an exported package
   (`tool/reminders/insert_reminder.sql`, `/load-reminders`,

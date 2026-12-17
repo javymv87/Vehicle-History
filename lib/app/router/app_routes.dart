@@ -42,7 +42,7 @@ abstract final class AppRoutes {
 
   /// Detail of the reminder [reminderId] of the vehicle with [vehicleId].
   ///
-  /// Both ids travel in the path, so a notification (step 13b) can open it
+  /// Both ids travel in the path, so a tapped notification can open it
   /// directly.
   static String reminder(String vehicleId, String reminderId) =>
       '${vehicle(vehicleId)}/reminders/${Uri.encodeComponent(reminderId)}';

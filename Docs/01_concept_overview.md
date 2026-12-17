@@ -70,12 +70,13 @@ versión **excluye**:
 4. **Documentos** — permiso de circulación, seguro, etc. (estado actual, no
    eventos).
 5. **Vencimientos / recordatorios** — recordatorios por
-   vehículo, creados a mano o cargados desde el manual del fabricante (ver
+   vehículo, creados a mano o cargados desde el manual del fabricante, con
+   notificaciones del teléfono para los vencimientos por fecha (ver
    [08](08_recordatorios.md)).
 6. **Informes** — en la ficha de cada vehículo: consumo,
    gasto en carburante y distancia frente al tiempo.
-7. **Ajustes** — idioma, tema, unidades de medida y aviso de los
-   recordatorios. La **copia de
+7. **Ajustes** — idioma, tema, unidades de medida, y aviso y
+   notificaciones de los recordatorios. La **copia de
    seguridad** (archivo y Google Drive) tiene su propia pantalla, desde el
    mismo menú.
 8. **Registro de propietarios** — personas y sus documentos personales.

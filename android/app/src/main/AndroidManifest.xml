@@ -10,6 +10,13 @@
     <!-- Photos for attachments (image_picker). Requested at runtime by the
          plugin the first time the camera is used. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Reminder notifications (flutter_local_notifications). The plugin's
+         own manifest adds POST_NOTIFICATIONS (asked once, at runtime, on
+         Android 13+) and VIBRATE. This one lets its boot receiver schedule
+         the pending notifications again after the phone restarts. A normal
+         permission, never asked. No SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM:
+         the notifications are scheduled inexactly, day precision is enough. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- open_filex declares these to open files in shared storage. The app
          only opens its own attachments, in its private directory, which
          need no permission: removed so the app never asks for them. -->
@@ -82,6 +89,23 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/share_paths" />
         </provider>
+        <!-- flutter_local_notifications: shows a scheduled notification when
+             its alarm fires, and schedules the pending ones again after a
+             reboot or an app update (the plugin's README, "AndroidManifest.xml
+             setup"). -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

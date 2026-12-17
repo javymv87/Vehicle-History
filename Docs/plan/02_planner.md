@@ -5,7 +5,7 @@ historial de entregas y las convenciones de numeración y versionado. Los
 pedidos están en el [intake](01_intake.md); las decisiones de cada paso, en
 su [PRD](prd/); cómo es la app hoy, en el [documento base](00_documento_base.md).
 
-**Estado actual:** `0.15.1+21`, esquema v11, último PR #30 (10-12-2026).
+**Estado actual:** `0.16.0+22`, esquema v11, último PR #33 (17-12-2026).
 
 ## Próximos pasos
 
@@ -15,9 +15,8 @@ hay ninguno abierto.
 
 | Orden | Paso | PRD | Versión prevista | Esquema previsto | Dependencias | Estado | Horas (est. / real) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 13b — notificaciones locales | [PRD-13b](prd/PRD-13b_notificaciones.md) | `0.16.0+22` | v11, sin cambios | 13a (recordatorios); fix 0.15.1 | PRD aprobado (Pass 0 hecho) | no registrado / — |
-| 2 | 15 — mediciones con umbrales | [PRD-15](prd/PRD-15_mediciones_umbrales.md) | no registrado | abierto (¿migración?) | 13a (carga desde el manual) | PRD borrador | no registrado / — |
-| 3 | 16 — informe PDF | [PRD-16](prd/PRD-16_informe_pdf.md) | no registrado | no registrado | 12 (Informes y su filtro) | PRD borrador | no registrado / — |
+| 1 | 15 — mediciones con umbrales | [PRD-15](prd/PRD-15_mediciones_umbrales.md) | no registrado | abierto (¿migración?) | 13a (carga desde el manual) | PRD borrador | no registrado / — |
+| 2 | 16 — informe PDF | [PRD-16](prd/PRD-16_informe_pdf.md) | no registrado | no registrado | 12 (Informes y su filtro) | PRD borrador | no registrado / — |
 | — | Gráfico de consumo (opcional, sin orden) | — ([IN-30](01_intake.md#in-30)) | — | — | 12 | pendiente sin PRD | — |
 | — | Selector de la copia de Drive a restaurar (opcional, sin orden) | — ([IN-50](01_intake.md#in-50)) | — | — | 9 | pendiente sin PRD | — |
 
@@ -69,6 +68,7 @@ pasado.
 | [#30](https://github.com/javymv87/Vehicle-History/pull/30) | fix(reminders): drop the snooze when an override removes the time axis (0.15.1) | 10-12-2026 | fix del 13a | `0.15.1+21` | v11 | [IN-44](01_intake.md#in-44) |
 | [#31](https://github.com/javymv87/Vehicle-History/pull/31) | docs: adopt base document, intake, PRDs and planner | 17-12-2026 | documentación | sin cambio | v11 | [IN-46](01_intake.md#in-46) |
 | [#32](https://github.com/javymv87/Vehicle-History/pull/32) | docs: slim CLAUDE.md into path-scoped rules | 17-12-2026 | documentación (chore) | sin cambio | v11 | [IN-53](01_intake.md#in-53) |
+| [#33](https://github.com/javymv87/Vehicle-History/pull/33) | feat: add local reminder notifications | 17-12-2026 | 13b | `0.16.0+22` | v11 | [PRD-13b](prd/PRD-13b_notificaciones.md) |
 
 El PR #31 (estructura de planificación, [IN-46](01_intake.md#in-46)) y el
 PR #32 (`CLAUDE.md` adelgazado, [IN-53](01_intake.md#in-53)) son solo

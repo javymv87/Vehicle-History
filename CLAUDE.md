@@ -138,8 +138,9 @@ decision, not a refactor (each links to where it is developed).
   status computed on every read, never stored; a recurring reminder moves
   only through an entry, explicitly, and its anchor is a **copy**; loaded
   from a manual only by the procedure of `Docs/08`, no AI inside the app;
-  time-based deadlines will notify (step 13b), km-based ones only highlight
-  ([Docs/08](Docs/08_recordatorios.md)).
+  date deadlines notify on the phone (derived on every resync, never
+  stored; no exact alarm, no background work), km-based ones only
+  highlight ([Docs/08](Docs/08_recordatorios.md)).
 - **Backup and sync ("Strada A"):** a version guard. No automatic merging,
   ever: one copy wins. When **both changed since the last common point**, warn
   honestly that either direction loses data and let the user choose; never
@@ -290,13 +291,15 @@ One topic per file, none repeated; each loads when a file matching its
 
 - `database.md` — Drift, migrations, upgrade safety, audit, Trash, DAOs.
 - `domain-records.md` — entries, refuels, consumption, odometer, archive.
-- `reminders.md` — reminder tables, snooze, status, closing, loading.
+- `reminders.md` — reminder tables, snooze, status, closing, loading,
+  notifications.
 - `attachments.md` — attachment files, staging, sweep, selection mode.
 - `backup-and-drive.md` — backup package, import, reopen, Drive copy.
 - `units.md` — SI storage, `UnitFormatter`, unit symbols, distance fields.
 - `architecture.md` — layers, controllers, Riverpod, routing, feedback.
 - `ui-archetypes.md` — archetype widgets, theme, action colours, Reports.
 - `localization.md` — ARB files, language and theme providers.
-- `android.md` — native channels, manifest, OAuth redirect, signing.
+- `android.md` — native channels, manifest, notifications, OAuth
+  redirect, signing.
 - `dependencies.md` — two-week rule, what each package is for, pins.
 - `reference-data.md` — bundled vehicle catalogue and country names.

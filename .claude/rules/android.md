@@ -5,7 +5,8 @@ paths:
 ---
 
 Covers the Android project: the app's native channels, manifest
-permissions, OAuth redirect, backup rules and signing; moved from the old
+permissions, notification receivers and icon, OAuth redirect, backup rules
+and signing; moved from the old
 `CLAUDE.md` §2 ("Tech stack": "Native channel" and the step-8 / 9 / 9b
 notes; "Signing (Android)").
 
@@ -34,7 +35,10 @@ through a channel as bytes. A second channel, `vehicle_history/network`
 (`NetworkState`, `lib/data/platform/network_state.dart`), answers
 `networkState()` = `none` / `metered` / `unmetered`
 (`ConnectivityManager.isActiveNetworkMetered`) for the mobile-data setting
-of the automatic Drive copy. CI does not build Android: compile it with
+of the automatic Drive copy. A third channel, `vehicle_history/timezone`
+(`DeviceTimeZone`, `lib/data/platform/device_time_zone.dart`), answers
+`timeZoneId()` = `TimeZone.getDefault().id` (an IANA name), read again at
+every notification resync; no `flutter_timezone`. CI does not build Android: compile it with
 `fvm flutter build apk --debug` after touching it.
 
 Saving files goes through this channel, **not** through `file_picker`.
@@ -55,6 +59,19 @@ Saving files goes through this channel, **not** through `file_picker`.
   `shared_prefs` files of `flutter_secure_storage` (`FlutterSecureStorage.xml`,
   `FlutterSecureKeyStorage.xml`) out of Android's own backup and device
   transfer; everything else is backed up as before.
+- **Notifications** (`flutter_local_notifications`): the manifest declares
+  `RECEIVE_BOOT_COMPLETED` and the plugin's two receivers,
+  `ScheduledNotificationReceiver` and `ScheduledNotificationBootReceiver`
+  (boot, package replaced, quick boot), so pending notifications survive a
+  reboot; `POST_NOTIFICATIONS` and `VIBRATE` come from the plugin's own
+  manifest. **Never** `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM`, a
+  foreground service or WorkManager: scheduling is
+  `inexactAllowWhileIdle`. The small icon is the vector
+  `res/drawable/ic_stat_directions_car.xml` (white, monochrome, not the
+  launcher icon), kept in release builds by `res/raw/keep.xml`. The plugin
+  needs core library desugaring (`isCoreLibraryDesugaringEnabled`,
+  `desugar_jdk_libs`) and `multiDexEnabled` in
+  `android/app/build.gradle.kts`.
 - Android has no
   ephemeral Custom Tab through these plugins, so the browser may keep the
   Google session (the UI says so once after linking).

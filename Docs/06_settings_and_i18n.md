@@ -53,6 +53,9 @@ por clave.
   | `unit_consumption` | `l_100km`, `km_l`, `mpg_us`, `mpg_uk` | `l_100km` |
   | `reminder_lead_days` | Días de aviso antes de un vencimiento por fecha: número entero ≥ 0 | `30` |
   | `reminder_lead_km` | Km de aviso antes de un vencimiento por km: número ≥ 0, en km, como texto | `1000` |
+  | `notifications_enabled` | `true` / `false`: este teléfono programa las notificaciones de los recordatorios (ver `08_recordatorios.md`, "Notificaciones") | `true` |
+  | `notification_time` | Hora del aviso, `HH:mm` en 24 horas, hora local del teléfono | `09:00` |
+  | `notification_permission_asked` | `true` cuando el permiso de notificaciones ya se pidió en este teléfono (se pide una sola vez) | no pedido |
   | `drive_account` | Email de la cuenta de Google vinculada (no es un secreto: los tokens nunca van a esta tabla) | sin cuenta |
   | `drive_auth_mode` | `system` (cuenta del teléfono) / `manual` (vinculada en el navegador; su refresh token está en `flutter_secure_storage`) | `system` |
   | `drive_device_id` | UUID de este teléfono en las copias que sube | se crea al primer uso |
@@ -63,13 +66,16 @@ por clave.
   escrito por una versión más nueva de la app) se lee como el de la columna
   "Sin fila" (`system` para el idioma y el tema, la unidad SI para las
   unidades, el valor por defecto para el aviso de los recordatorios, `false`
-  para los datos móviles).
+  para los datos móviles, activadas y `09:00` para las notificaciones).
+  Ningún ajuste escribe filas de auditoría.
 - La tabla viaja dentro del paquete de copia como el resto de la base de
   datos: al importar un paquete llegan también su idioma y su tema, y la app
   cambia en ese mismo momento, sin reiniciar. Cada clave tiene un **ámbito**
   (`SettingScope`): las compartidas (`last_export_at`, `language`, `theme`,
   las cinco `unit_*` y las dos `reminder_lead_*`) llegan con el paquete; las del teléfono (`drive_account`,
-  `drive_auth_mode`, `drive_device_id`, `drive_mobile_data`) se conservan;
+  `drive_auth_mode`, `drive_device_id`, `drive_mobile_data`,
+  `notifications_enabled`, `notification_time`,
+  `notification_permission_asked`) se conservan;
   las del punto en
   común (`drive_sync_*`) se borran (ver `05_sync_and_storage.md`).
 

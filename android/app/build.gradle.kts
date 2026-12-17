@@ -24,6 +24,9 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications relies on core library desugaring to
+        // schedule notifications (its README, "Gradle setup").
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -37,6 +40,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Asked for by flutter_local_notifications together with desugaring.
+        multiDexEnabled = true
         // Mode 2 of the Drive link (flutter_appauth): the browser comes back
         // to the app through this scheme, the reversed id of the Android
         // OAuth client (Google's convention; "Enable custom URI scheme" is on
@@ -78,4 +83,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // The desugaring library flutter_local_notifications 22.3.3 is built
+    // with (same version as in the plugin's own build.gradle).
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
