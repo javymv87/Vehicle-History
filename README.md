@@ -11,8 +11,8 @@ A single-user, offline-first mobile app (Android first, built with Flutter so
 iOS stays possible later) for keeping a complete digital history of one or more
 vehicles. It replaces the paper service booklet and the shoebox of receipts:
 log maintenance, repairs, refuelling, inspections, expenses, legal deadlines and
-documents, then see per-vehicle reports and in-app reminders (phone
-notifications and PDF export are planned). Data lives on the device and can be backed up to Google Drive to
+documents, then see per-vehicle reports and reminders with phone
+notifications (PDF export is planned). Data lives on the device and can be backed up to Google Drive to
 move between phones.
 
 ## Key features
@@ -37,10 +37,10 @@ move between phones.
   status computed on every read, closed only through an entry; loaded from
   the manual by a documented procedure
 - Archived vehicles, a 30-day Trash and an audit log
-- Planned: local notifications for time-based deadlines (km-based ones are
-  highlighted in the app); measurement checks with thresholds from the
-  vehicle manual; PDF reports (expenses, by type, fuel,
-  general) for resale
+- Local phone notifications for date-based deadlines, at a time of day
+  chosen in Settings (km-based ones are highlighted in the app)
+- Planned: measurement checks with thresholds from the vehicle manual; PDF
+  reports (expenses, by type, fuel, general) for resale
 - Optional Google Drive backup with a version guard; two account-linking modes
   (system account picker and manual OAuth for an app-only account)
 - Multilingual UI: Italian, Spanish, English
@@ -73,7 +73,7 @@ English).
 
 ## Status
 
-Current version `0.15.1+21`, database schema v11. The roadmap (next steps, delivery
+Current version `0.16.0+22`, database schema v11. The roadmap (next steps, delivery
 history, versioning) lives in the planner, [`Docs/plan/02_planner.md`](Docs/plan/02_planner.md)
 (in Spanish); each step's decisions are in its PRD under [`Docs/plan/prd/`](Docs/plan/prd/).
 

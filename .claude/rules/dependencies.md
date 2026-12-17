@@ -51,3 +51,11 @@ qualifies.
   (AppAuth-Android 0.11.1: Authorization Code + PKCE S256 in a Custom Tab,
   token refresh) and `flutter_secure_storage` 11.2.0
   (the refresh token only, AES-GCM with an Android Keystore-wrapped key).
+- **Reminder notifications:** `flutter_local_notifications` pinned to the
+  exact `22.3.3` (inexact zoned scheduling, the boot receiver, the tap
+  payload): 23.x would force a newer `compileSdk` / Android Gradle Plugin,
+  so the pin stays until the toolchain moves. `timezone` `^0.11.2` (the
+  time-zone database and the `TZDateTime` the plugin schedules with) is a
+  direct dependency because the code imports it. No `flutter_timezone`
+  (the zone name comes from the app's own native channel), no
+  `permission_handler`, no WorkManager.

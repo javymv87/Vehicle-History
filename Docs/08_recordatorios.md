@@ -1,8 +1,8 @@
 # 08 — Recordatorios
 
 Este documento es la fuente de verdad de los recordatorios: qué son, cómo se
-guardan, cómo se calcula su estado, qué reglas aplica la app y cómo se cargan
-desde el manual del fabricante. La app no envía notificaciones del teléfono.
+guardan, cómo se calcula su estado, qué reglas aplica la app, cómo avisan con
+notificaciones del teléfono y cómo se cargan desde el manual del fabricante.
 
 ## Qué es un recordatorio
 
@@ -157,6 +157,18 @@ Dos claves **compartidas** (viajan con el paquete, como el idioma):
 defecto, en km). En Ajustes, la sección **Recordatorios**: "Avisar N días
 antes" y "Avisar N km antes" (la distancia en la unidad elegida, número
 entero). Cada recordatorio puede tener su propio aviso.
+
+Tres claves **del teléfono** (no viajan con el paquete: una importación o
+una restauración de Drive conserva las de este teléfono), sin fila de
+auditoría: `notifications_enabled` (activadas por defecto),
+`notification_time` (`09:00` por defecto) y `notification_permission_asked`
+(el permiso ya se pidió en este teléfono). En la misma sección, debajo de
+los avisos: el interruptor **Notificaciones** con su línea de ayuda, el
+estado **Bloqueadas en los ajustes del teléfono** cuando falta el permiso
+(con icono y texto; al tocarlo abre los ajustes de notificaciones del
+sistema) y la fila **Hora del aviso**, que abre el selector de hora de
+Material en formato de 24 horas y queda desactivada con el interruptor
+apagado. Ver "Notificaciones".
 
 ## Reglas
 
@@ -380,6 +392,71 @@ arriba, sin etiquetas que repitan lo que el valor ya dice.
   copia de Drive. Un paquete o una copia sin esa clave la lee como 0, como
   `counts.attachments`. El formato del paquete sigue siendo el 1. La
   confirmación de la importación añade "y R recordatorios" cuando hay alguno.
+
+## Notificaciones
+
+La app avisa con **notificaciones locales del teléfono** de los
+recordatorios que llegan a su fecha. No hay servidor: las programa la propia
+app en el teléfono. Solo Android; en otras plataformas no se programa nada.
+
+- **Qué avisa:** solo el **eje de fecha** de los recordatorios abiertos de
+  los vehículos activos. La fecha es la misma que usa el estado: la fecha
+  única, el ancla más los meses del criterio en uso, o la fecha de "Posponer"
+  mientras ese eje existe. Los vencimientos **por km nunca notifican** (la
+  app no conoce los km en tiempo real): solo se resaltan en la app. Los km
+  tampoco quitan un aviso: un recordatorio ya vencido por km cuya fecha aún
+  no ha llegado sigue avisando de su fecha.
+- **Cuándo:** como mucho **dos** notificaciones por recordatorio, a la
+  **hora del aviso** de Ajustes (09:00 por defecto, la misma para todos, en
+  la hora local del teléfono):
+  - **próximo**, el día *vencimiento − aviso* (el aviso en días del propio
+    recordatorio, o el general); se omite con aviso 0 y cuando ese día es
+    hoy o ya pasó;
+  - **vence**, el día del vencimiento; se omite si ya pasó, y hoy si la
+    hora del aviso ya pasó (la app está abierta y la agenda lo muestra).
+
+  Un recordatorio cuya fecha ya pasó no notifica nada: no se insiste.
+- **Texto**, en el idioma de la app y **fijado al programar**: el título es
+  el del recordatorio; el cuerpo, el vehículo y el estado ("Fiat Punto ·
+  FS548KS · Vence el 3 ene 2027" o "… · Vence hoy"). Un solo canal,
+  **Recordatorios**, con la importancia por defecto. El icono es el coche.
+- **Al tocarla** se abre el detalle de su recordatorio, también si la app
+  estaba cerrada; si el recordatorio ya no existe o su vehículo está en la
+  papelera, se abre la agenda Recordatorios.
+- **Derivadas, nunca guardadas:** no hay tabla ni columna de notificaciones.
+  El plan se calcula a partir de los datos (`planNotifications`) y se
+  **resincroniza**: se cancelan las pendientes (nunca las ya mostradas) y se
+  programan las del plan. Un único punto escucha los datos y resincroniza:
+  al arrancar, al volver a primer plano (día nuevo, otra zona horaria,
+  permiso cambiado), tras cualquier escritura de recordatorios, al archivar,
+  reactivar, mover a la papelera, restaurar o eliminar un vehículo, tras
+  una importación o una restauración de Drive, y al cambiar el aviso
+  general, el idioma, el interruptor o la hora. Si nada de lo programado ha
+  cambiado, no se toca nada. Un fallo al resincronizar **nunca rompe la
+  escritura** que lo causó: se registra y se reintenta en la siguiente
+  resincronización. Al reiniciar el teléfono, las pendientes se vuelven a
+  programar solas (receptor de arranque), sin abrir la app.
+- **Permiso:** se pide **una sola vez** por teléfono y solo cuando hace
+  falta (interruptor activo y al menos una notificación que programar):
+  primero un diálogo que lo explica ("Permitir notificaciones") y después el
+  del sistema. Cancelar el diálogo también cuenta como preguntado. Sin
+  permiso no se programa nada y nada falla; Ajustes muestra **Bloqueadas en
+  los ajustes del teléfono**, y al volver de los ajustes del sistema con el
+  permiso dado se programa todo.
+- **Límites:**
+  - Los vencimientos por km no notifican.
+  - La hora **no es exacta**: la app no pide el permiso de alarma exacta,
+    así que el sistema puede retrasar la notificación (minutos; más con el
+    teléfono en reposo). Basta la precisión de un día.
+  - El ahorro de batería del fabricante puede retrasar o impedir las
+    notificaciones cuando la app lleva mucho tiempo cerrada (en MIUI: sin
+    "Inicio automático", o con el ahorro de batería restringido para la
+    app). Al abrir la app todo se recalcula y la agenda muestra lo vencido.
+  - No hay servicio en primer plano ni trabajo en segundo plano: la app
+    solo programa mientras está abierta.
+- **Solo en versiones de depuración:** la fila "Probar notificación" de
+  Ajustes programa otra vez la primera del plan a un minuto, por el mismo
+  canal, para comprobar el camino completo sin esperar al día.
 
 ## Carga desde el manual (procedimiento)
 

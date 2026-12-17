@@ -63,7 +63,8 @@ actual del vehículo y el día de hoy, y se ve en el destino Recordatorios (con
 su distintivo) y en la pestaña de cada vehículo (`08_recordatorios.md`, "El
 estado").
 
-- **Por tiempo**: calculable en el tiempo; la app no genera notificaciones.
+- **Por tiempo**: calculable en el tiempo; la app genera una notificación
+  del teléfono (`08_recordatorios.md`, "Notificaciones").
 - **Por km**: la app no conoce los km en tiempo real, por lo que no puede
   notificar por sí sola. Los recordatorios con vencimiento por km se
   **resaltan** al abrir la app y al actualizar el cuentakilómetros total,

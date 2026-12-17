@@ -522,7 +522,8 @@ Exportar e importar todos los datos como un paquete. Formato del paquete, valida
   de opción, la sección **Unidades** (preajuste
   Internacional / Imperial y una fila por magnitud; ver
   `06_settings_and_i18n.md`, "Unidades de medida") y la
-  sección **Recordatorios** ("Avisar N días antes", "Avisar N km antes"; ver
+  sección **Recordatorios** ("Avisar N días antes", "Avisar N km antes", el
+  interruptor "Notificaciones" y la "Hora del aviso"; ver
   `08_recordatorios.md`):
   - **Idioma**: Sistema, Italiano, Español, English. Cada idioma se escribe
     en su propio idioma, sea cual sea el de la app.
@@ -560,9 +561,9 @@ Cómo funciona (U8):
   quitarlos.
 - Los filtros duran mientras la página del vehículo está abierta.
 
-## Recordatorios
+## Recordatorios y notificaciones
 
-Modelo, reglas, pantallas y el
+Modelo, reglas, pantallas, notificaciones y el
 procedimiento de carga desde el manual: `08_recordatorios.md`.
 
 - **Qué es:** un recordatorio por criterio y vehículo, en su propia tabla:
@@ -589,6 +590,18 @@ procedimiento de carga desde el manual: `08_recordatorios.md`.
   recordatorio** del formulario de entradas (mantenimiento, reparación,
   vencimiento legal, gasto) o **Marcar hecho** en el detalle, que crea la
   entrada. El ancla es una copia de la fecha y los km de la entrada.
+- **Notificaciones:** el teléfono avisa de los vencimientos **por fecha**,
+  como mucho dos veces por recordatorio (el día del aviso anticipado y el
+  día del vencimiento), a la hora elegida en Ajustes (09:00 por defecto).
+  Los vencimientos por km no notifican: se resaltan en la app. Al tocar la
+  notificación se abre el recordatorio. La hora no es exacta y el ahorro de
+  batería del teléfono puede retrasarla.
+- **Permiso:** la app lo pide una sola vez, con un diálogo que lo explica
+  antes del del sistema, y solo cuando hay algo que notificar. Sin permiso
+  nada falla: Ajustes dice "Bloqueadas en los ajustes del teléfono" y lleva
+  a los ajustes del sistema.
+- **Ajustes:** el interruptor "Notificaciones" y la "Hora del aviso" son de
+  este teléfono: no viajan con la copia de seguridad.
 
 ## Informes
 

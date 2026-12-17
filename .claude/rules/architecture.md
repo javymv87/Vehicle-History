@@ -88,6 +88,10 @@ configuration, do not navigate with anonymous `MaterialPageRoute`.
 - Screens are opened with `context.push`, so Back returns to where the user
   was. A form pops with the saved id (`context.popOrGo`), which is how the
   vehicle form gets the owner created through "New owner".
+- A tapped reminder notification is opened by `ReminderNotificationsHost`
+  (above the router, in `app.dart`): `router.push` of the reminder's path
+  on top of what is shown, also on a cold start, or `router.go` to the
+  Reminders agenda when the reminder is gone.
 - An unknown id renders a not-found page, never an exception; an unknown
   path renders the router's `errorBuilder`.
 - User feedback follows `Docs/03_features.md` through

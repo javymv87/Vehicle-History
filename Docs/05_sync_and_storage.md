@@ -305,8 +305,10 @@ La tabla `settings` viaja dentro del paquete, pero lo que describe el
 vínculo de **este teléfono** con Drive no debe llegar de otro:
 
 - se conservan los del teléfono: la cuenta vinculada, la modalidad de
-  vinculación (`drive_auth_mode`), el identificador del teléfono y el ajuste
-  de datos móviles;
+  vinculación (`drive_auth_mode`), el identificador del teléfono, el ajuste
+  de datos móviles y los tres ajustes de las notificaciones
+  (`notifications_enabled`, `notification_time`,
+  `notification_permission_asked`);
 - el último punto en común se **borra** en toda importación (manual o
   desde Drive): los datos ya no son los de ese punto. La restauración desde
   Drive anota el nuevo al terminar; tras una importación manual el estado
