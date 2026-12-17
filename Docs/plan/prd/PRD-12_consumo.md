@@ -162,3 +162,14 @@ Destino: PRD-12 (migración v9 → v10, `AppDatabase.fillExistingRefuels`)
 > - Los repostajes registrados antes del paso 12 recibieron el carburante
 >   principal del vehículo y "depósito lleno", pero no tienen cantidad: no
 >   forman tramos hasta que el usuario los completa.
+
+## Anexo — texto mudado desde CLAUDE.md (17-12-2026)
+
+Texto que estaba en `CLAUDE.md` y salió de allí el 17-12-2026, al adelgazarlo ([IN-53](../01_intake.md#in-53)). Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### §5 Domain rules › Fuel economy (introducción)
+
+Destino: PRD-12 (D15). Ahora `CLAUDE.md` §5, "Fuel economy", sin la frase histórica.
+
+> Decided in step 12; it replaces the earlier per-fill-up rule (trip km ÷
+> litres, no automatic total).

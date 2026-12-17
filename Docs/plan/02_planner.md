@@ -68,9 +68,11 @@ pasado.
 | [#29](https://github.com/javymv87/Vehicle-History/pull/29) | refactor(ui): apply the form, list and dialog archetypes | 01-12-2026 | 14c + 14d + 14e | `0.15.0+20` | v11 | [PRD-14cde](prd/PRD-14cde_formularios_listas_dialogos.md) |
 | [#30](https://github.com/javymv87/Vehicle-History/pull/30) | fix(reminders): drop the snooze when an override removes the time axis (0.15.1) | 10-12-2026 | fix del 13a | `0.15.1+21` | v11 | [IN-44](01_intake.md#in-44) |
 | [#31](https://github.com/javymv87/Vehicle-History/pull/31) | docs: adopt base document, intake, PRDs and planner | 17-12-2026 | documentación | sin cambio | v11 | [IN-46](01_intake.md#in-46) |
+| [#PRNUM](https://github.com/javymv87/Vehicle-History/pull/PRNUM) | docs: slim CLAUDE.md into path-scoped rules | 17-12-2026 | documentación (chore) | sin cambio | v11 | [IN-53](01_intake.md#in-53) |
 
-El PR #31 (estructura de planificación, [IN-46](01_intake.md#in-46)) es solo
-documentación: no cambia la app, la versión ni el esquema.
+El PR #31 (estructura de planificación, [IN-46](01_intake.md#in-46)) y el
+PR #PRNUM (`CLAUDE.md` adelgazado, [IN-53](01_intake.md#in-53)) son solo
+documentación: no cambian la app, la versión ni el esquema.
 
 ## Convenciones
 
@@ -94,7 +96,8 @@ documentación: no cambia la app, la versión ni el esquema.
   revisión entre pasos: +1 en la patch. Excepciones históricas: el 9b
   (`0.9.1+11`) y el 14a (`0.13.2+17`) se publicaron como patch; desde el
   8b el build ya no coincide con la minor.
-- Detalle y lista completa: [`CLAUDE.md`](../../CLAUDE.md) §2, "Releases".
+- Regla: [`CLAUDE.md`](../../CLAUDE.md) §2, "Releases"; lista completa: el
+  [historial de entregas](#historial-de-entregas).
 
 ### Ramas, commits y PR
 

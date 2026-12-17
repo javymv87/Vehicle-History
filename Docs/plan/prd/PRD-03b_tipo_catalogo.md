@@ -134,3 +134,14 @@ italiano, créditos en "Acerca de" [P]. Resultado: no registrado.
   `lib/features/vehicles/pages/vehicle_form_page.dart`,
   `lib/features/vehicles/controllers/vehicle_form_controller.dart` en `main`.
 - [D]: `CLAUDE.md` en `main`, "Bundled reference data".
+
+## Anexo — texto mudado desde CLAUDE.md (17-12-2026)
+
+Texto que estaba en `CLAUDE.md` y salió de allí el 17-12-2026, al adelgazarlo ([IN-53](../01_intake.md#in-53)). Se cita literal (bloques `>`); las líneas sin `>` dicen de qué sección salió y cómo quedó el texto vigente. Es registro histórico, no una decisión nueva.
+
+### §2 Tech stack › Drift and schema migrations › Workflow
+
+Destino: PRD-03b (primera migración real, v1 → v2). Ahora en `.claude/rules/database.md`, sin la frase histórica.
+
+> At v1 `make-migrations` only writes the dump (the steps file and
+> `migration_test.dart` appear from v2)

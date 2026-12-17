@@ -13,4 +13,4 @@
 - [ ] `flutter test` passes
 - [ ] Public classes and methods carry English `///` doc comments
 - [ ] No hard-coded user-facing strings (localised via `gen_l10n`)
-- [ ] `CLAUDE.md` updated if rules or structure changed
+- [ ] `CLAUDE.md` / `.claude/rules/` updated if rules or structure changed
