@@ -402,7 +402,7 @@ El orden de los próximos pasos está en el [planner](02_planner.md).
 - **Fecha:** 17-12-2026
 - **Pedido:** documento base, intake, PRD y planner, como si el proyecto se hubiera hecho desde el principio con este método; la historia sale de `Docs/`.
 - **Estado:** hecho
-- **Enlace:** [prompt](prompts/DOCS_2026-12-17_planning_structure.md) · [planner](02_planner.md#historial-de-entregas)
+- **Enlace:** [PR #31](https://github.com/javymv87/Vehicle-History/pull/31) · [prompt](prompts/DOCS_2026-12-17_planning_structure.md) · [planner](02_planner.md#historial-de-entregas)
 - **Notas:** solo documentación; sin prueba en el teléfono por excepción declarada por el owner el 17-12-2026.
 
 <a id="in-47"></a>

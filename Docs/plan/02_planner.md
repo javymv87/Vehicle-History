@@ -67,9 +67,10 @@ pasado.
 | [#28](https://github.com/javymv87/Vehicle-History/pull/28) | fix(ui): hide "Add attachment" on an archived vehicle's entry (0.14.1) | 10-11-2026 | fix del 10 | `0.14.1+19` | v11 | [IN-39](01_intake.md#in-39) |
 | [#29](https://github.com/javymv87/Vehicle-History/pull/29) | refactor(ui): apply the form, list and dialog archetypes | 01-12-2026 | 14c + 14d + 14e | `0.15.0+20` | v11 | [PRD-14cde](prd/PRD-14cde_formularios_listas_dialogos.md) |
 | [#30](https://github.com/javymv87/Vehicle-History/pull/30) | fix(reminders): drop the snooze when an override removes the time axis (0.15.1) | 10-12-2026 | fix del 13a | `0.15.1+21` | v11 | [IN-44](01_intake.md#in-44) |
+| [#31](https://github.com/javymv87/Vehicle-History/pull/31) | docs: adopt base document, intake, PRDs and planner | 17-12-2026 | documentación | sin cambio | v11 | [IN-46](01_intake.md#in-46) |
 
-Este cambio de documentación (estructura de planificación, [IN-46](01_intake.md#in-46))
-no cambia la app, la versión ni el esquema.
+El PR #31 (estructura de planificación, [IN-46](01_intake.md#in-46)) es solo
+documentación: no cambia la app, la versión ni el esquema.
 
 ## Convenciones
 
