@@ -9,11 +9,10 @@ Contiene las configuraciones generales de la app (tabla `Settings`, doc 02):
   `07_design_and_theming.md`)
 - **Unidades** de medida: un preajuste (Internacional / Imperial) y las
   cinco magnitudes una a una (ver "Unidades de medida", abajo)
-- **Recordatorios** (desde el paso 13a): el aviso anticipado general, "Avisar
+- **Recordatorios**: el aviso anticipado general, "Avisar
   N días antes" y "Avisar N km antes" (la distancia en la unidad elegida,
   número entero; se guarda en km). Cada recordatorio puede tener el suyo
   (ver `08_recordatorios.md`)
-- Posibles preferencias futuras (formato de fecha, etc.)
 
 Google Drive **no** está en Ajustes: vincular la cuenta, el estado, Subir a
 Drive, Restaurar desde Drive y "Usar datos móviles para la copia automática"
@@ -26,8 +25,8 @@ elegido solo depende el *formato* con el que se muestra el importe.
 
 ## Tabla de ajustes (`settings`)
 
-Los ajustes se guardan en la base de datos, en la tabla `settings` (esquema
-v6): una fila por clave.
+Los ajustes se guardan en la base de datos, en la tabla `settings`: una fila
+por clave.
 
 | Columna | Contenido |
 | --- | --- |
@@ -92,8 +91,8 @@ v6): una fila por clave.
 
 ## Unidades de medida
 
-Desde el paso 11 el usuario elige en qué unidades **escribe y lee** cada
-magnitud física. Lo que cambia es solo lo que se ve; lo que hay guardado no.
+El usuario elige en qué unidades **escribe y lee** cada magnitud
+física. Lo que cambia es solo lo que se ve; lo que hay guardado no.
 
 - **La base de datos no conoce unidades.** Toda magnitud se guarda en SI:
   distancias en **km**, volúmenes en **litros**, masas en **kg** (solo el
@@ -109,8 +108,8 @@ magnitud física. Lo que cambia es solo lo que se ve; lo que hay guardado no.
   pantalla escribe un símbolo de unidad a mano: lo pide al formateador. Los
   símbolos son textos traducibles.
 - **Precisión.** Lo escrito en millas se guarda como su valor exacto en km
-  (100 mi = 160,9344 km; las columnas de distancia son `REAL` desde el
-  esquema v9) y vuelve a mostrarse como 100 mi, no como 100,04. Un valor
+  (100 mi = 160,9344 km; las columnas de distancia son
+  `REAL`) y vuelve a mostrarse como 100 mi, no como 100,04. Un valor
   guardado en km enteros se muestra en millas redondeado a entero; volver a
   escribir exactamente lo que se muestra devuelve el valor guardado, para
   que un redondeo nunca quede "por debajo de la última lectura". Decimales
@@ -153,9 +152,9 @@ magnitud física. Lo que cambia es solo lo que se ve; lo que hay guardado no.
   repostaje admite decimales (se muestran 2). Los umbrales que se enseñan al
   usuario se redondean a una cifra amigable: la regla de los 50.000 km se
   muestra como "30.000 mi" en millas (por dentro se siguen comparando
-  50.000 km). Desde el paso 12 el volumen y el consumo tienen pantallas
-  (repostajes e Informes); temperatura y presión todavía no (paso 14 o
-  posterior): existen el ajuste, el formateador y sus pruebas.
+  50.000 km). El volumen y el consumo tienen pantallas (repostajes e
+  Informes); temperatura y presión no: existen el ajuste, el formateador
+  y sus pruebas.
 - La moneda sigue siendo el euro, fijo: con el volumen en galones se verá
   "€/gal", y es lo esperado.
 

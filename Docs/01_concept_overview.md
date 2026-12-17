@@ -30,8 +30,7 @@ cuaderno de mantenimiento y la caja de recibos.
   personales).
 - Saber **cuánto se ha gastado** (por vehículo, por tipo, por periodo).
 - Poder **demostrar** el historial de mantenimiento del vehículo — útil para la
-  reventa o el cambio de titularidad — mediante un informe completo
-  exportable.
+  reventa o el cambio de titularidad.
 - Tenerlo todo **a salvo**: los datos viven en el teléfono y pueden copiarse
   en la nube (Google Drive) para recuperarlos en otro teléfono.
 
@@ -64,19 +63,17 @@ versión **excluye**:
 
 ## Las secciones de la app
 
-1. **Lista de vehículos** — icono del tipo, nombre/matrícula (la foto de
-   perfil está pendiente).
+1. **Lista de vehículos** — icono del tipo, nombre/matrícula.
 2. **Ficha del vehículo** — datos generales, especificaciones de fábrica, km
    actual.
 3. **Historial de entradas** — la lista desplazable de todo lo que ha sucedido.
 4. **Documentos** — permiso de circulación, seguro, etc. (estado actual, no
    eventos).
-5. **Vencimientos / recordatorios** — desde el paso 13a, recordatorios por
+5. **Vencimientos / recordatorios** — recordatorios por
    vehículo, creados a mano o cargados desde el manual del fabricante (ver
-   [08](08_recordatorios.md)); las notificaciones llegarán en el paso 13b.
-6. **Informes** — desde el paso 12, en la ficha de cada vehículo: consumo,
-   gasto en carburante y distancia frente al tiempo; los informes en PDF
-   (gastos, por tipo, consumos, general) llegarán después.
+   [08](08_recordatorios.md)).
+6. **Informes** — en la ficha de cada vehículo: consumo,
+   gasto en carburante y distancia frente al tiempo.
 7. **Ajustes** — idioma, tema, unidades de medida y aviso de los
    recordatorios. La **copia de
    seguridad** (archivo y Google Drive) tiene su propia pantalla, desde el

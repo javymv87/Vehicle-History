@@ -1,8 +1,8 @@
 # 07 — Diseño y temas
 
-Este documento fija las decisiones de aspecto y de interacción de la app, antes
-del código, de forma coherente con los demás documentos. El principio guía
-sigue siendo el del concepto: **la rapidez de uso ante todo** (ver
+Este documento fija las decisiones de aspecto y de interacción de la app, de
+forma coherente con los demás documentos. El principio guía sigue siendo el
+del concepto: **la rapidez de uso ante todo** (ver
 `01_concept_overview.md`).
 
 ## Sistema de diseño: Material 3
@@ -32,7 +32,7 @@ desperdiciado para una app utilitaria como esta.
   armoniosas y con contrastes correctos. No se eligen decenas de colores a
   mano.
 - La semilla aporta carácter sin ser invasiva. Elegida: **azul profundo**,
-  valor inicial `#1F4E8C` (`Color(0xFF1F4E8C)`), definido una sola vez como
+  valor `#1F4E8C` (`Color(0xFF1F4E8C)`), definido una sola vez como
   constante documentada. Es fácilmente modificable porque todo deriva de la
   semilla.
 
@@ -66,7 +66,7 @@ representación de los colores cambia.
 "¿cómo está esto?", la respuesta va en una tarjeta teñida del color del
 estado (fondo y borde del color con poca opacidad, texto en el color del
 estado, icono siempre) con la palabra del estado en la primera línea y el
-dato decisivo como cifra grande debajo. Primer uso: la tarjeta de estado del
+dato decisivo como cifra grande debajo. Ejemplo: la tarjeta de estado del
 detalle de un recordatorio (`08_recordatorios.md`).
 
 ### Colores de acción
@@ -96,18 +96,15 @@ etiquetas que repitan lo que el valor ya dice** (una fecha no necesita la
 etiqueta "Fecha" ni unos km la etiqueta "Cuentakilómetros"). Una etiqueta
 pequeña en mayúsculas solo nombra la pregunta de la tarjeta ("ÚLTIMA VEZ").
 Las tarjetas usan `surfaceContainer`, radio de 16 dp y 20 dp de separación;
-lo secundario (como un historial) va plegado. Primer uso: el detalle y el
-formulario de los recordatorios (versión 0.13.1).
+lo secundario (como un historial) va plegado.
 
 ### Arquetipos
 
-Desde la versión 0.13.2 las piezas con las que se construyeron las pantallas
-de recordatorios viven en `lib/shared/widgets/` y son el canon de **toda
-pantalla nueva o rehecha**. Hay cuatro tipos de pantalla, y desde la
-versión 0.15.0 **los cuatro están aplicados en toda la app**: el detalle
-desde la 0.14.0 y el formulario, la lista y el diálogo desde la 0.15.0
-(doc 03, "Formularios, listas y diálogos"). Una pantalla nueva no tiene
-otra forma que elegir:
+Las piezas de las pantallas viven en `lib/shared/widgets/` y son el canon
+de **toda pantalla nueva o rehecha**. Hay cuatro tipos de pantalla, y **los
+cuatro están aplicados en toda la app** (doc 03, "Pantallas de detalle" y
+"Formularios, listas y diálogos"). Una pantalla nueva no tiene otra forma
+que elegir:
 
 - **Detalle.** Un `ListView` con 20 dp a los lados y entre bloques: una
   cabecera (icono en círculo, dos líneas), la **tarjeta de estado**
@@ -123,8 +120,7 @@ otra forma que elegir:
   tarjeta de estado va sin tinte ni palabra de estado (nunca un color sin
   palabra); si la cifra grande es un texto, va en tamaño de título; y puede
   llevar debajo una cuadrícula de valores sin etiqueta, porque cada uno
-  lleva su unidad. Ejemplos (versión 0.14.0, doc 03 "Pantallas de
-  detalle"):
+  lleva su unidad. Ejemplos (doc 03 "Pantallas de detalle"):
   - **Ficha del vehículo:** tarjeta del cuentakilómetros (el km grande, la
     última lectura en gris; archivado, teñida en gris con "Archivado ·
     fecha"), "IDENTIFICACIÓN", "MOTOR Y COMBUSTIBLE", la fila del
@@ -166,7 +162,7 @@ otra forma que elegir:
   los campos (con borde, como los de un formulario), o el texto de una
   confirmación; el motivo siempre el último; debajo, si hace falta, una
   línea gris que dice qué cambia, si hace falta un **aviso** de lo que la
-  acción arrastra (desde la 0.15.1: una línea ámbar, el color de
+  acción arrastra (una línea ámbar, el color de
   "próximo", con el icono de aviso; no bloquea, p. ej. "Pospuesto hasta el
   30 nov 2026. Al quitar el tiempo se anula el aplazamiento.") y el error
   del rechazo; botón principal
@@ -205,18 +201,17 @@ Reglas:
   sale de `ColorScheme` o de los tres colores de estado (`StatusColors`, la
   extensión de tema de `lib/app/theme/status_colors.dart`).
 - **Una pantalla nueva o rehecha usa estos widgets; si uno no sirve, se
-  amplía el widget (con su prueba), no se copia.** Desde la 0.15.0 no
-  queda ningún formulario, lista de registros ni confirmación fuera de
-  ellos, así que una pantalla nueva empieza por su arquetipo.
+  amplía el widget (con su prueba), no se copia.** No hay ningún
+  formulario, lista de registros ni confirmación fuera de ellos, así que
+  una pantalla nueva empieza por su arquetipo.
 - Los valores de este documento son los del código: donde difieran, manda
   el código y se corrige el documento.
 
 ### Coherencia claro/oscuro en las imágenes
 
-La app muestra fotos (documentos y entradas; las fotos de perfil de los
-vehículos y propietarios están pendientes). Las miniaturas deben
-tener un fondo/contenedor que funcione en ambos temas, y el posible texto
-superpuesto debe seguir siendo legible en claro y en oscuro.
+La app muestra fotos (documentos y entradas). Las miniaturas deben tener un
+fondo/contenedor que funcione en ambos temas, y el posible texto superpuesto
+debe seguir siendo legible en claro y en oscuro.
 
 ### Acción "añadir" siempre a mano
 

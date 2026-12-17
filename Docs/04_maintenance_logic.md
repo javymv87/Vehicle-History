@@ -5,22 +5,10 @@ comportamiento de la parte de mantenimiento. Las decisiones aquí derivan
 también del análisis de los manuales reales del Fiat Grande Punto y del Toyota
 Yaris Hybrid.
 
-**Qué está implementado.** Los repostajes y su consumo (paso 12), el
-historial de kilometraje (pasos 5 y 10) y, desde el paso 13a, los criterios
-por vehículo como **recordatorios** (`08_recordatorios.md`), con un catálogo
-de tipos fijo y los frenos como tipos separados por componente y eje. El
-catálogo modificable, la regla del componente contenedor de los frenos, el
-control frente a sustitución y los controles con medición son **diseño
-previsto, no implementado todavía** (paso 14 o posterior).
+## Catálogo de tipos de mantenimiento (ReminderKind)
 
-## Catálogo de tipos de mantenimiento (MaintenanceType)
-
-*Desde el paso 13a, una lista fija en el código (`ReminderKind`: 85 tipos en
-12 grupos, ver `08_recordatorios.md`). El catálogo común **modificable** que
-describe esta sección sigue previsto (paso 14 o posterior).*
-
-Lista común, agrupada por familia para encontrarla fácilmente cuando crece.
-Precargada con las entradas más comunes, y modificable por el usuario.
+Una lista fija en el código (`ReminderKind`: 85 tipos en 12 grupos, ver
+`08_recordatorios.md`). Entre sus tipos, por familia:
 
 - **Fluidos**: aceite de motor, aceite de caja de cambios manual, aceite de
   caja de cambios automática, líquido de frenos, líquido refrigerante
@@ -34,13 +22,12 @@ Precargada con las entradas más comunes, y modificable por el usuario.
 - **Otro**: entradas libres añadidas por el usuario
 
 **Motos y ciclomotores tienen su propio camino.** El vehículo tiene un tipo
-(coche, furgoneta, moto, ciclomotor; ver `02_data_model.md`), y el futuro
-catálogo de mantenimiento marcará cada tipo de mantenimiento con los tipos de
-vehículo a los que se aplica: por ejemplo la cadena de transmisión para las
-motos, y no para los coches. La lógica de frenos por eje sigue valiendo en
-las motos como delantero / trasero. Desde el paso 13a la lista fija de tipos
-de recordatorio ya lo hace (por tipo de vehículo y de combustible), como un
-filtro del selector con "Mostrar todos": la lista ayuda, nunca bloquea.
+(coche, furgoneta, moto, ciclomotor; ver `02_data_model.md`), y la lista fija
+marca cada tipo de mantenimiento con los tipos de vehículo (y de combustible)
+a los que se aplica: por ejemplo la cadena de transmisión para las motos, y
+no para los coches. La lógica de frenos por eje sigue valiendo en las motos
+como delantero / trasero. La marca es solo un filtro del selector con
+"Mostrar todos": la lista ayuda, nunca bloquea.
 
 Los dos manuales confirman la estructura: el Punto usa intervalos por km **y**
 por tiempo con la regla "vence el primero de los dos" (p. ej. aceite de motor
@@ -52,7 +39,7 @@ estructura debe admitir: solo km, solo tiempo, o ambos.
 
 ## Criterio configurado por vehículo (MaintenanceRule)
 
-*Implementado en el paso 13a como **recordatorio** (`reminders`), con la regla
+*Implementado como **recordatorio** (`reminders`), con la regla
 de abajo, el criterio de referencia y el aplicado, el aplazamiento y el
 historial de cambios: ver `08_recordatorios.md`, que es la fuente de verdad.*
 
@@ -71,13 +58,12 @@ demás vehículos.
 
 ### Cómo saltan los vencimientos
 
-Desde el paso 13a el estado (vencido, próximo, al día) se calcula en cada
-lectura con el km actual del vehículo y el día de hoy, y se ve en el destino
-Recordatorios (con su distintivo) y en la pestaña de cada vehículo
-(`08_recordatorios.md`, "El estado").
+El estado (vencido, próximo, al día) se calcula en cada lectura con el km
+actual del vehículo y el día de hoy, y se ve en el destino Recordatorios (con
+su distintivo) y en la pestaña de cada vehículo (`08_recordatorios.md`, "El
+estado").
 
-- **Por tiempo**: calculable en el tiempo → generará una notificación en la
-  fecha prevista (paso 13b, todavía no).
+- **Por tiempo**: calculable en el tiempo; la app no genera notificaciones.
 - **Por km**: la app no conoce los km en tiempo real, por lo que no puede
   notificar por sí sola. Los recordatorios con vencimiento por km se
   **resaltan** al abrir la app y al actualizar el cuentakilómetros total,
@@ -85,10 +71,9 @@ Recordatorios (con su distintivo) y en la pestaña de cada vehículo
 
 ## Frenos (lógica por eje)
 
-*Desde el paso 13a, cada componente de cada eje es un tipo de recordatorio
-separado (pastillas, discos, zapatas y tambores, delanteros y traseros), con
-su propio vencimiento. La regla del componente contenedor (abajo) todavía no
-se aplica: queda para el paso del catálogo (14 o posterior).*
+*Cada componente de cada eje es un tipo de recordatorio separado (pastillas,
+discos, zapatas y tambores, delanteros y traseros), con su propio
+vencimiento.*
 
 Modelo: **eje → tipo de sistema → componentes, cada uno con su propio
 vencimiento.**
@@ -103,43 +88,13 @@ vencimiento.**
 - Cada componente tiene **su** vencimiento independiente, en km y/o tiempo. La
   pastilla se sustituye más a menudo que el disco; la zapata más a menudo que
   el tambor.
-- El componente "contenedor" (disco/tambor) solo existe si existe el que se
-  desgasta (no tiene sentido un disco sin pastilla).
 
 En los manuales los frenos aparecen como **control de desgaste** en cada
-servicio de mantenimiento, no como sustitución con vencimiento fijo: por eso la
-distinción control frente a sustitución (abajo) se aplica también aquí.
-
-## Control frente a sustitución
-
-*Previsto, no implementado todavía (paso 14 o posterior).*
-
-Son dos cosas distintas y complementarias, ambas registrables:
-
-- **Sustitución** — he cambiado un componente. Pone a cero el contador del
-  criterio y reinicia el vencimiento.
-- **Control** — he inspeccionado. No pone nada a cero. Puede ser:
-  - **con medición** (ver abajo)
-  - **genérico no clasificado** (solo nota libre)
-
-## Control con medición
-
-*Previsto, no implementado todavía (paso de las mediciones).*
-
-Registra un valor numérico inspeccionado en una fecha/km determinados,
-construyendo un **historial de valores** en el que se ve la tendencia (p. ej.
-dibujo del neumático 7 → 5 → 3 mm).
-
-- Magnitud (dibujo del neumático, grosor de las pastillas, tensión de la
-  batería, ...)
-- Valor + unidad (mm, V, ...)
-- **Umbral de alarma** opcional: si el último valor baja del umbral, la app
-  avisa. Útil para anticipar una sustitución antes de que salte un
-  vencimiento fijo.
+servicio de mantenimiento, no como sustitución con vencimiento fijo.
 
 ## Repostajes y consumos
 
-Desde el paso 12 (esquema v10). El consumo **se deriva, nunca se guarda**: se
+El consumo **se deriva, nunca se guarda**: se
 calcula de nuevo con los repostajes cada vez que se muestra, así que corregir
 un repostaje corrige al momento todo lo que depende de él.
 
@@ -207,9 +162,6 @@ el importe (el coste de siempre) y la descripción:
   calculables, no la media de los consumos de cada tramo.
 - El primer lleno no tiene tramo: la app dice "A partir del siguiente lleno
   verás el consumo".
-- Los repostajes registrados antes del paso 12 recibieron el carburante
-  principal del vehículo y "depósito lleno", pero no tienen cantidad: no
-  forman tramos hasta que el usuario los completa.
 
 ### Qué enseña la app
 
@@ -263,11 +215,10 @@ del tiempo, para el informe "km recorridos frente a tiempo". Reglas:
   (comportamiento "deshacer hacia atrás"). Nunca quitar lecturas intermedias:
   la serie se mantiene siempre coherente y creciente.
 
-### Cómo funciona hoy (paso 5)
+### Cómo funciona
 
 - **Lectura inicial:** cada vehículo empieza su serie con una lectura: el km
-  escrito al crearlo, con la fecha de ese día (los vehículos anteriores al
-  paso 5 la recibieron en la migración). Es la más antigua y **nunca se
+  escrito al crearlo, con la fecha de ese día. Es la más antigua y **nunca se
   borra**: un vehículo siempre tiene al menos una lectura.
 - **Nueva lectura:** fecha entre la de la última lectura y hoy (ambas
   incluidas); km igual o mayor que el de la última (igual se acepta). Lo
@@ -310,11 +261,10 @@ del tiempo, para el informe "km recorridos frente a tiempo". Reglas:
 En la ficha del vehículo se registran los datos recomendados por el
 fabricante, usados como base para crear los criterios y como referencia:
 
-- Tipo de combustible (implementado; decide los carburantes de sus
-  repostajes)
-- Aceite de motor recomendado (implementado, texto libre)
-- Notas del fabricante (implementado, texto libre)
-- Intervalos de mantenimiento aconsejados (en km y/o tiempo): desde el paso
-  13a se cargan como recordatorios desde el manual, con el procedimiento de
+- Tipo de combustible (decide los carburantes de sus repostajes)
+- Aceite de motor recomendado (texto libre)
+- Notas del fabricante (texto libre)
+- Intervalos de mantenimiento aconsejados (en km y/o tiempo): se cargan como
+  recordatorios desde el manual, con el procedimiento de
   `08_recordatorios.md` ("Carga desde el manual"); no son campos de la
   ficha.

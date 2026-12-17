@@ -6,8 +6,8 @@ Google Drive es un plano separado, tratado en `05_sync_and_storage.md`: no hay
 que confundir el esquema local con el archivo de copia de seguridad.
 
 Todos los nombres de tabla y campo aquí están en español por claridad
-conceptual. En el **código** los nombres reales estarán en inglés (ver
-`CLAUDE.md`); junto a cada tabla indico el nombre en inglés sugerido.
+conceptual. En el **código** los nombres reales están en inglés (ver
+`CLAUDE.md`); junto a cada tabla indico su nombre en inglés.
 
 ## Campos técnicos comunes a (casi) todas las tablas
 
@@ -23,13 +23,13 @@ registro principal lleva consigo:
   errores y para que la copia de seguridad sepa que el elemento se eliminó a
   propósito.
 - `deleted_at` — **cuándo** se borró (instante en UTC, texto ISO-8601);
-  vacío (`NULL`) mientras el registro está vivo. Existe desde el esquema v5
-  en `owners`, `vehicles`, `log_entries` y `mileage_readings`, y en
-  `attachments` (v7) y `reminders` (v11) desde que existen esas tablas. Se
+  vacío (`NULL`) mientras el registro está vivo. Existe en `owners`,
+  `vehicles`, `log_entries`, `mileage_readings`, `attachments` y
+  `reminders`. Se
   escribe siempre junto con `deleted` y se vacía junto con él al
   restaurar.
 
-### Borrado lógico, papelera y borrado físico (esquema v5)
+### Borrado lógico, papelera y borrado físico
 
 - **Borrar** es siempre lógico: `deleted = 1` y `deleted_at = ahora`.
   **Restaurar** (Deshacer, o "Restaurar" desde la papelera) pone
@@ -40,7 +40,7 @@ registro principal lleva consigo:
   quedaron con `NULL`. No cambió nada más.
 - **Papelera:** solo para **vehículos**. Un vehículo borrado está en la
   papelera durante **30 días** y se lleva consigo sus entradas y lecturas
-  (no se marcan como borradas: simplemente no se ven, como antes). Las
+  (no se marcan como borradas: simplemente no se ven). Las
   entradas, las lecturas y los propietarios sueltos no tienen papelera: solo
   el Deshacer de unos segundos.
 - **Borrado físico** (`DELETE` real, irreversible) solo en estos casos:
@@ -57,21 +57,21 @@ registro principal lleva consigo:
      a los que ya no apunta **ningún** vehículo (vivo o borrado). Si algo
      falla, se deshace todo, se anota en el registro y la app arranca igual.
 - El historial de operaciones guarda una fila `purge` por cada elemento
-  borrado físicamente por sí mismo: cada vehículo y cada propietario, y,
-  desde la 0.8.1, cada entrada, lectura y adjunto (y desde la v11 cada
-  recordatorio) que la limpieza de los 30 días elimina sueltos. Lo que se va **con** su padre (las entradas y
+  borrado físicamente por sí mismo: cada vehículo y cada propietario, y
+  cada entrada, lectura, adjunto y recordatorio que la limpieza de los 30
+  días elimina sueltos. Lo que se va **con** su padre (las entradas y
   lecturas de un vehículo, los adjuntos de un vehículo, entrada o
   propietario eliminados) no tiene fila propia: la del padre lo cubre. Así
   la fecha de última modificación de los datos (`last_modified_at`, ver
   `05_sync_and_storage.md`) nunca retrocede. Las filas anteriores del
   historial que apuntan a lo borrado se quedan (no hay clave externa).
-- **Adjuntos (desde el esquema v7):** se van con lo que borra el punto 1 (los
+- **Adjuntos:** se van con lo que borra el punto 1 (los
   del vehículo y los de sus entradas, sea cual sea su indicador) y con los
   propietarios y las entradas que borra la limpieza; además la limpieza borra
   los adjuntos borrados hace 30 días o más que no viajan con un vehículo de
   la papelera. Con la fila se borra su archivo (ver "Attachment").
 
-### Archivo de vehículos (esquema v8)
+### Archivo de vehículos
 
 Un vehículo que ya no es del usuario o ya no se usa (vendido, desguazado,
 robado…) se **archiva**: conserva todo su historial (entradas, lecturas,
@@ -86,7 +86,7 @@ hasta que se reactiva. Los dos estados son independientes.
   (código fijo: `none`, `sold`, `scrapped`, `stolen`, `destroyed`,
   `given_away`, `lease_ended`, `other`; nunca texto libre, "otro" + nota es
   la salida), `archive_note` (texto opcional) y `archived_km` (número en
-  km, opcional, ≥ 0; `REAL` desde la v9). La migración v7 → v8 solo añade
+  km, opcional, ≥ 0; `REAL`). La migración v7 → v8 solo añade
   las columnas.
 - **Km finales = lectura del cuentakilómetros.** Si al archivar se indica un
   km (el diálogo lo rellena con la última lectura), el archivo inserta una
@@ -153,36 +153,16 @@ Teléfono y email se guardan tal como se
 escriben (sin espacios al principio ni al final), sin validar el formato.
 La foto es una ruta opcional **relativa** a la carpeta de soporte de la app
 (*application support*, la misma en la que vive la base de datos; ver
-`05_sync_and_storage.md`). La foto de perfil todavía no se elige; los
-documentos del propietario ya se pueden adjuntar (ver "Attachment").
+`05_sync_and_storage.md`). La foto de perfil no se elige; los
+documentos del propietario se adjuntan (ver "Attachment").
 
 Un Owner puede tener **varios vehículos**. Un vehículo tiene **un** Owner.
 
 **Borrar un Owner** no se permite mientras tenga vehículos no borrados: la app
 lo rechaza y no escribe nada. Primero hay que borrar o reasignar sus vehículos.
-Tampoco se permite mientras tenga vehículos **en la papelera** (desde el
-esquema v5): restaurarlos necesitaría al propietario. El mensaje lo dice
+Tampoco se permite mientras tenga vehículos **en la papelera**:
+restaurarlos necesitaría al propietario. El mensaje lo dice
 ("Tiene vehículos en la papelera: restáuralos o vacía la papelera").
-
-### OwnerDocument (documento del propietario)
-
-*Previsto, no implementado todavía (paso 14 o posterior).* Hoy los documentos
-del propietario son adjuntos sin datos propios (ver "Attachment").
-
-Documentos personales vinculados a un Owner. Cada uno es un archivo
-(foto/escaneo) con sus datos y su vencimiento, de modo que puede generar
-recordatorios.
-
-- Tipo: permiso de conducir, documento de identidad, permiso de residencia,
-  otro
-- Número de documento
-- Fecha de expedición
-- Fecha de vencimiento
-- Categorías (para el permiso de conducir: B, A, C, etc.)
-- Archivo/foto
-- Notas
-
-Un Owner puede tener varios OwnerDocument.
 
 ### Vehicle (vehículo)
 
@@ -221,9 +201,9 @@ Reglas:
 - Aceite de motor recomendado y notas del fabricante: texto libre opcional.
 - **Tipo de vehículo**: uno de coche, furgoneta, moto, ciclomotor (camiones y
   autobuses quedan fuera). Decide qué marcas y modelos ofrece el catálogo y,
-  en el futuro, qué tipos de mantenimiento aplican (ver
-  `04_maintenance_logic.md`). Los vehículos creados antes de existir este
-  campo son coches.
+  junto con el tipo de combustible, qué tipos de recordatorio propone el
+  selector (ver `04_maintenance_logic.md` y `08_recordatorios.md`). Los
+  vehículos creados antes de existir este campo son coches.
 - **Marca y modelo**: se guardan siempre como **nombre mostrado** (p. ej.
   "Fiat", "Punto") más un **identificador de catálogo opcional** (el *slug*
   de VehiclesDB, p. ej. `fiat`, `punto`), vacío cuando el valor se escribió a
@@ -240,7 +220,7 @@ Reglas:
 
 La "entrada base", igual para todo tipo de evento. Cada fila del historial es
 una LogEntry. Los campos extra específicos de algunos tipos están en tablas
-vinculadas (Attachment, Measurement) o en campos opcionales, para que esta
+vinculadas (Attachment) o en campos opcionales, para que esta
 tabla se mantenga limpia.
 
 Campos siempre presentes:
@@ -259,28 +239,28 @@ Campos siempre presentes:
   (`reminders`, ver "Reminder" y el doc 08). Una entrada puede **cerrar** un
   recordatorio.
 
-Tipos de entrada previstos:
+Tipos de entrada:
 
 - Mantenimiento ordinario
 - Reparación / extraordinario
 - Vencimiento legal (impuesto de circulación, inspección técnica obligatoria,
   seguro)
-- Repostaje (campos extra desde el esquema v10: cantidad, depósito lleno,
+- Repostaje (campos extra: cantidad, depósito lleno,
   "me salté uno" y carburante; el precio por unidad no se guarda y los km son
-  los del cuentakilómetros de la entrada — ver "Repostaje (esquema v10)" y el
+  los del cuentakilómetros de la entrada — ver "Repostaje" y el
   doc 04)
 - Gasto genérico (peajes, lavado, accesorios...)
-- Control con medición (campos extra en Measurement)
+- Control con medición
 - Control genérico no clasificado (nota libre)
 - Nota / evento (accidentes, multas, recordatorios libres)
 
-**Lo que existe hoy (esquema v10, sin cambios en la v11).** La tabla
-`log_entries` (desde el esquema v3) guarda los campos técnicos comunes (`id`, `created_at`,
+**En la base de datos.** La tabla
+`log_entries` guarda los campos técnicos comunes (`id`, `created_at`,
 `updated_at`, `deleted`, `deleted_at`), la referencia
 al vehículo (`vehicle_id`, clave externa a `vehicles` con `ON DELETE
 RESTRICT`), la **fecha** (fecha de calendario, texto `yyyy-MM-dd`, sin hora ni
-zona horaria), los **km** (número en km, opcional, nunca negativo; `REAL`
-desde la v9), el **tipo**
+zona horaria), los **km** (número en km, opcional, nunca negativo;
+`REAL`), el **tipo**
 (texto con código estable), la **descripción** (texto, opcional) y el
 **coste** (entero en **céntimos de euro**, opcional, nunca negativo). Un coste
 vacío es distinto de un coste 0. Índices: `(vehicle_id, entry_date)` y
@@ -290,8 +270,8 @@ vacío es distinto de un coste 0. Índices: `(vehicle_id, entry_date)` y
   (`repair`), vencimiento legal (`legalDue`), repostaje (`refuel`), gasto
   (`expense`), control con medición (`measuredCheck`), control genérico
   (`genericCheck`) y nota (`note`). El control con medición existe en el
-  esquema pero **el formulario todavía no lo ofrece**: sin su medición sería
-  un control genérico. Llegará con el paso de las mediciones.
+  esquema pero **el formulario no lo ofrece**: sin su medición sería
+  un control genérico.
 - **Fechas futuras según el tipo:** solo el vencimiento legal, el gasto y la
   nota pueden tener una fecha posterior a hoy (algo que se planifica). El
   mantenimiento, la reparación, el repostaje y los controles se registran
@@ -304,9 +284,8 @@ vacío es distinto de un coste 0. Índices: `(vehicle_id, entry_date)` y
   `MileageReading` ni cambia el km actual del vehículo por sí solo: el único
   puente es la oferta explícita "¿Actualizar el cuentakilómetros?" después de
   guardar (ver `03_features.md`, E3).
-- **Recordatorios:** los campos de recordatorio que se habían previsto en la
-  entrada se sustituyeron, en el paso 13a, por la tabla `reminders` (doc 08):
-  `log_entries` no tiene ningún campo de recordatorio. Al guardar una entrada
+- **Recordatorios:** `log_entries` no tiene ningún campo de recordatorio;
+  están en la tabla `reminders` (doc 08). Al guardar una entrada
   se puede elegir el recordatorio que cierra; el recordatorio guarda una
   copia de su fecha y sus km como ancla y el id de la entrada
   (`last_entry_id`, informativo).
@@ -316,11 +295,10 @@ vacío es distinto de un coste 0. Índices: `(vehicle_id, entry_date)` y
 - **Deshacer el borrado de una entrada** la restaura; si mientras tanto se ha
   borrado su vehículo, el deshacer se rechaza con un mensaje y no cambia
   nada.
-- Los campos del repostaje existen desde el esquema v10 (abajo); las
-  partidas de gasto y las mediciones llegarán en pasos posteriores. Las fotos
+- Los campos del repostaje están abajo. Las fotos
   y los documentos de una entrada son **adjuntos** (ver "Attachment").
 
-#### Repostaje (esquema v10)
+#### Repostaje
 
 Cuatro columnas de `log_entries`, todas vacías (`NULL`) en las entradas que no
 son repostajes y en los repostajes de un vehículo eléctrico (que son solo un
@@ -355,9 +333,9 @@ gasto):
   modificación de los datos no cambia y Drive no ve un cambio local. Una
   copia v9 se importa y se migra igual.
 
-### Attachment (adjunto) — esquema v7
+### Attachment (adjunto)
 
-Sustituye a la antigua `EntryImage`. Un archivo (foto, PDF u otro) adjunto a
+Un archivo (foto, PDF u otro) adjunto a
 una **entrada** del historial, a un **vehículo** (sus documentos: permiso de
 circulación, póliza, inspección…) o a un **propietario** (permiso de
 conducir, documento de identidad…). Una entidad puede tener **varios**.
@@ -427,54 +405,14 @@ galería ni en el almacenamiento público.
 - **Historial de operaciones:** entidad `attachment`, con creación,
   modificación (descripción, orden), borrado y restauración.
 
-### Measurement (control con medición)
-
-*Previsto, no implementado todavía (paso de las mediciones).*
-
-Campo extra para las entradas de tipo "control con medición". Registra un valor
-numérico inspeccionado, alimentando el historial de valores a lo largo del
-tiempo.
-
-- Referencia a la LogEntry
-- Magnitud medida (p. ej. dibujo del neumático, grosor de las pastillas,
-  tensión de la batería)
-- Valor numérico
-- Unidad de medida (mm, V, ...)
-- **Umbral de alarma** opcional: si el valor baja del umbral, la app avisa.
-
-### Document (documento del vehículo)
-
-*Previsto, no implementado todavía (paso 14 o posterior).* Hoy los documentos
-del vehículo son adjuntos sin datos propios (pestaña Documentos, ver
-"Attachment").
-
-Documentos del vehículo que representan un **estado actual**, distintos de los
-eventos del historial.
-
-- Referencia al Vehicle
-- Tipo: permiso de circulación, seguro en vigor, otro
-- Archivo/foto
-- Fecha de vencimiento (opcional, para los recordatorios)
-- Notas
-
 ### MaintenanceType (catálogo de tipos de mantenimiento)
 
-*Por ahora una lista fija en el código (`ReminderKind`, 85 tipos en 12
-grupos, ver doc 08); el catálogo modificable sigue previsto (paso 14 o
-posterior).*
-
-Catálogo **común** y modificable de los tipos de mantenimiento disponibles,
-agrupados por familia. Se comparte entre todos los vehículos.
-
-- Nombre (p. ej. "Aceite de motor", "Frenos delanteros", "Rotación de
-  neumáticos")
-- Grupo/familia: Fluidos, Filtros, Neumáticos, Batería, Motor, Frenos, Otro
-- Naturaleza de la intervención: control / sustitución (puede valer ambas)
-- Precargado por el sistema o creado por el usuario
+*Una lista fija en el código (`ReminderKind`, 85 tipos en 12 grupos, ver
+doc 08), común a todos los vehículos.*
 
 ### MaintenanceRule (criterio de mantenimiento por vehículo)
 
-*Implementado en el paso 13a como `reminders` (esquema v11), ver "Reminder"
+*Se guarda como `reminders`, ver "Reminder"
 abajo y el doc 08. El tipo sale de la lista fija `ReminderKind`.*
 
 El criterio de mantenimiento **configurado para un vehículo concreto**,
@@ -491,17 +429,15 @@ el mismo vehículo (pero sigue disponible para los demás).
   vencimiento
 - Notas
 
-**Caso frenos** (ver detalle en `04_maintenance_logic.md`): para los tipos
-"Frenos delanteros" / "Frenos traseros" la regla lleva consigo el tipo de
-sistema (disco+pastillas o tambor+zapatas) y **dos subvencimientos
+**Caso frenos** (ver detalle en `04_maintenance_logic.md`): cada eje tiene
+un sistema (disco+pastillas o tambor+zapatas) y **dos subvencimientos
 independientes**: el elemento que se desgasta (pastilla/zapata) y el elemento
 que lo contiene (disco/tambor), cada uno con su propio vencimiento en km y/o
-tiempo. En el paso 13a se modela con **tipos separados por componente y eje**
-(`brake_pads_front`, `brake_discs_rear`…), cada uno su propio recordatorio;
-la regla "el contenedor solo si existe el que se desgasta" queda pendiente
-para el paso del catálogo.
+tiempo. Se modela con **tipos separados por componente y eje**
+(`brake_pads_front`, `brake_discs_rear`, `brake_shoes_front`,
+`brake_drums_rear`…), cada uno su propio recordatorio.
 
-### Reminder (recordatorio) — esquema v11
+### Reminder (recordatorio)
 
 Dos tablas, descritas por completo en el doc 08:
 
@@ -542,7 +478,7 @@ Reglas lógicas (detalle en `04_maintenance_logic.md`):
 - Se actualiza **solo** cuando el usuario actualiza el cuentakilómetros total
   de forma explícita. El km escrito en cada entrada NO entra aquí.
 
-**Lo que existe hoy (desde el esquema v4).** La tabla `mileage_readings`
+**En la base de datos.** La tabla `mileage_readings`
 guarda los campos técnicos comunes (`id`, `created_at`, `updated_at`,
 `deleted`, `deleted_at`), la
 referencia al vehículo (`vehicle_id`, clave externa a `vehicles` con `ON
@@ -550,13 +486,13 @@ DELETE RESTRICT`), la **fecha** (`reading_date`, fecha de calendario, texto
 `yyyy-MM-dd`) y los **km** (número en km, nunca negativo). No hay campo de
 nota. Índice: `(vehicle_id, reading_date)`.
 
-**Esquema v9: distancias con decimales.** Las cuatro columnas de distancia
+**Distancias con decimales.** Las cuatro columnas de distancia
 (`mileage_readings.km`, `log_entries.km`, `vehicles.current_odometer_km` y
-`vehicles.archived_km`) pasaron de `INTEGER` a `REAL` en el paso 11
-(unidades de medida), para guardar como km exactos un valor escrito en
+`vehicles.archived_km`) son `REAL`, para guardar como km exactos un valor
+escrito en
 millas (100 mi = 160,9344 km) y devolverlo tal cual. La migración v8 → v9
 recrea las tres tablas copiando cada fila como está: 85000 pasa a 85000.0 y
-sigue siendo km; ningún valor cambia. La base de datos sigue sin conocer
+sigue siendo km; ningún valor cambia. La base de datos no conoce
 unidades: siempre km (ver `06_settings_and_i18n.md`).
 
 - **Lectura inicial:** todo vehículo tiene siempre al menos una lectura
@@ -581,36 +517,31 @@ unidades: siempre km (ver `06_settings_and_i18n.md`).
 ### AuditLog (historial de operaciones)
 
 Registro ligero de todas las operaciones realizadas sobre las entradas,
-consultable y útil también en el futuro. Existe **desde la primera versión
-del esquema**: cada creación, modificación, borrado y restauración (deshacer
+consultable y útil también en el futuro. Cada creación, modificación,
+borrado y restauración (deshacer
 un borrado) de un Owner, un Vehicle, una LogEntry, una MileageReading, un
-Attachment (desde la v7) o un Reminder (desde la v11)
+Attachment o un Reminder
 añade su fila en la misma transacción. El tipo de entidad y la operación son
-texto sin restricción CHECK, así que añadir las entradas del historial
-(`logEntry`, en la v3), las lecturas del cuentakilómetros (`mileageReading`,
-en la v4), la operación de borrado físico (`purge`, en la v5), la importación
-de un paquete (operación `import` sobre la entidad `database`, en la v6), el
-archivo (`archive` y `reactivate`, en la v8) y los recordatorios (entidad
-`reminder`, en la v11) no ha requerido tocar esta tabla. Es solo de añadir: sus filas no se modifican ni se borran, tampoco
+texto sin restricción CHECK, así que un código nuevo no requiere tocar esta
+tabla. Es solo de añadir: sus filas no se modifican ni se borran, tampoco
 cuando la entidad a la que apuntan se borra físicamente.
 
 - Qué: referencia a la entidad (qué entrada/vehículo)
 - Operación: creación / modificación / eliminación / restauración /
   eliminación definitiva (`purge`: vehículos y propietarios, y entradas,
-  lecturas y adjuntos que la limpieza elimina sueltos) / importación
-  (`import`, entidad `database`) / archivo y reactivación (`archive`,
+  lecturas, adjuntos y recordatorios que la limpieza elimina sueltos) /
+  importación (`import`, entidad `database`) / archivo y reactivación (`archive`,
   `reactivate`, sobre el vehículo)
 - Cuándo: fecha y hora
 
 ### Settings (ajustes)
 
-Configuración de la app, no vinculada a un vehículo. Desde el esquema v6 es
+Configuración de la app, no vinculada a un vehículo. Es
 la tabla clave / valor `settings`, descrita en `06_settings_and_i18n.md`.
 
 - Idioma (IT / ES / EN) y tema (Sistema / Claro / Oscuro)
-- Las cinco unidades de medida (desde el paso 11)
-- El aviso anticipado de los recordatorios, en días y en km (desde el paso
-  13a)
+- Las cinco unidades de medida
+- El aviso anticipado de los recordatorios, en días y en km
 - La fecha de la última exportación del paquete
 - Google Drive: la cuenta vinculada, la modalidad, el identificador del
   teléfono, el uso de datos móviles y el último punto en común con la copia
@@ -624,25 +555,14 @@ que hace falta (ver `05_sync_and_storage.md`).
 
 ## Resumen de relaciones
 
-Implementadas:
-
 - Owner 1 — N Vehicle
 - Vehicle 1 — N LogEntry
 - Vehicle 1 — N MileageReading
 - LogEntry 1 — N Attachment
 - Vehicle 1 — N Attachment
 - Owner 1 — N Attachment
-- Vehicle 1 — N Reminder (el criterio por vehículo, la antigua
-  MaintenanceRule)
+- Vehicle 1 — N Reminder (el criterio por vehículo, MaintenanceRule)
 - Reminder 1 — N ReminderChange (su historial)
 - LogEntry 1 — N Reminder (la última entrada que cerró cada recordatorio,
   `last_entry_id`, opcional)
 - AuditLog y Settings son transversales / globales
-
-Previstas (no implementadas todavía):
-
-- Owner 1 — N OwnerDocument
-- Vehicle 1 — N Document
-- LogEntry 1 — 1 Measurement (solo para el tipo "control con medición")
-- MaintenanceType 1 — N Reminder (el catálogo modificable sustituirá la
-  lista fija `ReminderKind`)

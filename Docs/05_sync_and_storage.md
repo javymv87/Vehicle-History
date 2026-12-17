@@ -12,14 +12,13 @@
    en la carpeta de documentos: en iOS esta última es visible para el usuario
    en la app Archivos y se copia en iCloud, y la única copia de seguridad de
    estos datos debe ser la de la propia app. Las rutas de las fotos se guardan
-   relativas a esa carpeta. Desde el paso 8 los adjuntos viven en su
-   subcarpeta `attachments/` (ver `02_data_model.md`, "Attachment").
+   relativas a esa carpeta. Los adjuntos viven en su subcarpeta
+   `attachments/` (ver `02_data_model.md`, "Attachment").
 2. **Copia de seguridad en la nube** — una copia de toda la base de datos + las
    imágenes, empaquetada (el mismo `.zip` de exportar / importar) y subida a
    Google Drive, para poder recuperarlo todo en otro teléfono. NO es una
    sincronización continua: es una copia de seguridad (backup) /
-   restauración con control de versión. Desde el paso 9 conviven las dos
-   vías: la exportación / importación manual a un archivo y la copia en
+   restauración con control de versión. Conviven las dos vías: la exportación / importación manual a un archivo y la copia en
    Drive de la cuenta vinculada.
 
 No hay que confundir el esquema de la base de datos local (doc 02) con el
@@ -49,7 +48,7 @@ que autoriza el acceso a Drive), pero con flujos distintos.
 
 ### Modalidad 2 — Vincular una cuenta manualmente (avanzada)
 
-Implementada en el paso 9b. Sirve para usar una cuenta que **no es** (y no
+Sirve para usar una cuenta que **no es** (y no
 debe pasar a ser) una cuenta del teléfono: la usa **solo la app**. Caso
 típico: el teléfono de otra persona de la familia guarda la copia en la
 cuenta del propietario sin que esa cuenta aparezca en Gmail, Play Store o
@@ -112,8 +111,7 @@ el selector de cuentas de Chrome de ese teléfono.
   copias en las dos modalidades, y el punto en común se guarda por email.
 
 La modalidad activa se guarda en el ajuste `drive_auth_mode` (`system` /
-`manual`, del teléfono; sin fila = `system`, como las vinculaciones de la
-0.9.0).
+`manual`, del teléfono; sin fila = `system`).
 
 ### Reglas de seguridad (válidas para ambas modalidades)
 
@@ -169,7 +167,7 @@ proceso de **verificación de la app** por parte de Google. Mientras la app no
 esté verificada funciona igual, pero muestra un aviso de "app no verificada" y
 tiene un límite de usuarios de prueba — aceptable para uso personal / pocos
 usuarios. La verificación solo se vuelve necesaria en caso de distribución
-amplia. Es un paso administrativo, no de código, pero hay que planificarlo.
+amplia. Es un paso administrativo, no de código.
 
 Con solo `drive.file` (no sensible) la app se puede publicar "En producción"
 sin verificación; en "Prueba" la autorización de los ámbitos caduca a los 7
@@ -190,7 +188,7 @@ ligero.
 
 ### Versión: sello local, propiedades de la copia y último punto en común
 
-No hay un contador de versiones ni cambio de esquema.
+No hay un contador de versiones.
 
 - **Sello local**: `last_modified_at` (ver más abajo, "Formato del
   paquete"): el último cambio de lo que registra el usuario, purgas
@@ -199,7 +197,7 @@ No hay un contador de versiones ni cambio de esquema.
   `upload_id` (un UUID nuevo en cada subida), `last_modified_at`,
   `schema_version`, `app_version`, `device_id` (el teléfono que subió) y los
   recuentos (propietarios, vehículos, entradas, lecturas vivos, filas de
-  adjuntos y, desde el paso 13a, recordatorios vivos y no completados; una
+  adjuntos y recordatorios vivos y no completados; una
   copia anterior sin ese recuento lo lee como 0).
 - **Último punto en común**, en la tabla `settings` del teléfono: la cuenta,
   el sello local y el `upload_id` de la copia en el momento de la última
@@ -293,7 +291,7 @@ Nunca se descarga nada automáticamente y nunca hay fusión.
 
 ### Subida y descarga en streaming
 
-Como la exportación del paso 8, nada pasa entero por la memoria: el paquete
+Como en la exportación, nada pasa entero por la memoria: el paquete
 se escribe en un archivo temporal junto a la base de datos (sin tocar
 `last_export_at`, que es la fecha de la última exportación manual), se sube
 con la subida **reanudable** de Drive a trozos de 4 MB y se borra al
@@ -323,8 +321,7 @@ vínculo de **este teléfono** con Drive no debe llegar de otro:
 Desde la pantalla **Copia de seguridad** (U20, `03_features.md`) el usuario
 puede **exportar** todos sus datos a un archivo y **volver a importarlo**, con
 la misma regla de "una copia manda": importar **sustituye** los datos locales,
-y solo después de una confirmación explícita. Sirve antes de que exista la
-copia en Google Drive y seguirá sirviendo después, como copia manual.
+y solo después de una confirmación explícita.
 
 **Formato del paquete** (versión de formato 1):
 
@@ -333,15 +330,15 @@ copia en Google Drive y seguirá sirviendo después, como copia manual.
 - Dentro: `manifest.json`, `vehicle_history.sqlite` y la carpeta
   `attachments/`, con el archivo de **cada** fila de adjuntos, viva o
   borrada (la papelera viaja con el paquete), con el mismo nombre que su
-  `relative_path` (`attachments/<id>.<ext>`). El formato sigue siendo el 1:
-  un paquete del paso 6 (con `attachments/` vacía) se sigue importando.
+  `relative_path` (`attachments/<id>.<ext>`). Un paquete con `attachments/`
+  vacía también se importa.
 - `manifest.json` lleva `format_version` (1), `schema_version` (versión del
   esquema de la base de datos del paquete), `app_version` (versión de la app
   que lo exportó, como en `pubspec.yaml`), `exported_at` (instante UTC,
   ISO-8601), `counts` (propietarios, vehículos, entradas y lecturas **vivos**:
   no borrados, y las entradas y lecturas además de un vehículo no borrado;
   más `attachments`, el número de **archivos** de `attachments/`, borrados
-  incluidos, y desde el paso 13a `reminders`, los recordatorios vivos y no
+  incluidos, y `reminders`, los recordatorios vivos y no
   completados de vehículos vivos), `attachments_bytes` (lo que ocupan) y
   `last_modified_at`: el último
   instante en que cambió algo de lo que registra el usuario, es decir, el
@@ -354,13 +351,10 @@ copia en Google Drive y seguirá sirviendo después, como copia manual.
   a propósito los **ajustes** (idioma, tema, fecha de la última
   exportación: si no, cada exportación lo movería) y las filas `import`
   (tras importar, los datos son los del paquete y no deben parecer más
-  recientes). Es la base del control de versión del paso 9; un paquete
-  anterior a la 0.8.1 lleva el valor antiguo, solo de las cuatro tablas
-  principales, y se sigue leyendo igual. En un paquete anterior al
-  paso 8 faltan `counts.attachments` y `attachments_bytes`: se leen como 0;
-  en uno anterior al paso 13a falta `counts.reminders`: se lee como 0. El
-  formato sigue siendo el 1, y un paquete de esquema 11 debe tener las tablas
-  `reminders` y `reminder_changes`.
+  recientes). Es la base del control de versión. Si faltan
+  `counts.attachments` y `attachments_bytes`, se leen como 0; si falta
+  `counts.reminders`, se lee como 0. Un paquete de esquema 11 debe tener las
+  tablas `reminders` y `reminder_changes`.
 - La base de datos es una copia **entera y coherente**, hecha con
   `VACUUM INTO` en un archivo temporal junto a la base de datos (sea cual sea
   el estado del WAL), con la papelera y el historial de operaciones dentro.
@@ -386,7 +380,7 @@ copia el archivo al documento elegido a trozos de 64 KB, fuera del hilo
 principal, y responde guardado / cancelado / error. Se usa para el paquete
 y para "Guardar en…" de un adjunto (con su nombre original). Tiene también
 `freeBytes`, el espacio libre del volumen, para la comprobación de la
-importación. Solo Android; en iOS no existe todavía.
+importación. Solo Android; en iOS no existe.
 
 La fecha se escribe **antes** de la copia `VACUUM INTO`, así que el paquete
 lleva dentro su propia fecha de exportación: tras importarlo, Copia de
@@ -453,22 +447,7 @@ contiene: "Este archivo contiene 2 vehículos, 41 entradas y 7 lecturas;
    `pre_import` de la base de datos se conserva. Si ni siquiera eso funciona,
    el mensaje lo dice y el material `pre_import` se queda.
 
-## Preparación para el futuro (sin implementarla ahora)
-
-El modelo de datos ya está preparado para una futura sincronización con fusión
-(merge por entrada individual), **aunque ahora NO la implementamos**:
-
-- cada registro tiene un `id` único (UUID) y `updated_at`;
-- el borrado es **lógico** (indicador `deleted`), no físico inmediato — así
-  una futura sincronización sabría distinguir "borrado a propósito" de "nunca
-  existió".
-
-Esto cuesta muy poco ahora y no cierra la puerta a una evolución, pero el
-comportamiento de la versión 1 sigue siendo la Strada A.
-
 ## Papelera y limpieza
-
-Desde el esquema v5 (paso 5b).
 
 - **Lógico:** borrar un vehículo, una entrada, una lectura, un recordatorio
   o un propietario solo lo marca (`deleted = 1` y `deleted_at` con el
@@ -496,7 +475,7 @@ Desde el esquema v5 (paso 5b).
   de la papelera). Después de la limpieza, el arranque vacía
   `attachments_tmp/` y borra los archivos de `attachments/` sin fila
   (huérfanos). Ver `02_data_model.md`, "Attachment".
-- **Vehículos archivados** (esquema v8): su paso por la papelera y su
+- **Vehículos archivados**: su paso por la papelera y su
   borrado físico son los de cualquier vehículo; el estado de archivo viaja
   con la fila. Ver `02_data_model.md`, "Archivo de vehículos".
 - **La copia lleva la papelera dentro:** el archivo que se exporte o se suba
