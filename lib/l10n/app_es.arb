@@ -776,5 +776,8 @@
   "notificationChannelName": "Recordatorios",
   "notificationChannelDescription": "Recordatorios que llegan a su fecha",
   "notificationDueToday": "Vence hoy",
-  "notificationDueOn": "Vence el {date}"
+  "notificationDueOn": "Vence el {date}",
+  "notificationPermissionTitle": "Permitir notificaciones",
+  "notificationPermissionMessage": "La app te avisará cuando un recordatorio llegue a su fecha, aunque esté cerrada. El teléfono te pedirá permiso ahora.",
+  "notificationPermissionAllow": "Permitir"
 }

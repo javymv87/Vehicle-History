@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -18,6 +19,9 @@ import 'drive/drive_backup_client.dart';
 import 'drive/drive_models.dart';
 import 'drive/drive_sync_service.dart';
 import 'drive/manual_drive_auth_service.dart';
+import 'notifications/local_notification_scheduler.dart';
+import 'notifications/notification_scheduler.dart';
+import 'platform/device_time_zone.dart';
 import 'platform/native_files.dart';
 import 'platform/network_state.dart';
 import 'platform/temporary_files.dart';
@@ -236,6 +240,21 @@ final backupLockProvider = Provider<BackupLock>((ref) => BackupLock());
 /// Whether the phone is on a metered network (`MainActivity.kt`).
 final networkStateProvider = Provider<NetworkState>(
   (ref) => const MethodChannelNetworkState(),
+);
+
+/// The phone's time zone (`MainActivity.kt`), which the reminder
+/// notifications are scheduled in.
+final deviceTimeZoneProvider = Provider<DeviceTimeZone>(
+  (ref) => const MethodChannelDeviceTimeZone(),
+);
+
+/// The phone's notifications: the plugin on Android, nothing anywhere else
+/// (iOS is not configured yet). Kept for the whole process: the plugin is
+/// initialised once. Tests override it with a fake.
+final notificationSchedulerProvider = Provider<NotificationScheduler>(
+  (ref) => !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+      ? LocalNotificationScheduler(timeZone: ref.watch(deviceTimeZoneProvider))
+      : const NoopNotificationScheduler(),
 );
 
 /// Mode 1 of the Google account link: the phone's accounts; the Drive

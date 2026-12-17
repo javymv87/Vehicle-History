@@ -12,6 +12,7 @@ import 'package:vehicle_history/data/drive/drive_sync_service.dart';
 import 'catalog_fixtures.dart';
 import 'fake_backup.dart';
 import 'fake_drive.dart';
+import 'fake_notifications.dart';
 import 'fake_reminders.dart';
 import 'fake_repositories.dart';
 import 'memory_attachment_store.dart';
@@ -54,6 +55,12 @@ class BackupFakes {
   /// The network kind.
   final FakeNetworkState network = FakeNetworkState();
 
+  /// The phone's notifications: allowed, nothing pending.
+  final FakeNotificationScheduler notifications = FakeNotificationScheduler();
+
+  /// The phone's time zone.
+  final FakeDeviceTimeZone timeZone = FakeDeviceTimeZone();
+
   /// The Drive operations on the fakes above.
   late final DriveSyncService driveService = DriveSyncService(
     backup: service,
@@ -87,6 +94,8 @@ List<Override> fakeDataOverrides(FakeStore store, {BackupFakes? backup}) {
     backupFilePickerProvider.overrideWithValue(fakes.picker),
     nativeFilesProvider.overrideWithValue(fakes.nativeFiles),
     networkStateProvider.overrideWithValue(fakes.network),
+    notificationSchedulerProvider.overrideWithValue(fakes.notifications),
+    deviceTimeZoneProvider.overrideWithValue(fakes.timeZone),
     driveSyncServiceProvider.overrideWithValue(fakes.driveService),
     attachmentRepositoryProvider
         .overrideWithValue(FakeAttachmentRepository(store)),

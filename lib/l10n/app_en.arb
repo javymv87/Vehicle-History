@@ -4102,5 +4102,17 @@
         "format": "yMMMd"
       }
     }
+  },
+  "notificationPermissionTitle": "Allow notifications",
+  "@notificationPermissionTitle": {
+    "description": "Title of the dialog shown once, before the system permission prompt for notifications."
+  },
+  "notificationPermissionMessage": "The app will notify you when a reminder reaches its date, even when it is closed. The phone will now ask for permission.",
+  "@notificationPermissionMessage": {
+    "description": "Message of the dialog shown once, before the system permission prompt for notifications."
+  },
+  "notificationPermissionAllow": "Allow",
+  "@notificationPermissionAllow": {
+    "description": "Primary button of the notification permission dialog: goes on to the system prompt."
   }
 }

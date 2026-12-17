@@ -776,5 +776,8 @@
   "notificationChannelName": "Promemoria",
   "notificationChannelDescription": "Promemoria che arrivano alla loro data",
   "notificationDueToday": "Scade oggi",
-  "notificationDueOn": "Scade il {date}"
+  "notificationDueOn": "Scade il {date}",
+  "notificationPermissionTitle": "Consenti notifiche",
+  "notificationPermissionMessage": "L'app ti avviserà quando un promemoria arriva alla sua data, anche se è chiusa. Il telefono ti chiederà ora il permesso.",
+  "notificationPermissionAllow": "Consenti"
 }

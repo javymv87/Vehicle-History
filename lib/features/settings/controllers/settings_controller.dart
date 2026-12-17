@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/data_providers.dart';
 import '../../../data/models/app_preferences.dart';
+import '../../../data/models/notification_plan.dart';
 import '../../../data/models/reminder_status.dart';
 import '../../../data/models/units.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -71,6 +74,28 @@ final reminderLeadProvider = StreamProvider<ReminderLead>((ref) {
       .watch(settingsRepositoryProvider)
       .watchReminderLead()
       .handleError(_logReadFailure);
+});
+
+/// The notification settings of this phone (`notifications_enabled`,
+/// `notification_time`, `notification_permission_asked`), read like
+/// [reminderLeadProvider]. A read error is logged and counts as the
+/// defaults (on, 09:00, not asked), so the resync still has a value.
+final notificationSettingsProvider =
+    StreamProvider<NotificationSettings>((ref) {
+  if (ref.watch(databaseReadyProvider) is! AsyncData) {
+    return const Stream.empty();
+  }
+  return ref
+      .watch(settingsRepositoryProvider)
+      .watchNotificationSettings()
+      .transform(
+    StreamTransformer.fromHandlers(
+      handleError: (error, stackTrace, sink) {
+        _logReadFailure(error, stackTrace);
+        sink.add(const NotificationSettings());
+      },
+    ),
+  );
 });
 
 /// The [UnitFormatter] for the current units and interface language: the
@@ -172,6 +197,20 @@ class SettingsController extends Notifier<void> {
   /// Stores [km] (SI) as the global reminder lead in distance.
   Future<ActionResult<void>> setReminderLeadKm(double km) => runAction(
         () => ref.read(settingsRepositoryProvider).writeReminderLeadKm(km),
+      );
+
+  /// Stores whether the app schedules the reminder notifications; the
+  /// pending ones follow at once (the resync listens to the setting).
+  Future<ActionResult<void>> setNotificationsEnabled(bool enabled) => runAction(
+        () => ref
+            .read(settingsRepositoryProvider)
+            .writeNotificationsEnabled(enabled),
+      );
+
+  /// Stores [time] as the time of day of the reminder notifications.
+  Future<ActionResult<void>> setNotificationTime(NotificationTime time) =>
+      runAction(
+        () => ref.read(settingsRepositoryProvider).writeNotificationTime(time),
       );
 
   /// Stores [unit] as the unit of fuel consumption.

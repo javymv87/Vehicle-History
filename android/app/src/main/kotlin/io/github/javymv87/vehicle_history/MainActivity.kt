@@ -17,6 +17,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileInputStream
+import java.util.TimeZone
 import java.util.concurrent.Executors
 
 /**
@@ -44,6 +45,11 @@ import java.util.concurrent.Executors
  * `lib/data/platform/network_state.dart`): `networkState()` answers `none`,
  * `metered` or `unmetered` for the active network, so the automatic Drive
  * copy can wait for Wi-Fi.
+ *
+ * And the `vehicle_history/timezone` channel (see
+ * `lib/data/platform/device_time_zone.dart`): `timeZoneId()` answers the
+ * phone's time zone as an IANA id ("Europe/Rome"), which the reminder
+ * notifications are scheduled in.
  *
  * A `files` argument is a list of maps with `path`, `name` and `mimeType`.
  */
@@ -85,6 +91,14 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "networkState" -> result.success(networkState())
+                    else -> result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TIME_ZONE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    // The zone the phone is in right now, e.g. "Europe/Rome".
+                    "timeZoneId" -> result.success(TimeZone.getDefault().id)
                     else -> result.notImplemented()
                 }
             }
@@ -330,6 +344,9 @@ class MainActivity : FlutterActivity() {
 
         /** Must match `MethodChannelNetworkState` in Dart. */
         const val NETWORK_CHANNEL = "vehicle_history/network"
+
+        /** Must match `MethodChannelDeviceTimeZone` in Dart. */
+        const val TIME_ZONE_CHANNEL = "vehicle_history/timezone"
 
         /** Request code of the "save as" dialog. */
         const val SAVE_REQUEST_CODE = 0x5a7e

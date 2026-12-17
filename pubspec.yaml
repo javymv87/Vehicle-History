@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.15.1+21
+version: 0.16.0+22
 
 environment:
   sdk: '>=3.0.6 <4.0.0'
@@ -95,6 +95,14 @@ dependencies:
   # Keeps mode 2's refresh token, and only that, encrypted with a key in the
   # Android Keystore. Never the settings table, never a file, never a log.
   flutter_secure_storage: ^11.2.0
+  # Local notifications for the reminders that reach their date, scheduled
+  # on the phone and restored after a reboot. Pinned to an exact version:
+  # 23.x needs compileSdk 37 and a newer Android Gradle Plugin
+  # (.claude/rules/dependencies.md).
+  flutter_local_notifications: 22.3.3
+  # The time-zone database and the zoned date the plugin above schedules
+  # with. The phone's zone name comes from the app's own native channel.
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
