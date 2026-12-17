@@ -412,7 +412,7 @@ El orden de los próximos pasos está en el [planner](02_planner.md).
 - **Pedido:** documentos del propietario con tipo, número y vencimiento que generen recordatorios.
 - **Estado:** descartado
 - **Enlace:** [anexo](#anexo--texto-mudado-desde-docs-17-12-2026) (textos de `Docs/02`, `03` y `08`)
-- **Notas:** los documentos del propietario son sus adjuntos (paso 8).
+- **Notas:** los documentos del propietario son sus adjuntos (paso 8). `CLAUDE.md` §5 aún lo daba como regla ("An owner carries personal documents (driving licence, ID card, residence permit) with expiry dates that feed reminders."); se alineó con este descarte el 17-12-2026 ([IN-53](#in-53)).
 
 <a id="in-48"></a>
 ### IN-48 — Paso 15: mediciones con umbrales
@@ -454,6 +454,15 @@ El orden de los próximos pasos está en el [planner](02_planner.md).
 - **Estado:** pendiente sin PRD (pregunta abierta)
 - **Enlace:** [`Docs/07`](../07_design_and_theming.md) ("Colores de acción")
 - **Notas:** comprobado el 17-12-2026: el código lo pinta como texto (`ActionLabel`: icono + palabra en `tertiary`, desde la 0.13.1) y ninguna pastilla usa `tertiaryContainer`; el paso 14 no lo cambió y no consta una decisión, así que sigue abierto.
+
+<a id="in-53"></a>
+### IN-53 — Adelgazar CLAUDE.md
+
+- **Fecha:** 17-12-2026
+- **Pedido:** dejar `CLAUDE.md` en unas 300 líneas sin perder ninguna regla: lo que solo importa al tocar ciertos archivos pasa a `.claude/rules/` con ámbito por rutas, lo que repite `Docs/` se enlaza y la historia sale a los PRD.
+- **Estado:** hecho
+- **Enlace:** [PR #32](https://github.com/javymv87/Vehicle-History/pull/32) · [prompt](prompts/CHORE_2026-12-17_slim_claude_md.md)
+- **Notas:** chore de solo documentación, sin PRD; sin prueba en el teléfono por excepción declarada por el owner el 17-12-2026. `CLAUDE.md` pasó de 1.228 a 302 líneas; doce archivos en `.claude/rules/`.
 
 ## Anexo — texto mudado desde Docs/ (17-12-2026)
 

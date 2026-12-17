@@ -64,8 +64,8 @@ en el [planner](02_planner.md).
 - **Offline-first.** Los datos viven en el teléfono; la nube es solo copia
   de seguridad, nunca el almacén vivo.
 - **Nunca romper ni perder datos de versiones anteriores** al instalar o
-  migrar (`CLAUDE.md` §2, "Upgrade safety"; la firma fija evita tener que
-  desinstalar).
+  migrar ([`.claude/rules/database.md`](../../.claude/rules/database.md),
+  "Upgrade safety"; la firma fija evita tener que desinstalar).
 - **Nada de IA dentro de la app.** La IA trabaja fuera, en el proyecto
   (p. ej. la carga de recordatorios desde el manual, `Docs/08`).
 - **Euro fijo**, sin campo ni ajuste de moneda (`CLAUDE.md` §11).
@@ -75,7 +75,9 @@ en el [planner](02_planner.md).
   propagaciones automáticas que `Docs/` no pida (`CLAUDE.md` §3, "Keep it
   simple, keep it manual").
 - El resto de reglas técnicas y de dominio: [`CLAUDE.md`](../../CLAUDE.md)
-  §3 (no negociables), §5 (dominio), §8 (calidad), §11 (tipos de datos).
+  §3 (no negociables), §5 (dominio), §8 (calidad), §11 (tipos de datos), y
+  las reglas por rutas de [`.claude/rules/`](../../.claude/rules/) (índice
+  en `CLAUDE.md` §13).
 
 ## Método de trabajo
 

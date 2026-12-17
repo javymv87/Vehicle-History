@@ -56,8 +56,8 @@ Pass 1..N — Implementation
 
 Pass N+1 — Docs and coherence
 - Update the Docs/ chapters so they describe the app as it now is (no step
-  history in Docs/), CLAUDE.md where a technical convention changed,
-  README only if the public description changed. Report every
+  history in Docs/), CLAUDE.md or .claude/rules/ where a technical
+  convention changed, README only if the public description changed. Report every
   inconsistency found and fixed.
 
 Pass N+2 — Phone (STOP before PR)
