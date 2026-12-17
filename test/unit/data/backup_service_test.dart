@@ -982,6 +982,9 @@ void main() {
       await put(SettingKey.driveSyncAt, now.toIso8601String());
       await put(SettingKey.driveSyncDirection, 'upload');
       await put(SettingKey.language, 'it');
+      // The other phone had notifications off, at another time.
+      await put(SettingKey.notificationsEnabled, 'false');
+      await put(SettingKey.notificationTime, '21:15');
       final package = await exportToFile();
 
       // This phone: linked to me, its own device id, mobile data allowed,
@@ -989,6 +992,10 @@ void main() {
       await put(SettingKey.driveAccount, 'me@example.com');
       await put(SettingKey.driveDeviceId, 'this-phone');
       await put(SettingKey.driveMobileData, 'true');
+      // Notifications on at 07:30, permission already asked here.
+      await put(SettingKey.notificationsEnabled, 'true');
+      await put(SettingKey.notificationTime, '07:30');
+      await put(SettingKey.notificationPermissionAsked, 'true');
       await put(SettingKey.driveSyncUploadId, 'my-upload');
       await put(SettingKey.language, 'es');
 
@@ -1002,6 +1009,16 @@ void main() {
       );
       expect(await settings.readValue(SettingKey.driveDeviceId), 'this-phone');
       expect(await settings.readValue(SettingKey.driveMobileData), 'true');
+      // The notification settings are this phone's too.
+      expect(
+        await settings.readValue(SettingKey.notificationsEnabled),
+        'true',
+      );
+      expect(await settings.readValue(SettingKey.notificationTime), '07:30');
+      expect(
+        await settings.readValue(SettingKey.notificationPermissionAsked),
+        'true',
+      );
       for (final key in SettingKey.values) {
         if (key.scope == SettingScope.syncPoint) {
           expect(await settings.readValue(key), isNull, reason: key.code);

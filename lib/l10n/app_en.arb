@@ -4080,5 +4080,27 @@
         "type": "String"
       }
     }
+  },
+  "notificationChannelName": "Reminders",
+  "@notificationChannelName": {
+    "description": "Name of the Android notification channel of the reminder notifications, shown in the phone's settings."
+  },
+  "notificationChannelDescription": "Reminders that reach their date",
+  "@notificationChannelDescription": {
+    "description": "Description of the notification channel, shown under its name in the phone's settings."
+  },
+  "notificationDueToday": "Due today",
+  "@notificationDueToday": {
+    "description": "Body of the notification shown on the due day of a reminder, after the vehicle."
+  },
+  "notificationDueOn": "Due on {date}",
+  "@notificationDueOn": {
+    "description": "Body of the notification shown when a reminder becomes due soon, after the vehicle.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
   }
 }

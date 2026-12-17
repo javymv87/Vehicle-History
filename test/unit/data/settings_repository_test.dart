@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vehicle_history/data/db/app_database.dart';
 import 'package:vehicle_history/data/models/app_preferences.dart';
+import 'package:vehicle_history/data/models/notification_plan.dart';
 import 'package:vehicle_history/data/models/reminder_status.dart';
 import 'package:vehicle_history/data/models/setting_key.dart';
 import 'package:vehicle_history/data/models/units.dart';
@@ -189,6 +190,74 @@ void main() {
     test('the unit keys travel with the data, like language and theme', () {
       for (final key in SettingKey.unitKeys) {
         expect(key.scope, SettingScope.shared, reason: key.code);
+      }
+    });
+  });
+
+  group('notifications', () {
+    test('absent rows read as on, 09:00 and permission not asked', () async {
+      expect(
+        await settings.watchNotificationSettings().first,
+        const NotificationSettings(),
+      );
+      expect(const NotificationSettings().enabled, isTrue);
+      expect(const NotificationSettings().time, const NotificationTime(9, 0));
+      expect(const NotificationSettings().permissionAsked, isFalse);
+    });
+
+    test('each value is stored under its code and emitted', () async {
+      final emitted = <NotificationSettings>[];
+      final sub = settings.watchNotificationSettings().listen(emitted.add);
+      await settings.writeNotificationsEnabled(false);
+      await settings.writeNotificationTime(const NotificationTime(7, 5));
+      await settings.writeNotificationPermissionAsked();
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(await settings.read(SettingKey.notificationsEnabled), 'false');
+      expect(await settings.read(SettingKey.notificationTime), '07:05');
+      expect(
+        await settings.read(SettingKey.notificationPermissionAsked),
+        'true',
+      );
+      expect(
+        emitted.last,
+        const NotificationSettings(
+          enabled: false,
+          time: NotificationTime(7, 5),
+          permissionAsked: true,
+        ),
+      );
+    });
+
+    test('an unknown value reads as its default', () async {
+      await settings.write(SettingKey.notificationsEnabled, 'maybe');
+      await settings.write(SettingKey.notificationTime, '25:99');
+      await settings.write(SettingKey.notificationPermissionAsked, 'yes');
+      expect(
+        await settings.watchNotificationSettings().first,
+        const NotificationSettings(),
+      );
+    });
+
+    test('a write to another key emits nothing', () async {
+      final emitted = <NotificationSettings>[];
+      final sub = settings.watchNotificationSettings().listen(emitted.add);
+      await pumpEventQueue();
+      await settings.writeReminderLeadDays(10);
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(emitted, [const NotificationSettings()]);
+    });
+
+    test('the three keys belong to this phone, like the mobile-data one', () {
+      expect(SettingKey.notificationsEnabled.code, 'notifications_enabled');
+      expect(SettingKey.notificationTime.code, 'notification_time');
+      expect(
+        SettingKey.notificationPermissionAsked.code,
+        'notification_permission_asked',
+      );
+      for (final key in SettingKey.notificationKeys) {
+        expect(key.scope, SettingScope.device, reason: key.code);
       }
     });
   });

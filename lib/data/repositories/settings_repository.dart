@@ -1,5 +1,6 @@
 import '../db/daos/settings_dao.dart';
 import '../models/app_preferences.dart';
+import '../models/notification_plan.dart';
 import '../models/reminder_status.dart';
 import '../models/setting_key.dart';
 import '../models/units.dart';
@@ -158,6 +159,32 @@ extension TypedSettings on SettingsRepository {
   /// Stores [km] (SI) as the global reminder lead in km.
   Future<void> writeReminderLeadKm(double km) =>
       write(SettingKey.reminderLeadKm, ReminderLead.kmCode(km));
+
+  /// Emits the notification settings of this phone now and after every
+  /// change to any of their three keys; a missing or unreadable value is
+  /// its default (on, 09:00, permission not asked yet).
+  Stream<NotificationSettings> watchNotificationSettings() =>
+      watchMany(SettingKey.notificationKeys)
+          .map(
+            (values) => NotificationSettings.fromCodes(
+              enabled: values[SettingKey.notificationsEnabled],
+              time: values[SettingKey.notificationTime],
+              permissionAsked: values[SettingKey.notificationPermissionAsked],
+            ),
+          )
+          .distinct();
+
+  /// Stores whether the app schedules the reminder notifications.
+  Future<void> writeNotificationsEnabled(bool enabled) =>
+      write(SettingKey.notificationsEnabled, '$enabled');
+
+  /// Stores [time] as the time of day of the reminder notifications.
+  Future<void> writeNotificationTime(NotificationTime time) =>
+      write(SettingKey.notificationTime, time.code);
+
+  /// Records that the notification permission was asked on this phone.
+  Future<void> writeNotificationPermissionAsked() =>
+      write(SettingKey.notificationPermissionAsked, 'true');
 
   /// Parses an instant stored as ISO-8601 text; an unreadable value counts
   /// as unset rather than failing the screen that shows it.
