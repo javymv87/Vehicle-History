@@ -5,7 +5,7 @@
 | Estado | `borrador` |
 | Fecha | 17-12-2026 (creado como borrador) |
 | Paso | 15 |
-| Versión | no registrado (por la convención, la siguiente minor tras el 13b) |
+| Versión | no registrado |
 | Esquema | no registrado (si hace falta migración está abierto) |
 | PR | — |
 | Rama | no registrado |

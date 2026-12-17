@@ -16,8 +16,8 @@ hay ninguno abierto.
 | Orden | Paso | PRD | Versión prevista | Esquema previsto | Dependencias | Estado | Horas (est. / real) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 13b — notificaciones locales | [PRD-13b](prd/PRD-13b_notificaciones.md) | `0.16.0+22` | v11, sin cambios | 13a (recordatorios); fix 0.15.1 | PRD aprobado (Pass 0 hecho) | no registrado / — |
-| 2 | 15 — mediciones con umbrales | [PRD-15](prd/PRD-15_mediciones_umbrales.md) | siguiente minor | abierto (¿migración?) | 13a (carga desde el manual) | PRD borrador | no registrado / — |
-| 3 | 16 — informe PDF | [PRD-16](prd/PRD-16_informe_pdf.md) | siguiente minor | no registrado | 12 (Informes y su filtro) | PRD borrador | no registrado / — |
+| 2 | 15 — mediciones con umbrales | [PRD-15](prd/PRD-15_mediciones_umbrales.md) | no registrado | abierto (¿migración?) | 13a (carga desde el manual) | PRD borrador | no registrado / — |
+| 3 | 16 — informe PDF | [PRD-16](prd/PRD-16_informe_pdf.md) | no registrado | no registrado | 12 (Informes y su filtro) | PRD borrador | no registrado / — |
 | — | Gráfico de consumo (opcional, sin orden) | — ([IN-30](01_intake.md#in-30)) | — | — | 12 | pendiente sin PRD | — |
 | — | Selector de la copia de Drive a restaurar (opcional, sin orden) | — ([IN-50](01_intake.md#in-50)) | — | — | 9 | pendiente sin PRD | — |
 

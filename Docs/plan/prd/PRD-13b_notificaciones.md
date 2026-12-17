@@ -159,7 +159,7 @@ Punto 5, segunda mitad:
 
 > 5. **Vencimientos / recordatorios** — desde el paso 13a, recordatorios por
 >    vehículo, creados a mano o cargados desde el manual del fabricante (ver
->    [08](08_recordatorios.md)); las notificaciones llegarán en el paso 13b.
+>    [08](../../08_recordatorios.md)); las notificaciones llegarán en el paso 13b.
 
 Texto quitado: "desde el paso 13a, " (va a la tabla) y "; las notificaciones llegarán en el paso 13b".
 
